@@ -518,10 +518,10 @@
       heroPhone.style.scale = (.95 + e * .05).toFixed(4);
       heroPhone.style.rotate = ((1 - e) * -3).toFixed(2) + 'deg';
       floats[0][0].style.translate = '-50% ' + (t * 16).toFixed(1) + 'px';
-      floats[1][0].style.translate = ((1 - e) * 80).toFixed(1) + 'px ' + (-t * 110).toFixed(1) + 'px';
+      floats[1][0].style.translate = ((1 - e) * 80).toFixed(1) + 'px ' + (-t * 64).toFixed(1) + 'px';
       floats[1][0].style.opacity = e.toFixed(3);
       var e2 = ease(clamp((vh - r.top - 160) / (r.height * .7), 0, 1));
-      floats[2][0].style.translate = (-(1 - e2) * 80).toFixed(1) + 'px ' + (-t * 60).toFixed(1) + 'px';
+      floats[2][0].style.translate = (-(1 - e2) * 80).toFixed(1) + 'px ' + (-t * 34).toFixed(1) + 'px';
       floats[2][0].style.opacity = e2.toFixed(3);
       return;
     }
