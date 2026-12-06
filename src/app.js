@@ -336,44 +336,52 @@
     var Y = function (v) { return bot - (v - lo) / (hi - lo) * (bot - top); };
     var bw = Math.max(2, (W - padL - padR) / n * .56);
 
-    // 1. terminal grid with the session's hours along the bottom
-    var g = svgIn(S.grid = layer(el), W, H);
-    for (var r = 0; r < 9; r++) { var y = H * .3 + r * (H * .62 / 8); g.appendChild(svgEl('line', { x1: 0, x2: W, y1: y, y2: y, stroke: 'rgba(214,224,240,.055)', 'stroke-width': 1 })); }
+    // 1. terminal grid: a fine dot matrix with the session's hours along the bottom
+    var g = svgIn(S.grid = layer(el), W, H), step = narrowScr ? 22 : 28;
+    var dots = '';
+    for (var gy = H * .32; gy < H * .93; gy += step) for (var gx = (W % step) / 2; gx < W; gx += step) dots += 'M' + gx.toFixed(1) + ' ' + gy.toFixed(1) + 'h.01';
+    g.appendChild(svgEl('path', { d: dots, stroke: 'rgba(214,224,240,.16)', 'stroke-width': 1.6, 'stroke-linecap': 'round' }));
+    g.appendChild(svgEl('line', { x1: 0, x2: W, y1: H * .93, y2: H * .93, stroke: 'rgba(214,224,240,.12)', 'stroke-width': 1 }));
     SESSION.forEach(function (t, i) {
       if (narrowScr && (i % 2 || i === 6) && i !== SESSION.length - 1) return;
       var x = sessX(i, W, padL, padR);
-      g.appendChild(svgEl('line', { x1: x, x2: x, y1: H * .3, y2: H * .93, stroke: 'rgba(214,224,240,.06)', 'stroke-width': 1, 'stroke-dasharray': '2 5' }));
-      var tx = svgEl('text', { x: x, y: H * .93 + 16, 'text-anchor': i === 0 ? 'start' : i === SESSION.length - 1 ? 'end' : 'middle', fill: 'rgba(214,224,240,.32)', 'font-size': 10.5, 'font-family': 'IBM Plex Sans, system-ui, sans-serif', 'letter-spacing': '.04em' });
+      g.appendChild(svgEl('line', { x1: x, x2: x, y1: H * .93, y2: H * .93 + 5, stroke: 'rgba(214,224,240,.3)', 'stroke-width': 1 }));
+      var tx = svgEl('text', { x: x, y: H * .93 + 19, 'text-anchor': i === 0 ? 'start' : i === SESSION.length - 1 ? 'end' : 'middle', fill: 'rgba(214,224,240,.34)', 'font-size': 10, 'font-family': 'IBM Plex Sans, system-ui, sans-serif', 'letter-spacing': '.12em' });
       tx.textContent = t; g.appendChild(tx);
     });
 
-    // 2. volume bars
-    var v = svgIn(S.vol = layer(el), W, H);
-    cs.forEach(function (k, i) { var h = k.v * H * .07; v.appendChild(svgEl('rect', { x: (X(i) - bw / 2).toFixed(1), y: (H * .93 - h).toFixed(1), width: bw.toFixed(1), height: h.toFixed(1), rx: 1, fill: k.c >= k.o ? 'rgba(91,211,154,.16)' : 'rgba(255,138,126,.14)' })); });
+    // 2. a second, quieter instrument far behind
+    var v = svgIn(S.vol = layer(el), W, H), gw = smooth(walk(777, n, .0012, .009).map(function (k) { return k.c; }), .35);
+    var glo = Math.min.apply(null, gw), ghi = Math.max.apply(null, gw);
+    v.appendChild(svgEl('path', { d: pathOf(gw.map(function (q, i) { return [X(i), top - H * .06 + (1 - (q - glo) / (ghi - glo)) * (bot - top) * .8]; })), fill: 'none', stroke: 'rgba(157,180,230,.22)', 'stroke-width': 1, 'stroke-dasharray': '2 4' }));
 
     // 3. candles
     var c = svgIn(S.candles = layer(el), W, H);
     cs.forEach(function (k, i) {
-      var up = k.c >= k.o, col = up ? 'rgba(91,211,154,.55)' : 'rgba(255,138,126,.5)', x = X(i);
+      var up = k.c >= k.o, col = 'rgba(200,214,240,' + (up ? .34 : .22) + ')', x = X(i);
       c.appendChild(svgEl('line', { x1: x, x2: x, y1: Y(k.h).toFixed(1), y2: Y(k.l).toFixed(1), stroke: col, 'stroke-width': 1 }));
       var y1 = Y(Math.max(k.o, k.c)), y2 = Y(Math.min(k.o, k.c));
-      c.appendChild(svgEl('rect', { x: (x - bw / 2).toFixed(1), y: y1.toFixed(1), width: bw.toFixed(1), height: Math.max(1.2, y2 - y1).toFixed(1), rx: 1, fill: up ? 'rgba(91,211,154,.32)' : 'rgba(255,138,126,.3)', stroke: col, 'stroke-width': 1 }));
+      c.appendChild(svgEl('rect', { x: (x - bw / 2).toFixed(1), y: y1.toFixed(1), width: bw.toFixed(1), height: Math.max(1.2, y2 - y1).toFixed(1), rx: 1, fill: up ? 'rgba(14,29,54,.6)' : 'rgba(200,214,240,.16)', stroke: col, 'stroke-width': 1 }));
     });
 
     // 4. the price line, nearest and brightest; it draws in once on load
     var lsv = svgIn(S.line = layer(el), W, H);
     var closes = smooth(cs.map(function (k) { return k.c; }), .45);
     var pts = closes.map(function (v_, i) { return [X(i), Y(v_) - H * .035]; });
-    var stroke = grad(lsv, 'hl' + (++gradN), 1, 0, [['0', '#6E8FD6'], ['.65', '#9DB4E6'], ['1', '#E9B85A']]);
-    var fill = grad(lsv, 'ha' + (++gradN), 0, 1, [['0', '#D9A441', .2], ['1', '#D9A441', 0]]);
+    var stroke = grad(lsv, 'hl' + (++gradN), 1, 0, [['0', '#C9A35A', .15], ['.35', '#D9B46A', .9], ['1', '#F6E2B0']]);
+    var fill = grad(lsv, 'ha' + (++gradN), 0, 1, [['0', '#E2BC72', .16], ['.6', '#E2BC72', .03], ['1', '#E2BC72', 0]]);
+    var fid = 'hb' + (++gradN), flt = svgEl('filter', { id: fid, x: '-10%', y: '-50%', width: '120%', height: '200%' });
+    flt.appendChild(svgEl('feGaussianBlur', { stdDeviation: narrowScr ? 5 : 8 }));
+    lsv.querySelector('defs').appendChild(flt);
     var d = pathOf(pts);
     S.area = lsv.appendChild(svgEl('path', { d: d + 'L' + pts[pts.length - 1][0].toFixed(1) + ' ' + (H * 1.5).toFixed(0) + 'L' + pts[0][0].toFixed(1) + ' ' + (H * 1.5).toFixed(0) + 'Z', fill: fill }));
-    S.glow = lsv.appendChild(svgEl('path', { d: d, fill: 'none', stroke: 'rgba(233,184,90,.18)', 'stroke-width': 9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
-    S.path = lsv.appendChild(svgEl('path', { d: d, fill: 'none', stroke: stroke, 'stroke-width': narrowScr ? 2 : 2.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+    S.glow = lsv.appendChild(svgEl('path', { d: d, fill: 'none', stroke: 'rgba(240,206,140,.55)', 'stroke-width': 6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', filter: 'url(#' + fid + ')' }));
+    S.path = lsv.appendChild(svgEl('path', { d: d, fill: 'none', stroke: stroke, 'stroke-width': narrowScr ? 1.6 : 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
     var e = pts[pts.length - 1];
     S.dot = svgEl('g', {});
-    S.dot.appendChild(svgEl('circle', { cx: e[0], cy: e[1], r: 9, fill: 'rgba(233,184,90,.35)', 'class': 'pulse' }));
-    S.dot.appendChild(svgEl('circle', { cx: e[0], cy: e[1], r: 4, fill: '#F4D48E' }));
+    S.dot.appendChild(svgEl('line', { x1: e[0], x2: W, y1: e[1], y2: e[1], stroke: 'rgba(246,226,176,.35)', 'stroke-dasharray': '1 4' }));
+    S.dot.appendChild(svgEl('circle', { cx: e[0], cy: e[1], r: 8, fill: 'rgba(246,226,176,.3)', 'class': 'pulse' }));
+    S.dot.appendChild(svgEl('circle', { cx: e[0], cy: e[1], r: 3.5, fill: '#FBEBC4' }));
     lsv.appendChild(S.dot);
     S.len = S.path.getTotalLength ? S.path.getTotalLength() : 2000;
     [S.path, S.glow].forEach(function (p) { p.style.strokeDasharray = S.len; });
@@ -414,13 +422,18 @@
     S.rings = [];
     function ring(fn) { var d = layer(el); d.style.transformOrigin = cx.toFixed(0) + 'px ' + cy.toFixed(0) + 'px'; fn(svgIn(d, W, H)); S.rings.push(d); }
     ring(function (s) { // tick dial
-      for (var i = 0; i < 120; i++) {
-        var a = i / 120 * Math.PI * 2, r1 = R * 1.18, r2 = r1 + (i % 10 ? 6 : 14);
-        s.appendChild(svgEl('line', { x1: cx + r1 * Math.sin(a), y1: cy - r1 * Math.cos(a), x2: cx + r2 * Math.sin(a), y2: cy - r2 * Math.cos(a), stroke: 'rgba(214,224,240,' + (i % 10 ? .1 : .22) + ')', 'stroke-width': 1 }));
+      var d_ = '', D = '';
+      for (var i = 0; i < 180; i++) {
+        var a = i / 180 * Math.PI * 2, r1 = R * 1.2, r2 = r1 + (i % 15 ? 5 : 12);
+        var seg_ = 'M' + (cx + r1 * Math.sin(a)).toFixed(1) + ' ' + (cy - r1 * Math.cos(a)).toFixed(1) + 'L' + (cx + r2 * Math.sin(a)).toFixed(1) + ' ' + (cy - r2 * Math.cos(a)).toFixed(1);
+        if (i % 15) d_ += seg_; else D += seg_;
       }
+      s.appendChild(svgEl('path', { d: d_, stroke: 'rgba(214,224,240,.1)', 'stroke-width': 1 }));
+      s.appendChild(svgEl('path', { d: D, stroke: 'rgba(226,188,114,.45)', 'stroke-width': 1 }));
     });
-    ring(function (s) { donut(s, cx, cy, R, feat.sectors, wide ? 16 : 12, .035, .55); });
-    ring(function (s) { donut(s, cx, cy, R * .8, feat.holdings.map(function (h) { return { w: h.w, color: secColor[h.sector] || '#8C97AB' }; }), 5, .03, .4); });
+    var mono = feat.sectors.map(function (x, i) { return { w: x.w, color: i === 0 ? '#E2BC72' : 'rgba(214,224,240,' + (.42 - i * .035).toFixed(2) + ')' }; });
+    ring(function (s) { donut(s, cx, cy, R, mono, wide ? 4 : 3, .05, 1); });
+    ring(function (s) { donut(s, cx, cy, R * .86, feat.holdings.map(function (h, i) { return { w: h.w, color: 'rgba(214,224,240,' + (i % 2 ? .1 : .18) + ')' }; }), wide ? 10 : 8, .025, 1); });
     ring(function (s) {
       s.appendChild(svgEl('circle', { cx: cx, cy: cy, r: R * .62, fill: 'none', stroke: 'rgba(214,224,240,.12)', 'stroke-dasharray': '1 6', 'stroke-linecap': 'round', 'stroke-width': 2 }));
       s.appendChild(svgEl('circle', { cx: cx, cy: cy, r: R * 1.36, fill: 'none', stroke: 'rgba(214,224,240,.06)', 'stroke-width': 1 }));
@@ -436,8 +449,8 @@
     var far = layer(el), s0 = svgIn(far, W, H), rowH = W < 700 ? 18 : 22;
     for (var y = H * .42; y < H; y += rowH) {
       var lb = (.15 + r() * .75) * mid * .9, la = (.15 + r() * .75) * mid * .9;
-      s0.appendChild(svgEl('rect', { x: (mid - 6 - lb).toFixed(1), y: y.toFixed(1), width: lb.toFixed(1), height: rowH - 6, rx: 2, fill: 'rgba(91,211,154,.07)' }));
-      s0.appendChild(svgEl('rect', { x: (mid + 6).toFixed(1), y: y.toFixed(1), width: la.toFixed(1), height: rowH - 6, rx: 2, fill: 'rgba(255,138,126,.065)' }));
+      s0.appendChild(svgEl('rect', { x: (mid - 6 - lb).toFixed(1), y: y.toFixed(1), width: lb.toFixed(1), height: rowH - 6, rx: 2, fill: 'rgba(157,180,230,.06)' }));
+      s0.appendChild(svgEl('rect', { x: (mid + 6).toFixed(1), y: y.toFixed(1), width: la.toFixed(1), height: rowH - 6, rx: 2, fill: 'rgba(226,188,114,.05)' }));
     }
     S.ls.push({ el: far, k: .5 });
     // two depth curves, cumulative size growing away from the mid price
@@ -448,14 +461,14 @@
       var bp = bid.map(function (v_, i) { return [mid - sp - i / steps * (mid - sp), base - v_ / mx * hMax]; });
       var ap = ask.map(function (v_, i) { return [mid + sp + i / steps * (mid - sp), base - v_ / mx * hMax]; });
       var bd = stepped(bp), ad = stepped(ap);
-      s.appendChild(svgEl('path', { d: bd + 'V' + H + 'H' + (mid - sp) + 'Z', fill: 'rgba(46,143,140,' + opB + ')' }));
-      s.appendChild(svgEl('path', { d: ad + 'V' + H + 'H' + (mid + sp) + 'Z', fill: 'rgba(194,102,122,' + opA + ')' }));
-      s.appendChild(svgEl('path', { d: bd, fill: 'none', stroke: 'rgba(91,211,154,.55)', 'stroke-width': 1.5 }));
-      s.appendChild(svgEl('path', { d: ad, fill: 'none', stroke: 'rgba(255,138,126,.5)', 'stroke-width': 1.5 }));
+      s.appendChild(svgEl('path', { d: bd + 'V' + H + 'H' + (mid - sp) + 'Z', fill: 'rgba(157,180,230,' + opB + ')' }));
+      s.appendChild(svgEl('path', { d: ad + 'V' + H + 'H' + (mid + sp) + 'Z', fill: 'rgba(226,188,114,' + opA + ')' }));
+      s.appendChild(svgEl('path', { d: bd, fill: 'none', stroke: 'rgba(190,206,240,.5)', 'stroke-width': 1 }));
+      s.appendChild(svgEl('path', { d: ad, fill: 'none', stroke: 'rgba(240,206,140,.5)', 'stroke-width': 1 }));
       S.ls.push({ el: d, k: k });
     }
-    depthLayer(31, H * .46, H * .9, .14, .12, .34);
-    depthLayer(57, H * .34, H * .96, .22, .2, .18);
+    depthLayer(31, H * .46, H * .9, .07, .06, .34);
+    depthLayer(57, H * .34, H * .96, .12, .1, .18);
     // nearest: the paper the portfolios sit on, shaped like the book
     var near = layer(el), sn = svgIn(near, W, H), rr = rng(91), steps = W < 700 ? 10 : 18, pts = [], i;
     var cum = 0, side = [];
@@ -471,7 +484,7 @@
     sn.appendChild(svgEl('path', { d: dPaper, fill: '#F2F4F6' }));
     // mid price marker
     var my = base - mnH;
-    sn.appendChild(svgEl('line', { x1: mid, x2: mid, y1: my - H * .22, y2: my, stroke: '#D9A441', 'stroke-width': 1.5, 'stroke-dasharray': '3 4' }));
+    sn.appendChild(svgEl('line', { x1: mid, x2: mid, y1: my - H * .22, y2: my, stroke: '#E2BC72', 'stroke-width': 1, 'stroke-dasharray': '1 4' }));
     sn.appendChild(svgEl('circle', { cx: mid, cy: my - H * .22, r: 10, fill: 'rgba(217,164,65,.35)', 'class': 'pulse' }));
     sn.appendChild(svgEl('circle', { cx: mid, cy: my - H * .22, r: 4.5, fill: '#D9A441' }));
     var lab = svgEl('text', { x: mid, y: my - H * .22 - 16, 'text-anchor': 'middle', fill: 'rgba(242,244,246,.7)', 'font-size': 11, 'font-family': 'IBM Plex Sans, system-ui, sans-serif', 'letter-spacing': '.08em' });
