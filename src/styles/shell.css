@@ -15,7 +15,7 @@ html.is-locked {
 }
 .mark-plane.is-lit {
   stroke: var(--signal);
-  fill: #171c10;
+  fill: #0b2a4a;
 }
 .mark {
   flex: none;
@@ -29,7 +29,9 @@ html.is-locked {
   inset: 0 0 auto;
   z-index: 40;
   height: var(--bar-h);
-  background: var(--bg);
+  background: rgba(0, 0, 0, 0.6);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
   border-bottom: 1px solid transparent;
   transition: border-color var(--t) var(--ease);
 }
@@ -75,8 +77,7 @@ html.is-locked {
 }
 .bar-name {
   font-size: 15px;
-  font-weight: 640;
-  font-stretch: 118%;
+  font-weight: 600;
   letter-spacing: -0.01em;
   white-space: nowrap;
 }
@@ -92,17 +93,10 @@ html.is-locked {
   display: inline-flex;
   align-items: baseline;
   gap: 6px;
-  padding: 8px 10px;
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
+  padding: 8px 12px;
+  font-size: 13px;
+  color: #d2d2d7;
   transition: color var(--t-fast) var(--ease);
-}
-.bar-n {
-  font-size: 10px;
-  color: var(--faint);
 }
 .bar-nav a:hover {
   color: var(--ink);
@@ -110,14 +104,11 @@ html.is-locked {
 .bar-nav a[aria-current='true'] {
   color: var(--ink);
 }
-.bar-nav a[aria-current='true'] .bar-n {
-  color: var(--signal);
-}
 .bar-nav a::after {
   content: '';
   position: absolute;
-  left: 10px;
-  right: 10px;
+  left: 12px;
+  right: 12px;
   bottom: 2px;
   height: 1px;
   background: var(--signal);
@@ -133,19 +124,13 @@ html.is-locked {
   align-items: center;
   gap: 8px;
   height: 36px;
-  padding: 0 12px;
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  padding: 0 14px;
+  font-size: 14px;
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
+  border-radius: 999px;
 }
 
 @media (max-width: 1080px) {
-  .bar-n {
-    display: none;
-  }
   .bar-nav a {
     padding-inline: 8px;
   }
@@ -226,21 +211,12 @@ html.is-locked {
   gap: 16px;
   padding: 14px 0;
   font-size: clamp(1.75rem, 8vw, 2.5rem);
-  font-weight: 620;
-  font-stretch: 118%;
-  letter-spacing: -0.02em;
+  font-weight: 650;
+  letter-spacing: -0.03em;
   line-height: 1.1;
 }
-.mnav-list a[aria-current='true'] .mnav-n {
+.mnav-list a[aria-current='true'] {
   color: var(--signal);
-}
-.mnav-n {
-  min-width: 2.2em;
-  font-family: var(--mono);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  color: var(--faint);
 }
 .mnav-foot {
   display: grid;

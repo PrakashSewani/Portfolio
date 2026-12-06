@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { SECTIONS, profile, type SectionId } from '../../data/profile';
 import { ArrowUpRight, Close } from '../Icons';
-import LayerMark from '../LayerMark';
 
 interface Props {
   open: boolean;
@@ -71,7 +70,6 @@ export default function MobileNav({ open, onClose, onHome, active }: Props) {
     >
       <div className="mnav-top wrap">
         <span className="mnav-brand">
-          <LayerMark size={26} />
           <span className="label">Menu</span>
         </span>
         <button type="button" className="mnav-close" onClick={onClose} aria-label="Close menu">
@@ -80,10 +78,9 @@ export default function MobileNav({ open, onClose, onHome, active }: Props) {
       </div>
       <nav className="mnav-body wrap" aria-label="Sections">
         <ol className="mnav-list">
-          {NAV.map((section, i) => (
+          {NAV.map((section) => (
             <li key={section.id}>
               <a href={href(section.id)} data-link onClick={onClose} aria-current={active === section.id ? 'true' : undefined}>
-                <span className="mnav-n">{String(i + 1).padStart(2, '0')}</span>
                 <span>{section.label}</span>
               </a>
             </li>

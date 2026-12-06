@@ -30,6 +30,8 @@ const PAIRS = [
   ['signal', 'raised', 4.5, 'active state on raised surfaces'],
   ['signal', 'inset', 4.5, 'active state inside figures'],
   ['on-signal', 'signal', 4.5, 'text on a signal fill (selected chips, palette row)'],
+  ['on-action', 'action', 4.5, 'button labels'],
+  ['ink', 'raised-2', 4.5, 'text on panels inside the project drawings'],
   ['alarm', 'inset', 4.5, 'abnormal state inside figures'],
   ['line-strong', 'bg', 1.6, 'hairlines that carry structure (graphical floor)'],
 ];

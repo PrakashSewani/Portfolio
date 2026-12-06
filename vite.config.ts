@@ -13,7 +13,7 @@ function buildSha(): { sha: string; fromCi: boolean } {
 }
 
 /**
- * Preload the one font file the first paint needs (Archivo, latin, width + weight axes), so the
+ * Preload the one font file the first paint needs (Geist, latin, weight axis), so the
  * hero's name does not swap in late. The hashed filename is only known once the bundle exists.
  */
 function preloadDisplayFont(): Plugin {
@@ -23,7 +23,7 @@ function preloadDisplayFont(): Plugin {
     transformIndexHtml: {
       order: 'post',
       handler(html, ctx) {
-        const asset = Object.keys(ctx.bundle ?? {}).find((file) => /archivo-latin-wdth-normal.*\.woff2$/.test(file));
+        const asset = Object.keys(ctx.bundle ?? {}).find((file) => /geist-latin-wght-normal.*\.woff2$/.test(file));
         if (!asset) return html;
         return html.replace(
           '</title>',

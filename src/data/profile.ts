@@ -68,11 +68,10 @@ export const certifications = [
 /** Home-page sections in order. The header, the mobile menu and the palette all read this. */
 export const SECTIONS = [
   { id: 'top', label: 'Start', nav: false },
-  { id: 'rules', label: 'About', nav: true },
-  { id: 'layers', label: 'Layers', nav: true },
   { id: 'work', label: 'Work', nav: true },
-  { id: 'bench', label: 'More work', nav: true },
-  { id: 'record', label: 'Experience', nav: true },
+  { id: 'impact', label: 'Results', nav: true },
+  { id: 'projects', label: 'Projects', nav: true },
+  { id: 'more', label: 'More', nav: true },
   { id: 'contact', label: 'Contact', nav: true },
 ] as const;
 export type SectionId = (typeof SECTIONS)[number]['id'];

@@ -1,9 +1,9 @@
 /*
  * Design tokens — the whole visual system lives in this file. Dark only, on purpose.
  *
- * Colour follows the ISA-101 rule from industrial HMIs: the interface is greyscale, and colour means
- * state. --signal means "energised / active / focused"; --alarm means "abnormal" and appears only in
- * drawings of abnormal states. Neither is ever decoration.
+ * Pure black, near-white type and one blue. Blue means "you can act on this, or it is live":
+ * links, focus, in-progress status and the moving parts of the project drawings. It is never a
+ * background wash. --alarm is red and appears only in drawings of abnormal states.
  *
  * scripts/check-tokens.mjs reads this file and fails the build if a declared pair drops below AA.
  */
@@ -11,33 +11,37 @@
 :root {
   color-scheme: dark;
 
-  --bg: #0b0c0d;
-  --raised: #121415;
-  --inset: #080909;
-  --plane: #0e1011;
-  --line: #222527;
-  --line-strong: #383c3f;
+  --bg: #000000;
+  --raised: #161617;
+  --raised-2: #1d1d1f;
+  --inset: #0a0a0a;
+  --plane: #101011;
+  --line: #2c2c2e;
+  --line-strong: #48484a;
 
-  --ink: #ecebe6;
-  --muted: #a7a6a0;
-  --faint: #8e8d87;
+  --ink: #f5f5f7;
+  --muted: #a1a1a6;
+  --faint: #8e8e93;
 
-  --signal: #c8f25c;
-  --on-signal: #0b0c0d;
-  --alarm: #ff8466;
+  --signal: #2997ff;
+  --on-signal: #000000;
+  --action: #0071e3;
+  --on-action: #ffffff;
+  --alarm: #ff453a;
+  --ok: #30d158;
 
-  --grid: rgba(236, 235, 230, 0.045);
-  --grid-strong: rgba(236, 235, 230, 0.08);
-  --signal-soft: rgba(200, 242, 92, 0.12);
-  --signal-faint: rgba(200, 242, 92, 0.05);
+  --grid: rgba(245, 245, 247, 0.04);
+  --grid-strong: rgba(245, 245, 247, 0.08);
+  --signal-soft: rgba(41, 151, 255, 0.16);
+  --signal-faint: rgba(41, 151, 255, 0.06);
 
-  --sans: 'Archivo Variable', 'Archivo', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --sans: 'Geist Variable', 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
-  --wrap: 1280px;
-  --gutter: clamp(16px, 4vw, 48px);
-  --bar-h: 56px;
-  --radius: 2px;
+  --wrap: 1240px;
+  --gutter: clamp(20px, 5vw, 64px);
+  --bar-h: 52px;
+  --radius: 12px;
 
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-io: cubic-bezier(0.65, 0, 0.35, 1);

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { profile } from '../../data/profile';
-import LayerMark from '../LayerMark';
 
 /**
  * The colophon. Every figure here is a fact about this build: the commit and date come from the
@@ -19,7 +18,6 @@ export default function Footer() {
     <footer className="foot">
       <div className="wrap foot-inner">
         <div className="foot-id">
-          <LayerMark size={22} />
           <span>
             © {date ? date.getUTCFullYear() : new Date().getFullYear()} {profile.name}
           </span>
@@ -27,7 +25,7 @@ export default function Footer() {
         <dl className="foot-build">
           <div>
             <dt>Built with</dt>
-            <dd>React, Vite and plain CSS</dd>
+            <dd>React, Vite, GSAP and plain CSS</dd>
           </div>
           {__BUILD_SHA__ && (
             <div>

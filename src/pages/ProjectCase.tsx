@@ -64,7 +64,7 @@ export default function ProjectCase({ slug }: { slug: string }) {
     <article className="page cp">
       <div className="wrap">
         <nav className="cp-crumbs" aria-label="Breadcrumb">
-          <a href={project.featured ? '/#work' : '/#bench'} data-link>
+          <a href={project.featured ? '/#projects' : '/#more'} data-link>
             <ArrowLeft size={14} /> {project.featured ? 'Selected work' : 'More work'}
           </a>
           <span aria-hidden="true">/</span>

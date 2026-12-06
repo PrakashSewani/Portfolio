@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import { SECTIONS, profile, type SectionId } from '../../data/profile';
-import LayerMark from '../LayerMark';
 import { Menu } from '../Icons';
 import MobileNav from './MobileNav';
 
@@ -32,16 +31,14 @@ export default function Header({ active, onHome }: Props) {
     <header className={scrolled ? 'bar is-scrolled' : 'bar'}>
       <div className="bar-inner wrap">
         <a className="bar-brand" href="/" data-link aria-label={`${profile.name}, home`}>
-          <LayerMark size={26} />
           <span className="bar-name">{profile.name}</span>
         </a>
 
         <nav className="bar-nav" aria-label="Sections">
           <ol>
-            {NAV.map((section, i) => (
+            {NAV.map((section) => (
               <li key={section.id}>
                 <a href={href(section.id)} data-link aria-current={active === section.id ? 'true' : undefined}>
-                  <span className="bar-n">{String(i + 1).padStart(2, '0')}</span>
                   {section.label}
                 </a>
               </li>
