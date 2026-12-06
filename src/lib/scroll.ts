@@ -28,37 +28,34 @@ export function useHomeScroll(rootRef: RefObject<HTMLElement | null>) {
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia();
 
-      /* 0. The backdrop takes each section's chapter colour as the section reaches mid-screen. */
+      /* 0. The backdrop eases to each section's chapter colour while that section holds the middle of
+            the screen. Toggles, not scrubbed tweens, so a jump (End, a nav link) lands on the right colour. */
       const backdrop = q('.backdrop');
-      qa(':scope > section').forEach((section, i, all) => {
-        const key = Object.keys(CHAPTER).find((k) => section.classList.contains(k)) ?? 'chapter-night';
-        const prevSection = all[i - 1];
-        const prevKey = prevSection ? (Object.keys(CHAPTER).find((k) => prevSection.classList.contains(k)) ?? 'chapter-night') : key;
-        if (key === prevKey) return;
-        gsap.fromTo(
-          backdrop,
-          { backgroundColor: CHAPTER[prevKey] },
-          {
-            backgroundColor: CHAPTER[key],
-            ease: 'none',
-            immediateRender: false,
-            // Measured after the pinned scenes above it have added their scroll distance.
-            scrollTrigger: { trigger: section, start: 'top 75%', end: 'top 25%', scrub: true, refreshPriority: -1 },
+      const chapterOf = (el: Element) => Object.keys(CHAPTER).find((k) => el.classList.contains(k)) ?? 'chapter-night';
+      gsap.set(backdrop, { backgroundColor: CHAPTER['chapter-night'] });
+      qa(':scope > section').forEach((section) => {
+        const colour = CHAPTER[chapterOf(section)];
+        ScrollTrigger.create({
+          trigger: section,
+          start: 'top 55%',
+          end: 'bottom 55%',
+          refreshPriority: -1,
+          onToggle: (self) => {
+            if (self.isActive) gsap.to(backdrop, { backgroundColor: colour, duration: 0.6, ease: 'power2.out', overwrite: true });
           },
-        );
+        });
       });
 
-      /* 1. On load the name arrives at full width. Scrolling squeezes it narrow and pulls the two
-            words apart, off both edges. */
+      /* 1. On load the name arrives at full width. Scrolling squeezes it narrow and draws the two
+            words in toward the middle, then it scrolls away with the section. */
       gsap.from('.hn', { yPercent: 40, opacity: 0, duration: 1.1, ease: 'power4.out', stagger: 0.12, delay: 0.1 });
       gsap.from('.hero-foot > *', { opacity: 0, y: 16, duration: 0.9, ease: 'power3.out', stagger: 0.08, delay: 0.55 });
       gsap
-        .timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=120%', scrub: 1, pin: true } })
-        .to('.hero-name', { '--wdth': 75, ease: 'none', duration: 1 }, 0)
-        .to('.hn-1', { xPercent: -60, ease: 'power2.in', duration: 1 }, 0.25)
-        .to('.hn-2', { xPercent: 60, ease: 'power2.in', duration: 1 }, 0.25)
-        .to('.hero-name', { opacity: 0, duration: 0.3 }, 0.95)
-        .to('.hero-foot', { opacity: 0, y: -24, duration: 0.3 }, 0.1);
+        .timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=90%', scrub: 1, pin: true } })
+        .to('.hero-name', { '--wdth': 75, ease: 'power1.inOut', duration: 1 }, 0)
+        .to('.hn-1', { xPercent: 28, ease: 'power1.inOut', duration: 1 }, 0)
+        .to('.hn-2', { xPercent: -34, ease: 'power1.inOut', duration: 1 }, 0)
+        .to('.hero-foot', { opacity: 0, y: -24, duration: 0.35 }, 0.1);
 
       /* 2. The two rows of words slide past each other. */
       gsap.to('.mq-0', { xPercent: -35, ease: 'none', scrollTrigger: { trigger: '.statement', start: 'top bottom', end: 'bottom top', scrub: true } });
@@ -103,39 +100,56 @@ export function useHomeScroll(rootRef: RefObject<HTMLElement | null>) {
         return () => stage.classList.remove('anim');
       });
 
-      /* 4. One number per screen: each counts up, holds, then rolls up and out for the next. */
+      /* 4. One number per screen: the first counts up as the yellow arrives, the rest roll up into its
+            place one after another. */
       const slides = qa('.slide');
       const slidesBox = q('.slides');
       slidesBox.classList.add('anim');
-      gsap.set(slides.slice(1), { yPercent: 60, opacity: 0 });
-      const it = gsap.timeline({ scrollTrigger: { trigger: '.impact', start: 'top top', end: `+=${slides.length * 90}%`, scrub: 1, pin: true } });
-      it.from('.impact h2', { opacity: 0, y: 30, duration: 0.3 });
-      slides.forEach((slide, i) => {
+      gsap.set(slides.slice(1), { yPercent: 70, opacity: 0 });
+      const count = (slide: HTMLElement) => {
         const el = slide.querySelector<HTMLElement>('[data-count]');
-        if (el) {
-          const counter = { v: Number(el.dataset.from ?? 0) };
-          if (i > 0) el.textContent = String(counter.v);
-          it.to(counter, { v: Number(el.dataset.count), duration: 0.8, ease: 'power2.out', onUpdate: () => (el.textContent = String(Math.round(counter.v))) }, i === 0 ? '<' : '>');
-        }
-        if (i > 0) it.to(slide, { yPercent: 0, opacity: 1, duration: 0.5 }, '<');
-        const next = slides[i + 1];
-        if (next) it.to(slide, { yPercent: -60, opacity: 0, duration: 0.5 }, '+=0.4');
+        if (!el) return null;
+        const counter = { v: Number(el.dataset.from ?? 0) };
+        el.textContent = String(counter.v);
+        return { counter, to: Number(el.dataset.count), onUpdate: () => (el.textContent = String(Math.round(counter.v))) };
+      };
+      const c0 = slides[0] && count(slides[0]);
+      if (c0)
+        gsap.to(c0.counter, {
+          v: c0.to,
+          ease: 'power2.out',
+          onUpdate: c0.onUpdate,
+          scrollTrigger: { trigger: '.impact', start: 'top 70%', end: 'top 5%', scrub: 0.6 },
+        });
+      const it = gsap.timeline({ scrollTrigger: { trigger: '.impact', start: 'top top', end: `+=${(slides.length - 1) * 100 + 40}%`, scrub: 1, pin: true } });
+      slides.forEach((slide, i) => {
+        if (i === 0) return;
+        it.to(slides[i - 1], { yPercent: -70, opacity: 0, duration: 0.6, ease: 'power2.in' }, '+=0.5');
+        it.to(slide, { yPercent: 0, opacity: 1, duration: 0.6, ease: 'power2.out' }, '<0.3');
+        const c = count(slide);
+        if (c) it.to(c.counter, { v: c.to, duration: 0.8, ease: 'power2.out', onUpdate: c.onUpdate }, '<');
       });
-      it.from('.impact-foot', { opacity: 0, y: 20, duration: 0.3 }, '+=0.1');
-      const first = slides[0]?.querySelector<HTMLElement>('[data-count]');
-      if (first) first.textContent = first.dataset.from ?? '0';
+      it.from('.impact-foot', { opacity: 0, y: 20, duration: 0.4 }, '+=0.1').to({}, { duration: 0.3 });
 
-      /* 5. The projects come toward you out of the dark, one at a time, then pass by. */
+      /* 5. The projects wait in a stack that recedes into the dark. Each scroll step sends the front card
+            past you and brings the next one forward. */
       mm.add('(min-width: 901px)', () => {
         const deck = q('.deck');
         deck.classList.add('anim');
         const cards = qa('.deck-card');
-        gsap.set(cards, { z: -1400, yPercent: -50, opacity: 0, rotateX: 8 });
-        const dt = gsap.timeline({ scrollTrigger: { trigger: '.deck', start: 'top top', end: `+=${cards.length * 110}%`, scrub: 1, pin: true } });
-        cards.forEach((card, i) => {
-          dt.to(card, { z: 0, opacity: 1, rotateX: 0, duration: 1, ease: 'power2.out' }, i === 0 ? 0 : '>-0.35');
-          if (i < cards.length - 1) dt.to(card, { z: 500, opacity: 0, duration: 0.7, ease: 'power2.in' }, '+=0.5');
+        const slot = (depth: number) => ({
+          z: depth * -520,
+          y: depth * -70,
+          opacity: depth === 0 ? 1 : depth === 1 ? 0.5 : depth === 2 ? 0.2 : 0,
+          zIndex: 10 - depth,
         });
+        cards.forEach((card, i) => gsap.set(card, { yPercent: -50, rotateX: 0, ...slot(i) }));
+        const dt = gsap.timeline({ scrollTrigger: { trigger: '.deck', start: 'top top', end: `+=${(cards.length - 1) * 100}%`, scrub: 1, pin: true } });
+        for (let step = 0; step < cards.length - 1; step++) {
+          dt.to(cards[step], { z: 420, y: 60, opacity: 0, duration: 0.8, ease: 'power2.in' }, step === 0 ? '+=0.35' : '+=0.55');
+          cards.slice(step + 1).forEach((card, k) => dt.to(card, { ...slot(k), duration: 0.8, ease: 'power2.out' }, '<'));
+        }
+        dt.to({}, { duration: 0.35 });
         return () => deck.classList.remove('anim');
       });
       gsap.from('.projects-head h2', { y: 60, opacity: 0, scrollTrigger: { trigger: '.projects', start: 'top 85%', end: 'top 35%', scrub: true } });
@@ -166,6 +180,7 @@ export function useHomeScroll(rootRef: RefObject<HTMLElement | null>) {
       ctx.revert();
       root.classList.remove('is-animated');
       root.querySelector('.slides')?.classList.remove('anim');
+      root.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => (el.textContent = el.dataset.count ?? el.textContent));
     };
   }, [rootRef]);
 }
