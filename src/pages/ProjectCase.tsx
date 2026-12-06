@@ -125,7 +125,7 @@ export default function ProjectCase({ slug }: { slug: string }) {
 
           {project.invariant ? (
             <Section n={num()} title="Invariant">
-              <blockquote className="invariant invariant-lg">
+              <blockquote className="invariant">
                 <p className="invariant-text">{project.invariant}</p>
               </blockquote>
             </Section>
@@ -135,7 +135,7 @@ export default function ProjectCase({ slug }: { slug: string }) {
 
           {project.decisions ? (
             <Section n={num()} title="Approach">
-              <ol className="decisions decisions-lg">
+              <ol className="decisions">
                 {project.decisions.map((d, i) => (
                   <li key={d}>
                     <span className="decision-n">{String(i + 1).padStart(2, '0')}</span>
@@ -171,7 +171,7 @@ export default function ProjectCase({ slug }: { slug: string }) {
 
           {project.evidence ? (
             <Section n={num()} title="Details">
-              <dl className="facts facts-lg">
+              <dl className="facts">
                 {project.evidence.map((e) => (
                   <div key={e.label}>
                     <dt>{e.label}</dt>

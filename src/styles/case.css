@@ -1,5 +1,10 @@
 /* Case page (/projects/<slug>) and the not-found page. */
 
+/* One body size for every section, so Problem, Invariant, Approach and My role read as one voice. */
+:root {
+  --case-body: clamp(1.06rem, 0.98rem + 0.42vw, 1.28rem);
+}
+
 .page {
   padding-block: clamp(40px, 6vw, 88px) clamp(96px, 12vw, 160px);
 }
@@ -9,10 +14,7 @@
   align-items: center;
   gap: 12px;
   margin-bottom: clamp(36px, 5vw, 64px);
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 14px;
   color: var(--faint);
 }
 .cp-crumbs a {
@@ -37,17 +39,27 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 20px;
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 14px;
   color: var(--faint);
+}
+.case-n {
+  font-variant-numeric: tabular-nums;
+  color: var(--signal);
+}
+.cp-meta .status {
+  font-family: inherit;
+  font-size: 14px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.case-kicker {
+  font-size: 15px;
+  color: var(--muted);
 }
 .cp-title {
   font-size: clamp(3rem, 1.4rem + 6.4vw, 7.6rem);
-  font-weight: 740;
-  font-stretch: 122%;
-  line-height: 0.9;
+  font-weight: 700;
+  line-height: 0.92;
   letter-spacing: -0.04em;
   overflow-wrap: anywhere;
 }
@@ -73,6 +85,10 @@
 }
 .cp-strip dt {
   margin-bottom: 10px;
+  font-family: inherit;
+  font-size: 14px;
+  letter-spacing: 0;
+  text-transform: none;
 }
 .cp-layers {
   display: flex;
@@ -102,45 +118,117 @@
 }
 .cp-label {
   display: flex;
+  align-items: baseline;
   gap: 12px;
-  font-family: var(--mono);
-  font-size: 12.5px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--faint);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
 }
 .cp-label span {
-  color: var(--signal);
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--faint);
 }
 .cp-body {
   min-width: 0;
 }
 .cp-lead {
-  max-width: 46ch;
-  font-size: clamp(1.15rem, 1rem + 0.6vw, 1.5rem);
-  line-height: 1.45;
+  max-width: 60ch;
+  font-size: var(--case-body);
+  line-height: 1.55;
+  color: var(--ink);
   text-wrap: pretty;
 }
-.invariant-lg {
-  padding-left: 24px;
+
+/* The rule the project keeps: same size as the rest, set apart by a rule and weight. */
+.invariant {
+  max-width: 60ch;
+  margin: 0;
+  padding: 4px 0 4px 22px;
+  border-left: 3px solid var(--signal);
 }
-.invariant-lg .invariant-text {
-  font-size: clamp(1.5rem, 1.05rem + 1.7vw, 2.5rem);
-  line-height: 1.18;
-}
-.decisions-lg li {
-  font-size: 1.08rem;
+.invariant-text {
+  font-size: var(--case-body);
+  font-weight: 560;
+  line-height: 1.55;
   color: var(--ink);
+  text-wrap: pretty;
+}
+
+/* Numbered lists: a badge column, the text column, and room between items. */
+.decisions,
+.callouts {
+  display: grid;
+  max-width: 64ch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.decisions li,
+.callouts li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  padding-block: 18px;
+  border-top: 1px solid var(--line);
+  font-size: var(--case-body);
+  line-height: 1.55;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.decisions li:first-child,
+.callouts li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.decision-n {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-top: calc((var(--case-body) * 1.55 - 28px) / 2);
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--signal);
+  border: 1px solid rgba(41, 151, 255, 0.5);
+  border-radius: 50%;
 }
 .cp-figure {
   margin: 0;
 }
 .callouts {
-  margin-top: 28px;
+  margin-top: 32px;
 }
-.facts-lg {
+.callouts li {
+  font-size: 1rem;
+  color: var(--muted);
+}
+
+.facts {
+  display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+.facts > div {
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--raised);
+}
+.facts dt {
+  font-size: 13.5px;
+  color: var(--faint);
+}
+.facts dd {
+  margin: 6px 0 0;
+  font-size: 1rem;
+  line-height: 1.45;
+  color: var(--ink);
 }
 .cp-strong {
   font-weight: 600;
@@ -173,6 +261,10 @@
   background: var(--raised);
 }
 .cp-pager .label {
+  font-family: inherit;
+  font-size: 14px;
+  letter-spacing: 0;
+  text-transform: none;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -184,8 +276,7 @@
 }
 .cp-pager-title {
   font-size: clamp(1.3rem, 1rem + 1.2vw, 2.1rem);
-  font-weight: 670;
-  font-stretch: 116%;
+  font-weight: 650;
   line-height: 1.05;
   letter-spacing: -0.02em;
   transition: color var(--t-fast) var(--ease);
@@ -245,4 +336,16 @@
   flex-wrap: wrap;
   gap: 16px 28px;
   margin-top: 12px;
+}
+
+/* ---------- project index, empty state ---------- */
+
+.bench-empty {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  padding: 40px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 14px;
+  color: var(--muted);
 }
