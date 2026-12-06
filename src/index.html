@@ -310,7 +310,21 @@ svg{display:block}
 .f-mkt .fi{background:var(--soft)}
 .f-reb .fi{background:var(--gold-soft)}
 .f-ord .fi{background:#E3F5EC}
-@media (max-width:600px){.hero-cta .btn{padding:0 20px;font-size:15.5px;min-height:50px}.checks{font-size:13px;gap:6px 12px}.float{font-size:calc(100cqw / 32)}.f-mkt{left:-17%;top:10%}.f-reb{right:-19%;top:34%}.f-ord{left:-16%;top:58%}}
+@media (max-width:600px){.hero-cta .btn{flex:1 1 auto;padding:0 20px;font-size:15.5px;min-height:52px}.checks{font-size:13px;gap:6px 12px}}
+/* phones and tablets: the phone sits in a navy stage, cropped at the bottom; one live card above it, no overlap with text */
+@media (max-width:959px){
+  .hero-grid{gap:30px}
+  .hero-device{width:100%;max-width:520px;margin:0 auto;padding-top:78px;display:flex;justify-content:center;overflow:hidden;border-radius:30px;height:calc(var(--pw) * 1.45 + 78px);--pw:min(62vw,280px);background:radial-gradient(110% 75% at 50% 0%,#2F5394 0%,#15305A 45%,#0B1B34 85%);box-shadow:0 30px 60px -32px rgba(11,27,52,.6),inset 0 0 0 1px rgba(255,255,255,.06)}
+  .hero-device::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.09) 1px,transparent 1.3px);background-size:20px 20px;-webkit-mask:radial-gradient(70% 60% at 50% 30%,#000,transparent 85%);mask:radial-gradient(70% 60% at 50% 30%,#000,transparent 85%);pointer-events:none}
+  .hero-device::after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;z-index:5;background:linear-gradient(rgba(11,27,52,0),rgba(11,27,52,.92));pointer-events:none}
+  .hero-device .phone{width:var(--pw);flex:none}
+  .hero-device .ph-body{box-shadow:inset 0 0 0 .14em rgba(255,255,255,.2),0 2em 5em -1em rgba(0,0,0,.55)}
+  .f-reb,.f-ord{display:none}
+  .f-mkt{left:50%;top:-62px;translate:-50% 0;font-size:calc(100cqw / 25);padding:.8em 1.3em .8em .8em;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.18);color:#fff;box-shadow:none}
+  .f-mkt .fi{background:rgba(255,255,255,.12);width:3em;height:3em}
+  .f-mkt .t small{color:#B9C5D9}
+  .trust{margin-top:22px}
+}
 @media (min-width:960px){
   .hero{padding-top:calc(var(--top) + 48px)}
   .hero-grid{grid-template-columns:1.08fr .92fr;gap:24px;min-height:calc(100svh - var(--top) - 48px)}
@@ -328,7 +342,8 @@ svg{display:block}
 .trust-in svg{width:34px;height:34px;flex:none}
 .trust-in b{display:block;font-size:15px;font-weight:700;letter-spacing:-.025em;line-height:1.2}
 .trust-in span{display:block;font-size:12.5px;color:var(--ink-3);line-height:1.35;margin-top:2px}
-@media (min-width:900px){.trust{margin-top:-56px}.trust-in{grid-template-columns:repeat(4,1fr)}.trust-in>div{padding:26px 24px;gap:14px}.trust-in b{font-size:19px}.trust-in span{font-size:13.5px}}
+@media (min-width:960px){.trust{margin-top:-56px}}
+@media (min-width:900px){.trust-in{grid-template-columns:repeat(4,1fr)}.trust-in>div{padding:26px 24px;gap:14px}.trust-in b{font-size:19px}.trust-in span{font-size:13.5px}}
 
 /* sections */
 section.block{padding:88px 0}
@@ -462,6 +477,23 @@ section.block{padding:88px 0}
 .dash-scroll{margin-right:calc(-1 * var(--gut) - 140px)}
 .dash-scroll .browser{width:max(100%,680px)}
 @media (min-width:1000px){.dash-scroll{margin-right:0}.dash-scroll .browser{width:100%}}
+@media (max-width:999px){.dash-scroll{margin-right:0}.dash-scroll .browser{width:100%}}
+@media (max-width:699px){
+  .br-body{font-size:calc(100cqw / 34)}
+  .br-bar{height:3em;padding:0 1.1em}.br-url{width:62%;font-size:.95em}
+  .dsh{grid-template-columns:1fr;height:auto}
+  .dsh-side{display:none}
+  .dsh-main{padding:1.4em 1.3em 1.5em;gap:1em}
+  .dsh-top b{font-size:1.65em}.dsh-top .sp i{display:none}.dsh-top .sp em{height:2.8em;padding:0 1.1em;font-size:1em}
+  .dsh-kpis{grid-template-columns:1fr 1fr;gap:.7em}
+  .dsh-kpi{padding:1em 1.1em}.dsh-kpi b{font-size:1.8em}.dsh-kpi span{font-size:1em}.dsh-kpi small{font-size:.9em}
+  .dsh-row{grid-template-columns:1fr}
+  .dsh-row .dsh-card+.dsh-card{display:none}
+  .dsh-card{padding:1.1em 1.2em .6em}
+  .dsh-t{font-size:1.05em}
+  .dsh-t th:nth-child(2),.dsh-t td:nth-child(2){display:none}
+  .dsh-t td:last-child{padding-left:.8em}
+}
 .dash-note{margin-top:14px;font-size:12.5px;color:var(--on-navy-2)}
 @media (min-width:1000px){.pt-grid{grid-template-columns:.78fr 1.22fr;align-items:center;gap:56px}}
 
@@ -677,7 +709,7 @@ dialog.sheet.closing::backdrop{animation:fadeOut .32s forwards}
     <div class="wrap">
       <h2 class="h2" id="pf-h">Our leading portfolios</h2>
       <p class="lede">Each one has its own thesis, holdings, rhythm and level of risk. Open a portfolio to see everything it owns, with live prices while the market is open.</p>
-      <div class="notice" role="note"><span class="tag">Sample</span><span>The portfolios, returns, weights and minimums on this page are sample data made up for this concept. Zeon Capital’s verified figures replace them before launch.</span></div>
+      <div class="notice" role="note"><span class="tag">Sample</span><span>Portfolios, returns, weights and minimums here are sample data for this concept. Zeon Capital’s verified figures replace them before launch.</span></div>
       <div class="filters" id="filters" role="group" aria-label="Filter portfolios"></div>
       <div class="grid" id="grid"></div>
       <p class="disclaimer"><span class="ph" title="Placeholder: Zeon Capital's own past-performance disclaimer, worded for its SEBI registration">Past-performance disclaimer from Zeon Capital goes here. Past returns do not indicate future returns, and investments in securities are subject to market risks.</span></p>

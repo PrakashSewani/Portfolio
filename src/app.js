@@ -503,8 +503,17 @@
 
   // Hero: the phone and the cards around it drift at different speeds.
   var hero = $('#hero'), heroCopy = $('#heroCopy'), heroPhone = $('#heroPhone'), floats = [[$('#fMkt'), -.2], [$('#fReb'), -.34], [$('#fOrd'), -.1]];
+  var wideMQ = window.matchMedia('(min-width:960px)');
   function heroFrame() {
     if (!visible(hero)) return;
+    if (!wideMQ.matches) {
+      // Phones and tablets: no parallax, so the phone and cards never slide over the text.
+      if (heroPhone.style.translate || heroCopy.style.opacity) {
+        heroPhone.style.translate = ''; heroCopy.style.translate = ''; heroCopy.style.opacity = '';
+        floats.forEach(function (f) { f[0].style.translate = ''; });
+      }
+      return;
+    }
     var y = Math.max(0, window.pageYOffset), k = Math.min(y, vh);
     heroPhone.style.translate = '0 ' + (k * .1).toFixed(1) + 'px';
     floats.forEach(function (f) { f[0].style.translate = '0 ' + (k * f[1]).toFixed(1) + 'px'; });
@@ -546,7 +555,7 @@
   function dashFrame() {
     if (!visible(dashTilt)) return;
     var r = dashTilt.getBoundingClientRect(), t = ease(clamp((vh - r.top) / (vh * .75), 0, 1));
-    dashTilt.style.transform = 'rotateX(' + ((1 - t) * 24).toFixed(2) + 'deg) scale(' + (.86 + .14 * t).toFixed(4) + ') translate3d(0,' + ((1 - t) * 40).toFixed(1) + 'px,0)';
+    dashTilt.style.transform = 'rotateX(' + ((1 - t) * (wideMQ.matches ? 24 : 10)).toFixed(2) + 'deg) scale(' + (.86 + .14 * t).toFixed(4) + ') translate3d(0,' + ((1 - t) * 40).toFixed(1) + 'px,0)';
   }
 
   // The ring draws itself as it comes into view.
