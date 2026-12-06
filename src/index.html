@@ -486,6 +486,7 @@ section.block{padding:88px 0}
 .idx-note{font-size:12.5px;color:var(--ink-3);margin-top:12px}
 .hols h3{font-weight:700;font-size:20px;letter-spacing:-.025em}
 .hols ul{list-style:none;margin-top:10px}
+.hols .hols-h{margin-top:30px}
 .hols li{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);font-size:14.5px}
 .hols li span:last-child{color:var(--ink-3);text-align:right}
 
@@ -791,7 +792,14 @@ dialog.sheet.closing::backdrop{animation:fadeOut .32s forwards}
           <p class="idx-note" id="idxNote">Prices for this concept come from Yahoo Finance’s public feed and can be delayed.</p>
         </div>
         <div class="panel hols" data-rise>
-          <h3>Coming market holidays</h3>
+          <h3>The trading day, IST</h3>
+          <ul>
+            <li><span>Pre-open session</span><span>09:00 to 09:15</span></li>
+            <li><span>Normal trading</span><span>09:15 to 15:30</span></li>
+            <li><span>Post-close session</span><span>15:40 to 16:00</span></li>
+            <li><span>Weekends</span><span>Closed</span></li>
+          </ul>
+          <h3 class="hols-h">Coming market holidays</h3>
           <ul id="hols"></ul>
           <p class="idx-note">From the NSE trading holiday list. Special sessions such as Muhurat trading are announced by the exchanges.</p>
         </div>

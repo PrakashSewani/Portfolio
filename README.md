@@ -15,4 +15,4 @@ This branch has nothing to do with the portfolio; it only reuses the portfolio's
 Link-preview tags point at `https://pitch.prakashsewani.com`. To use another address, change `SITE_URL` in `build.js`.
 
 ## Edit
-`src/index.html`, `src/app.js`, `src/market.js` (session times, NSE holidays: add 2027 when NSE publishes it). Placeholders to confirm with Zeon are marked with a dashed underline on the page.
+`src/index.html` (layout, copy, styles), `src/portfolios.js` (sample portfolios), `src/app.js` (app-screen mockups, partner dashboard, scroll animation), `src/market.js` (session times, NSE holidays: add 2027 when NSE publishes it). Placeholders to confirm with Zeon are marked with a dashed underline on the page.
