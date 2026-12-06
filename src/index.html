@@ -1,539 +1,564 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-IN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Zeon Capital | Concept website by Prakash Sewani</title>
-<meta name="description" content="A concept website for Zeon Capital, designed and built by Prakash Sewani as a proposal. Not an official Zeon Capital website.">
+<meta name="description" content="A concept website for Zeon Capital, designed and built by Prakash Sewani as a proposal. Sample portfolios and figures only. Not an official Zeon Capital website.">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#05070a">
+<meta name="theme-color" content="#0E1D36">
 <link rel="canonical" href="__SITE__/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Zeon Capital (concept)">
-<meta property="og:title" content="Zeon Capital: markets, made for business">
-<meta property="og:description" content="A concept website for Zeon Capital by Prakash Sewani, with a live NSE and BSE ticker that runs only while the market is open.">
+<meta property="og:title" content="Zeon Capital: portfolios that know why they own what they own">
+<meta property="og:description" content="A concept website for Zeon Capital by Prakash Sewani: a scroll-driven showcase of sample portfolios with a live NSE and BSE ticker while the market is open.">
 <meta property="og:url" content="__SITE__/">
 <meta property="og:image" content="__SITE__/og-image.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Zeon Capital wordmark over a glowing market chart, marked as a concept">
+<meta property="og:image:alt" content="Zeon Capital wordmark over layered mountain ridges at dawn, marked as a concept">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Zeon Capital: markets, made for business">
+<meta name="twitter:title" content="Zeon Capital: portfolios that know why they own what they own">
 <meta name="twitter:description" content="A concept website for Zeon Capital by Prakash Sewani, with a live NSE and BSE ticker.">
 <meta name="twitter:image" content="__SITE__/og-image.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305070a'/%3E%3Cpath d='M18 18h28L18 46h28' fill='none' stroke='%237af0ff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230E1D36'/%3E%3Cpath d='M10 44l14-14 8 8 12-16 10 10' fill='none' stroke='%23D9A441' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preload" href="/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/plex-400.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:"Newsreader";src:url(/fonts/newsreader.woff2) format("woff2");font-weight:200 800;font-style:normal;font-display:swap}
+@font-face{font-family:"Plex";src:url(/fonts/plex-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Plex";src:url(/fonts/plex-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Plex";src:url(/fonts/plex-600.woff2) format("woff2");font-weight:600;font-display:swap}
+
 :root{
-  --ink:#05070a; --ink-2:#0a0e14; --ink-3:#111720; --line:rgba(255,255,255,.08); --line-2:rgba(255,255,255,.14);
-  --bone:#eeece6; --text:#e9ebef; --mute:#8d94a0; --dim:#5b626d;
-  --ion:#7af0ff; --ion-2:#9d8cff; --up:#3ddc97; --down:#ff6b6b; --warn:#f4c15d;
-  --grad:linear-gradient(100deg,var(--ion) 0%,var(--ion-2) 100%);
-  --sans:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
-  --serif:"Instrument Serif",ui-serif,Georgia,serif;
-  --tb:38px; --nav:64px; --wrap:min(1200px,calc(100vw - 48px));
+  --navy:#0E1D36; --navy-2:#162A4B; --navy-3:#20375E; --navy-line:rgba(214,224,240,.14);
+  --paper:#F2F4F6; --white:#FFFFFF; --line:#DCE2EA;
+  --ink:#0E1D36; --ink-2:#3E4D66; --ink-3:#66738C;
+  --on-navy:#EEF2F8; --on-navy-2:#A9B6CB;
+  --brass:#D9A441; --brass-ink:#8A6416;
+  --up:#0C7A52; --down:#BE3A2E; --up-n:#5BD39A; --down-n:#FF8A7E;
+  --serif:"Newsreader",ui-serif,Georgia,"Times New Roman",serif;
+  --sans:"Plex",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --tb:34px; --nh:54px; --top:calc(var(--tb) + var(--nh));
+  --gut:20px; --wrap:min(1180px,calc(100vw - 2*var(--gut)));
+  --ease:cubic-bezier(.2,.7,.1,1);
 }
+@media (min-width:720px){:root{--gut:32px;--nh:60px}}
 *{box-sizing:border-box;margin:0;padding:0}
-html{background:var(--ink);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-html.lenis,html.lenis body{height:auto}
-.lenis.lenis-smooth{scroll-behavior:auto!important}
-body{overflow-x:hidden;line-height:1.5}
-a{color:inherit;text-decoration:none}
-img,svg,canvas{display:block}
+html{background:var(--navy);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--top) + 12px)}
+body{overflow-x:clip;line-height:1.55;font-size:16px;background:var(--paper)}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+svg{display:block}
 .wrap{width:var(--wrap);margin:0 auto}
-.mono{font-family:var(--mono)}
-.serif{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.01em}
-.grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
-.ph{border-bottom:1px dashed rgba(244,193,93,.7);cursor:help}
-.ph-chip{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--warn);border:1px solid rgba(244,193,93,.4);border-radius:99px;padding:2px 8px;margin-top:10px}
+.num{font-variant-numeric:tabular-nums lining-nums}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-:focus-visible{outline:2px solid var(--ion);outline-offset:3px;border-radius:6px}
+:focus-visible{outline:2px solid var(--brass);outline-offset:3px;border-radius:6px}
+.skip{position:absolute;left:12px;top:-60px;z-index:100;background:var(--brass);color:var(--navy);padding:10px 14px;border-radius:8px;font-weight:600}
+.skip:focus{top:12px}
 
-/* ---------- ticker bar ---------- */
-.tickerbar{position:fixed;inset:0 0 auto 0;height:var(--tb);z-index:60;display:flex;align-items:center;background:rgba(5,7,10,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12.5px}
-.tb-status{display:flex;align-items:center;gap:8px;padding:0 16px;height:100%;border-right:1px solid var(--line);white-space:nowrap;flex:none;color:var(--mute)}
-.tb-status .dot{width:8px;height:8px;border-radius:50%;background:var(--dim);flex:none}
-.tb-status.is-live{color:var(--text)}
-.tb-status.is-live .dot{background:var(--up);box-shadow:0 0 0 0 rgba(61,220,151,.6);animation:ping 1.8s infinite}
-.tb-status.is-pre .dot{background:var(--warn)}
-@keyframes ping{0%{box-shadow:0 0 0 0 rgba(61,220,151,.55)}80%,100%{box-shadow:0 0 0 8px rgba(61,220,151,0)}}
-.tb-track{flex:1;overflow:hidden;height:100%;position:relative;-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent)}
-.tb-run{position:absolute;top:0;left:0;height:100%;display:flex;align-items:center;white-space:nowrap;will-change:transform}
-.tb-run.is-moving{animation:marquee var(--dur,60s) linear infinite}
-.tickerbar:hover .tb-run.is-moving,.tickerbar:focus-within .tb-run.is-moving{animation-play-state:paused}
-@keyframes marquee{to{transform:translateX(-50%)}}
-.q{display:inline-flex;align-items:baseline;gap:8px;padding:0 22px;border-right:1px solid var(--line)}
-.q b{font-weight:500;color:var(--text);letter-spacing:.02em}
-.q .p{color:var(--text)}
-.q .c{font-size:11.5px}
-.up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--mute)}
-.tb-closed{display:flex;align-items:center;gap:14px;height:100%;padding:0 22px;color:var(--mute);white-space:nowrap}
-.tb-closed strong{color:var(--text);font-weight:500;letter-spacing:.06em;text-transform:uppercase}
-.tb-closed .sep{width:4px;height:4px;border-radius:50%;background:var(--dim)}
-.tb-clock{padding:0 16px;border-left:1px solid var(--line);height:100%;display:flex;align-items:center;gap:6px;color:var(--mute);white-space:nowrap;flex:none}
-.tb-clock span{color:var(--text)}
-.tb-tag{margin-left:8px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--warn);border:1px solid rgba(244,193,93,.4);border-radius:99px;padding:1px 7px}
+/* sample tags and placeholders */
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;line-height:1;font-weight:500;color:var(--brass-ink);background:rgba(217,164,65,.14);border:1px solid rgba(217,164,65,.45);border-radius:999px;padding:5px 9px;white-space:nowrap}
+.on-navy .tag,.tag.n{color:#F1CB82;background:rgba(217,164,65,.12);border-color:rgba(217,164,65,.4)}
+.ph{text-decoration:underline dashed rgba(217,164,65,.9);text-decoration-thickness:1px;text-underline-offset:4px;cursor:help}
 
-/* ---------- nav ---------- */
-.nav{position:fixed;top:var(--tb);left:0;right:0;height:var(--nav);z-index:50;display:flex;align-items:center;transition:background .4s,border-color .4s;border-bottom:1px solid transparent}
-.nav.is-scrolled{background:rgba(5,7,10,.72);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-color:var(--line)}
-.nav .wrap{display:flex;align-items:center;gap:32px}
-.brand{display:flex;align-items:center;gap:12px}
-.brand-word{font-weight:600;letter-spacing:.32em;font-size:15px}
-.brand-word small{display:block;font-family:var(--mono);font-weight:400;letter-spacing:.24em;font-size:9.5px;color:var(--mute);margin-top:2px}
-.nav ul{display:flex;gap:28px;list-style:none;margin-left:auto;font-size:14px;color:var(--mute)}
-.nav ul a{transition:color .2s}
-.nav ul a:hover{color:var(--text)}
-.btn{display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 22px;border-radius:99px;font-size:14.5px;font-weight:500;transition:transform .25s,background .25s,box-shadow .25s;white-space:nowrap}
-.btn-primary{background:var(--text);color:var(--ink)}
-.btn-primary:hover{transform:translateY(-1px);box-shadow:0 10px 40px -10px rgba(122,240,255,.6)}
-.btn-ghost{border:1px solid var(--line-2);color:var(--text)}
-.btn-ghost:hover{background:rgba(255,255,255,.06)}
-.nav .btn{height:38px;padding:0 18px;font-size:13.5px}
-.concept-pill{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--warn);border:1px solid rgba(244,193,93,.35);border-radius:99px;padding:4px 10px;white-space:nowrap}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;font-weight:600;font-size:15.5px;text-decoration:none;transition:background-color .2s,color .2s,border-color .2s,transform .2s var(--ease)}
+.btn:active{transform:scale(.97)}
+.btn-brass{background:var(--brass);color:var(--navy)}
+.btn-brass:hover{background:#E6B456}
+.btn-line{border:1px solid currentColor}
+.on-navy .btn-line{color:var(--on-navy);border-color:rgba(238,242,248,.4)}
+.on-navy .btn-line:hover{border-color:var(--on-navy)}
+.btn-ink{background:var(--navy);color:var(--on-navy)}
+.btn-ink:hover{background:var(--navy-3)}
+
+/* ---------- top bar: ticker + nav ---------- */
+.topbar{position:fixed;inset:0 0 auto 0;z-index:50;pointer-events:none}
+.ticker{pointer-events:auto;position:relative;z-index:2;height:var(--tb);display:flex;align-items:center;background:#0A1528;color:var(--on-navy);font-size:12.5px;border-bottom:1px solid var(--navy-line)}
+.tk-state{flex:none;display:flex;align-items:center;gap:8px;height:100%;padding:0 12px 0 max(12px,env(safe-area-inset-left));font-weight:600;white-space:nowrap;border-right:1px solid var(--navy-line)}
+.dot{width:8px;height:8px;border-radius:50%;background:#7C879B;flex:none}
+.is-live .dot{background:var(--up-n);box-shadow:0 0 0 0 rgba(91,211,154,.6);animation:pulse 1.8s infinite}
+.is-pre .dot{background:var(--brass)}
+@keyframes pulse{70%{box-shadow:0 0 0 7px rgba(91,211,154,0)}100%{box-shadow:0 0 0 0 rgba(91,211,154,0)}}
+.tk-track{flex:1;min-width:0;height:100%;overflow:hidden;position:relative;-webkit-mask:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);mask:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent)}
+.tk-run{display:flex;align-items:center;height:100%;width:max-content;white-space:nowrap}
+.tk-run.moving{animation:marquee var(--dur,40s) linear infinite}
+.tk-track:hover .tk-run.moving{animation-play-state:paused}
+@keyframes marquee{to{transform:translate3d(-50%,0,0)}}
+.q{display:inline-flex;align-items:baseline;gap:7px;padding:0 18px;font-variant-numeric:tabular-nums}
+.q b{font-weight:600;letter-spacing:.01em}
+.q .p{color:var(--on-navy)}
+.q .c{font-weight:500}
+.up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--ink-3)}
+.on-navy .up,.ticker .up{color:var(--up-n)} .on-navy .down,.ticker .down{color:var(--down-n)} .on-navy .flat,.ticker .flat{color:var(--on-navy-2)}
+.tk-msg{display:flex;align-items:center;gap:10px;padding:0 14px;height:100%;color:var(--on-navy-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk-msg strong{color:var(--on-navy);font-weight:600}
+.tk-clock{flex:none;padding:0 max(12px,env(safe-area-inset-right)) 0 12px;color:var(--on-navy-2);font-variant-numeric:tabular-nums;border-left:1px solid var(--navy-line);height:100%;display:none;align-items:center}
+@media (min-width:720px){.tk-clock{display:flex}}
+
+.nav{pointer-events:auto;position:relative;z-index:1;height:var(--nh);background:rgba(14,29,54,.72);backdrop-filter:saturate(1.6) blur(18px);-webkit-backdrop-filter:saturate(1.6) blur(18px);border-bottom:1px solid var(--navy-line);color:var(--on-navy);transition:transform .35s var(--ease)}
+.nav.hide{transform:translateY(-100%)}
+.nav .wrap{height:100%;display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto}
+.brand svg{width:30px;height:30px}
+.brand span{font-family:var(--serif);font-size:21px;font-weight:500;letter-spacing:-.01em}
+.concept{font-size:11.5px;font-weight:500;border:1px solid rgba(217,164,65,.55);color:#F1CB82;border-radius:999px;padding:4px 9px;text-decoration:none;white-space:nowrap}
+.links{display:none;gap:4px}
+.links a{text-decoration:none;font-size:14.5px;color:var(--on-navy-2);padding:8px 12px;border-radius:999px;transition:color .2s}
+.links a:hover{color:var(--on-navy)}
+.nav .btn{display:none;min-height:38px;padding:0 16px;font-size:14px}
+.menu-btn{width:44px;height:44px;margin-right:-10px;display:grid;place-items:center;border-radius:12px}
+.menu-btn i{display:block;width:20px;height:1.5px;background:currentColor;position:relative;transition:transform .3s var(--ease),background .2s}
+.menu-btn i::before,.menu-btn i::after{content:"";position:absolute;left:0;width:20px;height:1.5px;background:currentColor;transition:transform .3s var(--ease)}
+.menu-btn i::before{top:-6px} .menu-btn i::after{top:6px}
+.menu-open .menu-btn i{background:transparent}
+.menu-open .menu-btn i::before{transform:translateY(6px) rotate(45deg)}
+.menu-open .menu-btn i::after{transform:translateY(-6px) rotate(-45deg)}
+.drawer{pointer-events:auto;position:fixed;inset:var(--top) 0 0 0;z-index:0;background:rgba(10,21,40,.97);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:var(--on-navy);padding:28px var(--gut) calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px;opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .3s,transform .35s var(--ease),visibility 0s .35s}
+.menu-open .drawer{opacity:1;visibility:visible;transform:none;transition:opacity .3s,transform .35s var(--ease)}
+.drawer a{font-family:var(--serif);font-size:34px;line-height:1.25;text-decoration:none;padding:6px 0;border-bottom:1px solid var(--navy-line)}
+.drawer .btn{margin-top:auto;font-family:var(--sans);font-size:16px;border:0}
+@media (min-width:960px){
+  .links{display:flex}.nav .btn{display:inline-flex}.menu-btn,.drawer{display:none}
+}
+
+/* ---------- landscapes ---------- */
+.land{position:absolute;inset:0;overflow:hidden}
+.land .sky,.land .layer,.land .sun{position:absolute;inset:0;will-change:transform}
+.land .layer svg{position:absolute;left:0;bottom:0;width:100%;height:100%;overflow:visible}
+.land .sun i{position:absolute;border-radius:50%;left:50%}
+.land .grain{position:absolute;inset:0;pointer-events:none;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* ---------- scene scaffolding (sticky scroll scenes) ---------- */
+.scene{position:relative}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 
 /* ---------- hero ---------- */
-.hero{position:relative;height:100vh;min-height:640px;overflow:hidden}
-#heroCanvas{position:absolute;inset:0;width:100%;height:100%}
-.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:40%;background:linear-gradient(transparent,var(--ink));pointer-events:none}
-.hero-inner{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:center;padding-top:calc(var(--tb) + var(--nav))}
-.hero h1{font-size:clamp(48px,8.6vw,132px);line-height:.94;letter-spacing:-.045em;font-weight:600;max-width:12ch}
-.hero h1 .line{display:block;overflow:hidden;padding-bottom:.06em}
-.hero h1 .line>span{display:inline-block}
-.hero h1 .serif{font-weight:400;letter-spacing:-.02em}
-.hero-sub{margin-top:28px;max-width:560px;font-size:clamp(17px,1.5vw,20px);color:var(--mute);line-height:1.55}
-.hero-sub strong{color:var(--text);font-weight:500}
-.hero-ctas{display:flex;gap:12px;margin-top:36px;flex-wrap:wrap}
-.hero-meta{position:absolute;left:0;right:0;bottom:32px;z-index:2}
-.hero-meta .wrap{display:flex;justify-content:space-between;align-items:end;gap:24px}
-.scroll-cue{display:flex;align-items:center;gap:10px;color:var(--mute);font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase}
-.scroll-cue i{width:1px;height:36px;background:linear-gradient(var(--ion),transparent);animation:cue 2s ease-in-out infinite;transform-origin:top}
+#hero{height:230vh;height:230svh;background:var(--navy)}
+#hero .stage{color:var(--on-navy)}
+.hero-copy{position:absolute;left:0;right:0;top:calc(var(--top) + 6svh);z-index:5;text-align:center;padding:0 var(--gut);will-change:transform,opacity}
+.hero-copy h1{font-family:var(--serif);font-weight:400;font-size:clamp(42px,9.6vw,104px);line-height:.98;letter-spacing:-.025em;max-width:13ch;margin:0 auto;color:#fff;text-wrap:balance}
+.hero-copy p{max-width:36ch;margin:20px auto 0;font-size:clamp(16px,1.4vw + 10px,19px);color:rgba(238,242,248,.86);text-wrap:pretty}
+.hero-cta{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:26px}
+.hero-cta .btn-line{color:#fff;border-color:rgba(255,255,255,.5)}
+.scroll-cue{position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12.5px;color:rgba(238,242,248,.75)}
+.scroll-cue i{width:1px;height:34px;background:linear-gradient(rgba(238,242,248,.8),transparent);animation:cue 2.2s var(--ease) infinite;transform-origin:top}
 @keyframes cue{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
-.hero-session{font-family:var(--mono);font-size:12px;color:var(--mute);text-align:right;line-height:1.7}
-.hero-session b{color:var(--text);font-weight:500}
+.hero-after{position:absolute;inset:auto 0 0 0;top:calc(var(--top) + 4svh);z-index:5;display:flex;align-items:center;justify-content:center;padding:0 var(--gut);pointer-events:none}
+.hero-after p{font-family:var(--serif);font-size:clamp(30px,6vw,64px);line-height:1.08;letter-spacing:-.02em;max-width:17ch;text-align:center;color:var(--on-navy);text-wrap:balance}
+.hero-after .w{opacity:.14;transition:opacity .25s}
+.hero-after .w.lit{opacity:1}
 
-/* ---------- statement ---------- */
-.statement{padding:22vh 0 18vh}
-.statement p{font-size:clamp(30px,4.4vw,64px);line-height:1.12;letter-spacing:-.03em;font-weight:500;max-width:20ch}
-.statement .w{opacity:.14;transition:none}
-.statement .eyebrow{margin-bottom:32px}
-
-/* ---------- flow ---------- */
-.flow{position:relative;height:100vh;min-height:680px;display:flex;align-items:center;overflow:hidden}
-.flow .wrap{display:grid;grid-template-columns:minmax(280px,.9fr) 1.4fr;gap:56px;align-items:center}
-.flow h2,.sec-h{font-size:clamp(36px,4.6vw,68px);line-height:1;letter-spacing:-.04em;font-weight:600}
-.flow-steps{margin-top:40px;position:relative;min-height:190px}
-.step{position:absolute;inset:0;opacity:0}
-.step:first-child{opacity:1}
-.step .n{font-family:var(--mono);font-size:12px;color:var(--ion);letter-spacing:.14em}
-.step h3{font-size:26px;letter-spacing:-.02em;font-weight:550;margin:10px 0 10px}
-.step p{color:var(--mute);font-size:17px;max-width:38ch}
-.flow-progress{display:flex;gap:8px;margin-top:24px}
-.flow-progress i{height:3px;flex:1;max-width:64px;border-radius:3px;background:var(--line-2);overflow:hidden;position:relative}
-.flow-progress i::after{content:"";position:absolute;inset:0;background:var(--grad);transform:scaleX(var(--p,0));transform-origin:left}
-.diagram{position:relative;aspect-ratio:16/11;border:1px solid var(--line);border-radius:28px;background:radial-gradient(120% 90% at 50% 0%,rgba(122,240,255,.07),transparent 60%),var(--ink-2);overflow:hidden}
-.diagram svg{width:100%;height:100%}
-.diagram .grid line{stroke:rgba(255,255,255,.035)}
-.node rect{fill:var(--ink-3);stroke:var(--line-2);stroke-width:1;transition:stroke .4s}
-.node text{fill:var(--text);font-family:var(--sans);font-size:15px;font-weight:500}
-.node .sub{fill:var(--mute);font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;font-weight:400}
-.node.on rect{stroke:var(--ion);filter:url(#glow)}
-.wire{stroke:var(--line-2);stroke-width:1.5;fill:none}
-.wire-lit{stroke:url(#wireGrad);stroke-width:2;fill:none;stroke-dasharray:1;stroke-dashoffset:1}
-.packet{fill:var(--ion)}
-.packet.back{fill:var(--up)}
-.diagram-cap{position:absolute;left:20px;bottom:16px;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
-
-/* ---------- capabilities ---------- */
-.caps{position:relative;height:100vh;min-height:680px;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
-.caps-head{width:var(--wrap);margin:0 auto 44px;display:flex;justify-content:space-between;align-items:end;gap:24px}
-.caps-head p{color:var(--mute);max-width:36ch;font-size:17px}
-.caps-track{display:flex;gap:24px;padding-left:max(24px,calc((100vw - 1200px)/2));will-change:transform}
-.cap{flex:none;width:min(440px,78vw);height:min(500px,58vh);min-height:400px;border-radius:28px;border:1px solid var(--line);background:linear-gradient(180deg,var(--ink-3),var(--ink-2));padding:30px;display:flex;flex-direction:column;position:relative;overflow:hidden}
-.cap::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:linear-gradient(160deg,rgba(122,240,255,.35),transparent 40%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
-.cap .n{font-family:var(--mono);font-size:12px;color:var(--mute);letter-spacing:.14em}
-.cap h3{font-size:30px;letter-spacing:-.03em;font-weight:600;margin-top:10px}
-.cap p{color:var(--mute);margin-top:10px;font-size:16px;max-width:32ch}
-.cap .vis{margin-top:auto;height:46%;position:relative}
-.caps-end{flex:none;width:max(1px,calc((100vw - 1200px)/2 - 24px))}
-/* cap visuals */
-.v-book{display:flex;flex-direction:column;gap:6px;justify-content:flex-end;height:100%}
-.v-book .row{display:grid;grid-template-columns:64px 1fr 64px;align-items:center;gap:10px;font-family:var(--mono);font-size:11px;color:var(--mute)}
-.v-book .bar{height:14px;border-radius:4px;transform-origin:left}
-.v-book .bid .bar{background:linear-gradient(90deg,rgba(61,220,151,.15),rgba(61,220,151,.55))}
-.v-book .ask .bar{background:linear-gradient(90deg,rgba(255,107,107,.15),rgba(255,107,107,.5))}
-.v-spark svg{width:100%;height:100%;overflow:visible}
-.v-console{display:flex;flex-direction:column;gap:8px;justify-content:flex-end;height:100%}
-.v-console .r{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid var(--line);font-size:12.5px}
-.v-console .r i{width:8px;height:8px;border-radius:50%}
-.v-console .r span{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--mute)}
-.v-limits{display:flex;flex-direction:column;gap:14px;justify-content:flex-end;height:100%}
-.v-limits .l{font-family:var(--mono);font-size:11px;color:var(--mute)}
-.v-limits .track{height:10px;border-radius:10px;background:rgba(255,255,255,.06);position:relative;margin-top:6px;overflow:visible}
-.v-limits .fill{position:absolute;inset:0 auto 0 0;border-radius:10px;background:var(--grad)}
-.v-limits .cap-line{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--warn);border-radius:2px}
-.v-bars{display:flex;align-items:flex-end;gap:10px;height:100%}
-.v-bars div{flex:1;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,var(--ion-2),rgba(157,140,255,.15));transform-origin:bottom}
-
-/* ---------- partners ---------- */
-.partners{padding:18vh 0 14vh}
-.partners .sec-h{max-width:14ch}
-.p-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:56px}
-.p-card{position:relative;border:1px solid var(--line);border-radius:24px;padding:28px 24px 26px;background:var(--ink-2);overflow:hidden;min-height:260px;display:flex;flex-direction:column}
-.p-card::after{content:"";position:absolute;width:280px;height:280px;left:var(--mx,50%);top:var(--my,0%);transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(122,240,255,.16),transparent 65%);opacity:0;transition:opacity .3s;pointer-events:none}
-.p-card:hover::after{opacity:1}
-.p-card .ico{width:44px;height:44px;border-radius:12px;border:1px solid var(--line-2);display:grid;place-items:center;color:var(--ion)}
-.p-card h3{margin-top:auto;font-size:22px;letter-spacing:-.02em;font-weight:550}
-.p-card p{color:var(--mute);font-size:15px;margin-top:8px}
-
-/* ---------- numbers ---------- */
-.numbers{position:relative;background:var(--bone);color:var(--ink);padding:20vh 0;clip-path:circle(0% at 50% 50%)}
-.numbers .eyebrow{color:#6b6f76}
-.numbers .sec-h{max-width:16ch;margin-top:20px}
-.n-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:72px;border-top:1px solid rgba(5,7,10,.14)}
-.n-item{padding:36px 28px 0 0}
-.n-item+.n-item{padding-left:28px;border-left:1px solid rgba(5,7,10,.14)}
-.n-val{font-size:clamp(56px,7vw,104px);font-weight:600;letter-spacing:-.05em;line-height:1}
-.n-val small{font-size:.38em;letter-spacing:-.02em;font-weight:500;margin-left:4px}
-.n-item p{margin-top:14px;color:#4c5058;max-width:28ch;font-size:16px}
-.numbers .ph-chip{color:#9a6a00;border-color:rgba(154,106,0,.4)}
-
-/* ---------- markets ---------- */
-.markets{padding:18vh 0 14vh}
-.m-head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap}
-.m-head p{color:var(--mute);max-width:40ch;font-size:17px}
-.m-grid{display:grid;grid-template-columns:1.15fr 1fr;grid-template-rows:auto auto;gap:16px;margin-top:56px}
-.m-card{border:1px solid var(--line);border-radius:28px;background:var(--ink-2);padding:30px;position:relative;overflow:hidden}
-.m-clock{grid-row:span 2;display:flex;flex-direction:column}
-.m-clock .t{font-family:var(--mono);font-size:clamp(56px,7vw,96px);letter-spacing:-.04em;font-weight:500;line-height:1;margin-top:18px;font-variant-numeric:tabular-nums}
-.m-clock .t small{font-size:.32em;color:var(--mute);margin-left:10px;letter-spacing:0}
-.m-state{display:inline-flex;align-items:center;gap:10px;margin-top:26px;font-size:20px;font-weight:550;letter-spacing:-.01em}
-.m-state .dot{width:10px;height:10px;border-radius:50%;background:var(--dim)}
-.m-state.is-live .dot{background:var(--up);animation:ping 1.8s infinite}
-.m-state.is-pre .dot{background:var(--warn)}
-.m-detail{color:var(--mute);margin-top:8px;font-size:16px}
-.session-bar{margin-top:auto;padding-top:40px}
-.session-bar .track{height:8px;border-radius:8px;background:rgba(255,255,255,.06);position:relative;overflow:hidden}
-.session-bar .fill{position:absolute;inset:0;background:var(--grad);transform-origin:left;transform:scaleX(0);transition:transform 1s}
-.session-bar .labels{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11.5px;color:var(--mute);margin-top:10px}
-.m-quotes h3,.m-hol h3{font-size:15px;font-weight:500;color:var(--mute);display:flex;justify-content:space-between;align-items:center}
-.qgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px}
-.qcell{border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-family:var(--mono);font-size:12px}
-.qcell b{display:block;font-family:var(--sans);font-size:13.5px;font-weight:500;color:var(--text);margin-bottom:4px}
-.qempty{margin-top:18px;color:var(--mute);font-size:15px;line-height:1.6}
-.m-hol ul{list-style:none;margin-top:14px}
-.m-hol li{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
-.m-hol li:last-child{border-bottom:0}
-.m-hol li span{font-family:var(--mono);font-size:12.5px;color:var(--mute);white-space:nowrap}
-.m-src{margin-top:18px;font-family:var(--mono);font-size:11px;color:var(--dim);line-height:1.7;max-width:110ch}
-
-/* ---------- approach ---------- */
-.approach{padding:14vh 0 10vh}
-.stack{margin-top:56px;position:relative}
-.s-card{position:sticky;top:calc(var(--tb) + var(--nav) + 32px);min-height:56vh;border-radius:32px;padding:clamp(28px,4vw,56px);margin-bottom:24px;border:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end;overflow:hidden;transform-origin:center top}
-.s-card:nth-child(1){background:linear-gradient(140deg,#0d1620,#081018)}
-.s-card:nth-child(2){background:linear-gradient(140deg,#14122a,#0b0a1a)}
-.s-card:nth-child(3){background:linear-gradient(140deg,#0e1a16,#07110d)}
-.s-card .n{font-family:var(--mono);font-size:13px;color:var(--mute);letter-spacing:.14em;align-self:start}
-.s-card h3{font-size:clamp(48px,7vw,104px);letter-spacing:-.05em;line-height:.9;font-weight:600}
-.s-card p{font-size:clamp(17px,1.6vw,21px);color:var(--mute);max-width:34ch}
-.s-card .big-n{position:absolute;right:-2vw;top:-6vw;font-size:28vw;font-weight:700;letter-spacing:-.08em;color:rgba(255,255,255,.025);line-height:1;pointer-events:none}
-
-/* ---------- contact ---------- */
-.contact{padding:20vh 0 16vh;text-align:center;position:relative;overflow:hidden}
-.contact::before{content:"";position:absolute;left:50%;top:50%;width:min(1100px,120vw);aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(122,240,255,.12),rgba(157,140,255,.06) 35%,transparent 65%);pointer-events:none}
-.contact h2{font-size:clamp(48px,8vw,128px);line-height:.95;letter-spacing:-.05em;font-weight:600;position:relative}
-.contact p{color:var(--mute);margin:26px auto 0;max-width:46ch;font-size:18px;position:relative}
-.contact .hero-ctas{justify-content:center;position:relative}
-
-/* ---------- footer ---------- */
-footer{border-top:1px solid var(--line);padding:56px 0 48px;font-size:13.5px;color:var(--mute)}
-.f-top{display:flex;justify-content:space-between;gap:32px;flex-wrap:wrap}
-.f-cols{display:flex;gap:56px;flex-wrap:wrap}
-.f-cols h4{font-size:12px;font-family:var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:400;margin-bottom:12px}
-.f-cols ul{list-style:none;display:grid;gap:8px}
-.f-cols a:hover{color:var(--text)}
-.concept-note{margin-top:44px;padding:20px 22px;border:1px solid rgba(244,193,93,.3);border-radius:18px;background:rgba(244,193,93,.04);color:#d9c9a3;line-height:1.65}
-.concept-note strong{color:var(--warn);font-weight:500}
-.disclaim{margin-top:20px;font-size:12px;line-height:1.7;color:var(--dim);max-width:120ch}
-.f-bottom{margin-top:28px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-family:var(--mono);font-size:11.5px;color:var(--dim)}
-
-/* ---------- responsive ---------- */
-@media (max-width:980px){
-  .nav ul{display:none}
-  .nav .concept-pill{margin-left:auto}
-  .flow{height:auto;padding:14vh 0}
-  .flow .wrap{grid-template-columns:1fr}
-  .flow-steps{min-height:0}
-  .step{position:relative;opacity:1;margin-bottom:28px}
-  .flow-progress{display:none}
-  .wire-lit{stroke-dashoffset:0}
-  .caps{height:auto;padding:12vh 0}
-  .caps-track{flex-direction:column;padding:0 24px}
-  .cap{width:100%;height:auto;min-height:420px}
-  .caps-end{display:none}
-  .p-grid{grid-template-columns:1fr 1fr}
-  .n-grid{grid-template-columns:1fr}
-  .n-item+.n-item{padding-left:0;border-left:0;border-top:1px solid rgba(5,7,10,.14);margin-top:36px}
-  .m-grid{grid-template-columns:1fr}
-  .m-clock{grid-row:auto}
-  .s-card{grid-template-columns:1fr}
+/* ---------- featured scene ---------- */
+#featured{height:360vh;height:360svh;background:var(--navy);color:var(--on-navy)}
+#featured .stage{display:flex;align-items:center;padding-top:var(--top)}
+.feat{width:var(--wrap);margin:0 auto;display:grid;gap:18px;align-items:center}
+.captions{position:relative;min-height:128px}
+.cap{position:absolute;inset:0;opacity:0;transform:translateY(14px);transition:opacity .45s,transform .6s var(--ease)}
+.cap.on{opacity:1;transform:none}
+.cap h2{font-family:var(--serif);font-weight:400;font-size:clamp(28px,5.4vw,52px);line-height:1.04;letter-spacing:-.02em;color:#fff;text-wrap:balance}
+.cap p{margin-top:10px;color:var(--on-navy-2);max-width:42ch;font-size:15.5px}
+.pcard{background:var(--white);color:var(--ink);border-radius:22px;padding:18px 18px 16px;box-shadow:0 30px 80px -30px rgba(0,0,0,.55);will-change:transform,opacity}
+.pc-head{display:flex;align-items:flex-start;gap:12px}
+.pc-head h3{font-family:var(--serif);font-weight:500;font-size:26px;line-height:1.05;letter-spacing:-.015em}
+.pc-sub{font-size:13.5px;color:var(--ink-3);margin-top:4px}
+.pc-head .tag{margin-left:auto;flex:none}
+.chartbox{position:relative;margin:14px -4px 6px;height:148px}
+.chartbox svg{width:100%;height:100%;overflow:visible}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--ink-3)}
+.legend i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:6px;border-radius:2px;background:var(--navy)}
+.legend i.b{background:none;border-top:2px dashed #9AA6BB;height:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.stat b{display:block;font-family:var(--serif);font-weight:500;font-size:clamp(22px,5.6vw,28px);line-height:1.05;letter-spacing:-.01em;font-variant-numeric:tabular-nums lining-nums}
+.stat span{display:block;font-size:12px;color:var(--ink-3);margin-top:3px;line-height:1.3}
+.alloc{margin-top:14px}
+.strip{display:flex;height:10px;border-radius:999px;overflow:hidden;background:#E8ECF2;gap:2px}
+.strip i{display:block;height:100%;transform-origin:left;flex:none}
+.alloc .legend{margin-top:9px}
+.alloc .legend i{height:8px;width:8px;border-radius:50%}
+@media (min-width:900px){
+  .feat{grid-template-columns:1fr 1.05fr;gap:56px}
+  .captions{min-height:220px}
+  .pcard{padding:26px 28px 24px;border-radius:28px}
+  .chartbox{height:210px}
+  .pc-head h3{font-size:32px}
 }
-@media (max-width:640px){
-  :root{--wrap:calc(100vw - 32px)}
-  .nav .btn{display:none}
-  .tb-clock{display:none}
-  .tb-status{padding:0 12px}
-  .p-grid{grid-template-columns:1fr}
-  .hero-session{display:none}
-  .qgrid{grid-template-columns:1fr 1fr}
+@media (max-height:700px) and (max-width:899px){
+  .chartbox{height:112px}.captions{min-height:110px}.cap h2{font-size:26px}.cap p{font-size:14.5px;margin-top:6px}.pcard{padding:14px 14px 12px}.stats{margin-top:10px;padding-top:10px}.alloc{margin-top:10px}
 }
-@media (prefers-reduced-motion:reduce){
-  .tb-run.is-moving{animation:none}
-  .tb-track{overflow-x:auto;-webkit-mask-image:none;mask-image:none}
-  .tb-run{position:static}
-  .scroll-cue i,.tb-status.is-live .dot,.m-state.is-live .dot{animation:none}
-  .statement .w{opacity:1}
-  .wire-lit{stroke-dashoffset:0}
-  .numbers{clip-path:none}
-  .step{position:relative;opacity:1;margin-bottom:24px}
-  .flow,.caps{height:auto;padding:12vh 0}
-  .flow-steps{min-height:0}
-  .caps-track{flex-wrap:wrap;padding:0 24px}
+
+/* ---------- landscape bands ---------- */
+.band{position:relative;height:90vh;height:90svh;min-height:520px}
+.band-copy{position:absolute;left:0;right:0;top:18%;z-index:4;text-align:center;padding:0 var(--gut);will-change:transform,opacity}
+.band-copy p{font-family:var(--serif);font-size:clamp(28px,5.6vw,58px);line-height:1.06;letter-spacing:-.02em;max-width:18ch;margin:0 auto;text-wrap:balance}
+#band-dawn{background:var(--navy)}
+#band-dawn .band-copy{color:#fff}
+#band-dusk{background:var(--paper)}
+#band-dusk .band-copy{color:var(--ink)}
+
+/* ---------- sections ---------- */
+section.block{padding:84px 0}
+@media (min-width:900px){section.block{padding:128px 0}}
+.h2{font-family:var(--serif);font-weight:400;font-size:clamp(36px,6.4vw,68px);line-height:1.02;letter-spacing:-.025em;text-wrap:balance}
+.lede{font-size:clamp(16.5px,1.1vw + 12px,19px);color:var(--ink-2);max-width:56ch;margin-top:16px;text-wrap:pretty}
+.on-navy{color:var(--on-navy)}
+.on-navy .h2{color:#fff}
+.on-navy .lede{color:var(--on-navy-2)}
+
+/* portfolio showcase */
+#portfolios{background:var(--paper)}
+.notice{display:flex;gap:12px;align-items:flex-start;margin-top:26px;padding:14px 16px;border-radius:14px;background:#FBF4E6;border:1px solid rgba(217,164,65,.4);color:#5E4612;font-size:14px;max-width:760px}
+.notice .tag{flex:none}
+.filters{display:flex;gap:8px;margin:28px calc(-1 * var(--gut)) 0;padding:2px var(--gut) 6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+.filters::-webkit-scrollbar{display:none}
+.chip{flex:none;scroll-snap-align:start;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--white);font-size:14.5px;font-weight:500;color:var(--ink-2);transition:background .2s,color .2s,border-color .2s}
+.chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:var(--on-navy)}
+.grid{display:grid;gap:16px;margin-top:18px}
+@media (min-width:700px){.grid{grid-template-columns:1fr 1fr}}
+@media (min-width:1080px){.grid{grid-template-columns:repeat(3,1fr);gap:20px}}
+.card{position:relative;display:flex;flex-direction:column;background:var(--white);border-radius:20px;padding:18px;border:1px solid var(--line);text-align:left;width:100%;transition:border-color .25s,box-shadow .3s var(--ease)}
+.card:hover{border-color:#C5CEDB;box-shadow:0 18px 40px -24px rgba(14,29,54,.35)}
+.card .chartbox{height:108px;margin:14px -2px 4px}
+.card .stat b{font-size:21px}
+.card-foot{display:flex;align-items:center;justify-content:space-between;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:13.5px;color:var(--ink-3)}
+.card-foot strong{color:var(--ink);font-weight:600}
+.open-link{font-weight:600;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+.open-link svg{width:16px;height:16px;transition:transform .25s var(--ease)}
+.card:hover .open-link svg{transform:translateX(3px)}
+.card.hidden{display:none}
+.disclaimer{margin-top:22px;font-size:13px;color:var(--ink-3);max-width:760px}
+
+/* how it works (sticky steps) */
+#how{height:360vh;height:360svh;background:var(--white)}
+#how .stage{display:flex;align-items:center;padding-top:var(--top)}
+.how{width:var(--wrap);margin:0 auto;display:grid;gap:26px}
+.how .h2{font-size:clamp(32px,5.6vw,60px)}
+.rail{display:grid;grid-template-columns:28px 1fr;gap:0 16px;position:relative;list-style:none}
+.rail-line{position:absolute;left:13px;top:14px;bottom:14px;width:2px;background:var(--line);border-radius:2px;overflow:hidden}
+.rail-line i{position:absolute;inset:0;background:var(--navy);transform-origin:top;transform:scaleY(0)}
+.step{display:contents}
+.step .node{position:relative;z-index:1;width:28px;height:28px;border-radius:50%;background:var(--white);border:2px solid var(--line);display:grid;place-items:center;font-size:12.5px;font-weight:600;color:var(--ink-3);margin-top:2px;transition:background .3s,border-color .3s,color .3s}
+.step .txt{padding-bottom:22px}
+.step h3{font-family:var(--serif);font-weight:400;font-size:clamp(22px,3.2vw,30px);line-height:1.15;letter-spacing:-.01em;color:var(--ink-3);transition:color .3s}
+.step p{font-size:15px;color:var(--ink-2);max-height:0;opacity:0;overflow:hidden;transition:max-height .5s var(--ease),opacity .4s,margin .4s;max-width:46ch}
+.step.on .node,.step.done .node{background:var(--navy);border-color:var(--navy);color:#fff}
+.step.on h3{color:var(--ink)}
+.step.done h3{color:var(--ink-2)}
+.step.on p{max-height:120px;opacity:1;margin-top:6px}
+@media (min-width:900px){.how{grid-template-columns:1fr 1fr;gap:64px;align-items:center}}
+@media (max-height:700px){.how{gap:16px}.step .txt{padding-bottom:14px}}
+
+/* approach */
+#approach{background:var(--paper)}
+.points{display:grid;gap:14px;margin-top:40px}
+@media (min-width:900px){.points{grid-template-columns:repeat(3,1fr);gap:20px}}
+.point{background:var(--white);border:1px solid var(--line);border-radius:20px;padding:24px 22px}
+.point svg{width:40px;height:40px;margin-bottom:22px}
+.point h3{font-family:var(--serif);font-weight:500;font-size:25px;line-height:1.12;letter-spacing:-.01em}
+.point p{margin-top:8px;color:var(--ink-2);font-size:15.5px}
+
+/* markets */
+#markets{background:var(--navy)}
+.mk{display:grid;gap:16px;margin-top:40px}
+@media (min-width:900px){.mk{grid-template-columns:1.3fr 1fr}}
+.panel{background:var(--navy-2);border:1px solid var(--navy-line);border-radius:22px;padding:22px}
+.mk-state{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px}
+.mk-state .dot{width:10px;height:10px}
+.mk-big{font-family:var(--serif);font-size:clamp(36px,7vw,58px);line-height:1;letter-spacing:-.02em;color:#fff;margin-top:14px}
+.mk-sub{color:var(--on-navy-2);margin-top:8px;font-size:15px}
+.clock{font-variant-numeric:tabular-nums;color:#fff;font-size:15px;margin-left:auto}
+.sess{margin-top:22px}
+.sess-bar{position:relative;height:6px;border-radius:6px;background:rgba(214,224,240,.12);overflow:hidden}
+.sess-bar i{position:absolute;inset:0;background:linear-gradient(90deg,#4F7FC6,var(--up-n));transform-origin:left;transform:scaleX(0);transition:transform .8s var(--ease)}
+.sess-scale{display:flex;justify-content:space-between;font-size:12.5px;color:var(--on-navy-2);margin-top:8px;font-variant-numeric:tabular-nums}
+.idx{display:grid;margin-top:22px;border-top:1px solid var(--navy-line)}
+.idx-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--navy-line);font-variant-numeric:tabular-nums}
+.idx-row span:first-child{color:var(--on-navy-2);font-size:14.5px}
+.idx-row strong{font-weight:600;color:#fff;font-size:16px}
+.idx-row em{font-style:normal;font-size:14px;margin-left:8px}
+.idx-note{font-size:12.5px;color:var(--on-navy-2);margin-top:12px}
+.hols h3{font-family:var(--serif);font-weight:400;font-size:24px;color:#fff}
+.hols ul{list-style:none;margin-top:12px}
+.hols li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--navy-line);font-size:14.5px}
+.hols li span:last-child{color:var(--on-navy-2);text-align:right}
+.hols .idx-note{margin-top:14px}
+
+/* partners */
+#partners{background:var(--navy);padding-top:0}
+.partner{display:grid;gap:24px;padding:28px 22px;border-radius:26px;background:linear-gradient(160deg,var(--navy-3),var(--navy-2));border:1px solid var(--navy-line)}
+.partner .h2{font-size:clamp(32px,5vw,52px)}
+.partner ul{list-style:none;display:grid;gap:10px;margin-top:6px}
+.partner li{display:flex;gap:12px;color:var(--on-navy-2);font-size:15.5px}
+.partner li svg{flex:none;width:20px;height:20px;margin-top:2px}
+.partner .btn{margin-top:22px}
+@media (min-width:900px){.partner{grid-template-columns:1.2fr 1fr;padding:56px;align-items:center}}
+
+/* contact */
+#contact{background:var(--paper)}
+.contact{display:grid;gap:28px}
+.contact .btn{margin-top:26px}
+.c-list{display:grid;border-top:1px solid var(--line)}
+.c-row{display:grid;grid-template-columns:1fr;gap:2px;padding:16px 0;border-bottom:1px solid var(--line)}
+.c-row span{font-size:13.5px;color:var(--ink-3)}
+.c-row a,.c-row strong{font-size:17px;font-weight:500;text-decoration:none;color:var(--ink)}
+.c-row .ph{font-size:inherit;color:inherit}
+@media (min-width:900px){.contact{grid-template-columns:1fr 1fr;gap:64px;align-items:start}.c-row{grid-template-columns:160px 1fr;align-items:baseline}}
+
+/* footer */
+footer{background:#0A1528;color:var(--on-navy-2);padding:56px 0 calc(40px + env(safe-area-inset-bottom));font-size:13.5px}
+.f-top{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;padding-bottom:28px;border-bottom:1px solid var(--navy-line)}
+.f-top .brand{color:var(--on-navy)}
+.f-top nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+.f-top nav a{text-decoration:none}
+.f-top nav a:hover{color:var(--on-navy)}
+.f-legal{display:grid;gap:16px;padding-top:28px;max-width:860px}
+.f-legal h4{color:var(--on-navy);font-weight:600;font-size:13.5px;margin-bottom:4px}
+.f-concept{margin-top:28px;padding:16px;border-radius:14px;border:1px solid rgba(217,164,65,.35);color:#E8D3A8;max-width:860px}
+
+/* ---------- portfolio sheet ---------- */
+dialog.sheet{position:fixed;inset:auto 0 0 0;margin:0;width:100%;max-width:none;height:calc(100svh - 24px);max-height:calc(100svh - 24px);border:0;padding:0;border-radius:22px 22px 0 0;background:var(--white);color:var(--ink);overflow:hidden;box-shadow:0 -20px 60px rgba(0,0,0,.3)}
+dialog.sheet::backdrop{background:rgba(8,16,30,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+dialog.sheet[open]{display:flex;flex-direction:column;animation:sheetUp .5s var(--ease)}
+dialog.sheet[open]::backdrop{animation:fadeIn .4s}
+dialog.sheet.closing{animation:sheetDown .32s ease-in forwards}
+dialog.sheet.closing::backdrop{animation:fadeOut .32s forwards}
+@keyframes sheetUp{from{transform:translateY(100%)}}
+@keyframes sheetDown{to{transform:translateY(100%)}}
+@keyframes sheetIn{from{transform:translateX(100%)}}
+@keyframes sheetOut{to{transform:translateX(100%)}}
+@keyframes fadeIn{from{opacity:0}} @keyframes fadeOut{to{opacity:0}}
+@media (min-width:900px){
+  dialog.sheet{inset:0 0 0 auto;width:min(620px,92vw);height:100vh;max-height:100vh;border-radius:24px 0 0 24px}
+  dialog.sheet[open]{animation-name:sheetIn}
+  dialog.sheet.closing{animation-name:sheetOut}
 }
+.sh-grab{width:40px;height:5px;border-radius:5px;background:#D3D9E2;margin:9px auto 0;flex:none}
+@media (min-width:900px){.sh-grab{display:none}}
+.sh-head{flex:none;display:flex;align-items:flex-start;gap:12px;padding:12px 20px 14px;border-bottom:1px solid var(--line)}
+.sh-head h2{font-family:var(--serif);font-weight:500;font-size:30px;line-height:1.05;letter-spacing:-.015em}
+.sh-close{margin-left:auto;flex:none;width:40px;height:40px;border-radius:50%;background:#EEF1F5;display:grid;place-items:center}
+.sh-close svg{width:16px;height:16px}
+.sh-body{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:18px 20px 28px}
+.sh-body section+section{margin-top:28px}
+.sh-body h3{font-family:var(--serif);font-weight:500;font-size:22px;letter-spacing:-.01em;margin-bottom:10px;display:flex;align-items:center;gap:10px}
+.periods{display:inline-flex;background:#EEF1F5;border-radius:999px;padding:3px;margin-top:4px}
+.periods button{min-height:34px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:500;color:var(--ink-2)}
+.periods button[aria-pressed="true"]{background:var(--white);color:var(--ink);box-shadow:0 1px 4px rgba(14,29,54,.15)}
+.sh-body .chartbox{height:200px;margin:12px 0 6px}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:16px}
+.mgrid div{background:var(--white);padding:12px 14px}
+.mgrid b{display:block;font-family:var(--serif);font-weight:500;font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums lining-nums}
+.mgrid span{font-size:12.5px;color:var(--ink-3)}
+.about{color:var(--ink-2);font-size:15.5px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;font-size:14.5px;margin-top:16px}
+.facts span{display:block;font-size:12.5px;color:var(--ink-3)}
+.facts strong{font-weight:500}
+.sec-list{list-style:none;margin-top:12px;display:grid;gap:8px}
+.sec-list li{display:grid;grid-template-columns:10px 1fr auto;gap:10px;align-items:center;font-size:14.5px}
+.sec-list i{width:10px;height:10px;border-radius:50%}
+.sec-list span:last-child{font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.hold{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.hold th{font-weight:500;font-size:12.5px;color:var(--ink-3);text-align:right;padding:8px 0;border-bottom:1px solid var(--line)}
+.hold th:first-child,.hold td:first-child{text-align:left}
+.hold td{padding:11px 0;border-bottom:1px solid #EDF0F4;text-align:right;vertical-align:top}
+.hold td:first-child{padding-right:8px}
+.hold td small{display:block;color:var(--ink-3);font-size:12px}
+.hold .w{color:var(--ink-2)}
+.today{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:12px;padding:12px 14px;border-radius:12px;background:#F4F6F9;font-size:14px}
+.today strong{font-size:17px;font-variant-numeric:tabular-nums}
+.sh-note{font-size:12.5px;color:var(--ink-3);margin-top:10px}
+.sh-foot{flex:none;display:flex;gap:10px;padding:12px 20px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:rgba(255,255,255,.96)}
+.sh-foot .btn{flex:1}
+
+/* reduced motion: scenes collapse to normal flow, final states shown */
+.rm #hero{height:auto}
+.rm #hero .stage{position:relative;height:100svh}
+.rm .hero-after{display:none}
+.rm #featured,.rm #how{height:auto}
+.rm #featured .stage,.rm #how .stage{position:relative;height:auto;padding:calc(var(--top) + 40px) 0 80px}
+.rm .captions{min-height:0}
+.rm .cap{position:relative;display:none}
+.rm .cap:first-child{display:block;opacity:1;transform:none}
+.rm .step p{max-height:none;opacity:1;margin-top:6px}
+.rm .step .node{background:var(--navy);border-color:var(--navy);color:#fff}
+.rm .step h3{color:var(--ink)}
+.rm .rail-line i{transform:none}
+.rm .tk-run.moving{animation:none}
+.rm .scroll-cue{display:none}
 </style>
 </head>
 <body>
+<a class="skip" href="#portfolios">Skip to portfolios</a>
 
-<!-- Live ticker: runs only during NSE/BSE trading hours -->
-<div class="tickerbar" role="region" aria-label="Indian stock market ticker">
-  <div class="tb-status" id="tbStatus"><span class="dot" aria-hidden="true"></span><span id="tbLabel">Checking market</span></div>
-  <div class="tb-track" id="tbTrack" tabindex="0" aria-label="Quotes. Hover or focus to pause.">
-    <div class="tb-run" id="tbRun"><div class="tb-closed"><span>Loading market status</span></div></div>
+<div class="topbar" id="topbar">
+  <div class="ticker" id="ticker" role="region" aria-label="Indian stock market">
+    <div class="tk-state" id="tkState"><span class="dot"></span><span id="tkLabel">Checking</span></div>
+    <div class="tk-track" id="tkTrack" aria-live="polite"><div class="tk-run" id="tkRun"></div></div>
+    <div class="tk-clock" id="tkClock" aria-label="Time in India"></div>
   </div>
-  <div class="tb-clock" aria-label="Indian Standard Time"><span id="tbClock">--:--:--</span> IST</div>
+  <nav class="nav" id="nav" aria-label="Main">
+    <div class="wrap">
+      <a class="brand" href="#top" aria-label="Zeon Capital, back to top">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#D9A441"/><path d="M5 22l7-7 4 4 6-8 5 5" fill="none" stroke="#0E1D36" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Zeon Capital</span>
+      </a>
+      <a class="concept" href="#concept-note">Concept</a>
+      <div class="links"><a href="#portfolios">Portfolios</a><a href="#how">How it works</a><a href="#approach">Approach</a><a href="#markets">Markets</a></div>
+      <a class="btn btn-brass" href="#contact">Talk to us</a>
+      <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="drawer" aria-label="Open menu"><i></i></button>
+    </div>
+  </nav>
+  <div class="drawer" id="drawer">
+    <a href="#portfolios">Portfolios</a><a href="#how">How it works</a><a href="#approach">Approach</a><a href="#markets">Markets</a><a href="#partners">For partners</a>
+    <a class="btn btn-brass" href="#contact">Talk to us</a>
+  </div>
 </div>
 
-<header class="nav" id="nav">
-  <div class="wrap">
-    <a href="#top" class="brand" aria-label="Zeon Capital, home">
-      <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect x="1" y="1" width="62" height="62" rx="16" fill="none" stroke="rgba(255,255,255,.16)"/><path d="M19 20h26L19 44h26" fill="none" stroke="url(#bg)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="bg" x1="0" x2="1"><stop offset="0" stop-color="#7af0ff"/><stop offset="1" stop-color="#9d8cff"/></linearGradient></defs></svg>
-      <span class="brand-word">ZEON<small>CAPITAL</small></span>
-    </a>
-    <ul>
-      <li><a href="#platform">Platform</a></li>
-      <li><a href="#capabilities">Capabilities</a></li>
-      <li><a href="#partners">Partners</a></li>
-      <li><a href="#markets">Markets</a></li>
-      <li><a href="#approach">Approach</a></li>
-    </ul>
-    <span class="concept-pill" title="Concept website by Prakash Sewani. Not an official Zeon Capital site.">Concept</span>
-    <a href="#contact" class="btn btn-primary">Partner with us</a>
+<main id="top">
+  <!-- Scene 1: dawn over the ridges; the nearest ridge rises and becomes the page -->
+  <section class="scene" id="hero" aria-label="Introduction">
+    <div class="stage">
+      <div class="land" id="heroLand" data-palette="dawn"></div>
+      <div class="hero-copy" id="heroCopy">
+        <h1>Portfolios that know why they own what they own.</h1>
+        <p>Zeon Capital builds focused portfolios of Indian equities, with orders placed through its broking partner, Dhankirti Wealth.</p>
+        <div class="hero-cta">
+          <a class="btn btn-brass" href="#portfolios">Explore portfolios</a>
+          <a class="btn btn-line" href="#contact">Talk to us</a>
+        </div>
+      </div>
+      <div class="hero-after" id="heroAfter" aria-hidden="true"><p id="heroAfterText">Every holding has a reason. Every change is explained. Every portfolio is yours to see in full.</p></div>
+      <div class="scroll-cue" id="cue" aria-hidden="true"><span>Scroll</span><i></i></div>
+    </div>
+  </section>
+
+  <!-- Scene 2: one portfolio assembles as you scroll -->
+  <section class="scene on-navy" id="featured" aria-label="Featured portfolio">
+    <div class="stage">
+      <div class="feat">
+        <div class="captions" id="captions">
+          <div class="cap on"><h2>Meet our flagship portfolio.</h2><p id="capOne">Bharat Compounders holds a focused set of India's largest businesses.</p></div>
+          <div class="cap"><h2>See how it has moved.</h2><p>The line follows the portfolio against the Nifty 50 over three years. Sample data for this concept.</p></div>
+          <div class="cap"><h2>See exactly what it owns.</h2><p>Every holding and sector weight is laid out, so you can see where the money sits before you invest.</p></div>
+        </div>
+        <article class="pcard" id="featCard" aria-label="Bharat Compounders, sample portfolio"></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Landscape band: night sky into morning, fading into the paper sections -->
+  <div class="band" id="band-dawn" aria-hidden="true">
+    <div class="land" data-palette="morning"></div>
+    <div class="band-copy"><p>Six portfolios. One way of investing.</p></div>
   </div>
-</header>
 
-<main>
-  <!-- HERO -->
-  <section class="hero" id="top">
-    <canvas id="heroCanvas" aria-hidden="true"></canvas>
-    <div class="hero-inner wrap">
-      <p class="eyebrow" data-hero-fade>Zeon Capital · B2B trading platform</p>
-      <h1 id="heroTitle" style="margin-top:22px">
-        <span class="line"><span>Markets,</span></span>
-        <span class="line"><span><span class="serif grad-text">made</span> for</span></span>
-        <span class="line"><span>business.</span></span>
-      </h1>
-      <p class="hero-sub" data-hero-fade>Zeon Capital gives businesses a direct line to Indian equities, built on <strong>Dhankirti Wealth's</strong> APIs for buying, selling and placing orders.</p>
-      <div class="hero-ctas" data-hero-fade>
-        <a href="#contact" class="btn btn-primary">Become a partner <span aria-hidden="true">→</span></a>
-        <a href="#platform" class="btn btn-ghost">See how it works</a>
-      </div>
+  <section class="block" id="portfolios" aria-labelledby="pf-h">
+    <div class="wrap">
+      <h2 class="h2" id="pf-h">Our leading portfolios</h2>
+      <p class="lede">Each portfolio has its own thesis, holdings, rhythm and level of risk. Open one to see everything it owns, with live prices while the market is open.</p>
+      <div class="notice" role="note"><span class="tag">Sample</span><span>The portfolios, returns, weights and minimums on this page are sample data made up for this concept. Zeon Capital's verified figures replace them before launch.</span></div>
+      <div class="filters" id="filters" role="group" aria-label="Filter portfolios"></div>
+      <div class="grid" id="grid"></div>
+      <p class="disclaimer"><span class="ph" title="Placeholder: Zeon Capital's own past-performance disclaimer, worded for its SEBI registration">Past-performance disclaimer from Zeon Capital goes here. Past returns do not indicate future returns, and investments in securities are subject to market risks.</span></p>
     </div>
-    <div class="hero-meta" data-hero-fade>
-      <div class="wrap">
-        <div class="scroll-cue"><i aria-hidden="true"></i>Scroll</div>
-        <div class="hero-session" id="heroSession">NSE · BSE<br><b>Checking session</b></div>
+  </section>
+
+  <!-- Scene 3: how investing works, step by step -->
+  <section class="scene" id="how" aria-labelledby="how-h">
+    <div class="stage">
+      <div class="how">
+        <div>
+          <h2 class="h2" id="how-h">From choosing a portfolio to owning it.</h2>
+          <p class="lede">Four steps, and you approve every one of them.</p>
+        </div>
+        <ol class="rail" id="rail">
+          <li class="rail-line" aria-hidden="true"><i id="railFill"></i></li>
+          <li class="step on"><span class="node">1</span><div class="txt"><h3>Choose a portfolio</h3><p>Compare strategies, holdings and risk, then pick the one that fits what you want your money to do.</p></div></li>
+          <li class="step"><span class="node">2</span><div class="txt"><h3>Link your trading account</h3><p>Open or link an account with Dhankirti Wealth, the broker Zeon Capital works with.</p></div></li>
+          <li class="step"><span class="node">3</span><div class="txt"><h3>Approve the orders</h3><p>Review the basket and approve it. The orders go out through Dhankirti Wealth, and the shares sit in your own demat account.</p></div></li>
+          <li class="step"><span class="node">4</span><div class="txt"><h3>Stay in step</h3><p>When the portfolio changes, you see what changed and why, and approve the rebalance in one go.</p></div></li>
+        </ol>
       </div>
     </div>
   </section>
 
-  <!-- STATEMENT -->
-  <section class="statement">
+  <section class="block" id="approach" aria-labelledby="ap-h">
     <div class="wrap">
-      <p class="eyebrow">Why Zeon</p>
-      <p id="statement">Behind every trade your clients place is a promise of speed, accuracy and trust. Zeon is built to keep that promise, from the opening bell to the close.</p>
+      <h2 class="h2" id="ap-h">How a company earns its place.</h2>
+      <p class="lede">Every portfolio follows the same discipline, whatever its theme.</p>
+      <div class="points">
+        <div class="point" data-rise><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="8" y="5" width="24" height="30" rx="3" fill="none" stroke="#0E1D36" stroke-width="1.8"/><path d="M13 13h14M13 19h14M13 25h9" stroke="#D9A441" stroke-width="1.8" stroke-linecap="round"/></svg><h3>A written case for every holding</h3><p>Nothing goes in without a reason on paper: what the business does well, what could go wrong, and what would make us sell.</p></div>
+        <div class="point" data-rise><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="14" fill="none" stroke="#0E1D36" stroke-width="1.8"/><circle cx="20" cy="20" r="6" fill="#D9A441"/></svg><h3>Fewer, better holdings</h3><p>Focused portfolios that are easy to understand, where each company is large enough to matter.</p></div>
+        <div class="point" data-rise><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 28l9-9 6 6 12-13" fill="none" stroke="#0E1D36" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 12h6v6" fill="none" stroke="#D9A441" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Clear rules for change</h3><p>Rebalances follow a set rhythm and written rules, and every change comes with a note you can read.</p></div>
+      </div>
     </div>
   </section>
 
-  <!-- FLOW -->
-  <section class="flow" id="platform">
+  <!-- Landscape band: paper into dusk; the nearest ridge becomes the navy market section -->
+  <div class="band" id="band-dusk" aria-hidden="true">
+    <div class="land" data-palette="dusk"></div>
+    <div class="band-copy"><p>Built around the hours of the Indian market.</p></div>
+  </div>
+
+  <section class="block on-navy" id="markets" aria-labelledby="mk-h">
     <div class="wrap">
+      <h2 class="h2" id="mk-h">Indian market hours</h2>
+      <p class="lede">The ticker at the top of this page runs only while NSE and BSE are trading. Outside those hours it says the market is closed.</p>
+      <div class="mk">
+        <div class="panel">
+          <div class="mk-state" id="mkState"><span class="dot"></span><span id="mkLabel">Checking</span><span class="clock" id="mkClock"></span></div>
+          <div class="mk-big" id="mkBig">&nbsp;</div>
+          <div class="mk-sub" id="mkSub">&nbsp;</div>
+          <div class="sess">
+            <div class="sess-bar"><i id="sessFill"></i></div>
+            <div class="sess-scale"><span>09:15</span><span>Normal trading, IST</span><span>15:30</span></div>
+          </div>
+          <div class="idx" id="idx"></div>
+          <p class="idx-note" id="idxNote">Prices for this concept come from Yahoo Finance's public feed and can be delayed.</p>
+        </div>
+        <div class="panel hols">
+          <h3>Coming market holidays</h3>
+          <ul id="hols"></ul>
+          <p class="idx-note">From the NSE trading holiday list. Special sessions such as Muhurat trading are announced by the exchanges.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block on-navy" id="partners" aria-labelledby="pt-h">
+    <div class="wrap">
+      <div class="partner" data-rise>
+        <div>
+          <h2 class="h2" id="pt-h">For wealth firms and advisors</h2>
+          <p class="lede">Offer Zeon Capital portfolios to your own clients. We run the research and the rebalancing, and orders route through Dhankirti Wealth.</p>
+        </div>
+        <div>
+          <ul>
+            <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="#D9A441" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Your clients stay your clients, under your relationship.</span></li>
+            <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="#D9A441" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>One place to see every client's portfolio and pending rebalance.</span></li>
+            <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="#D9A441" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Reports you can share, with each change explained.</span></li>
+          </ul>
+          <a class="btn btn-brass" href="mailto:partners@zeoncapital.example?subject=Partnering%20with%20Zeon%20Capital">Partner with us</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="contact" aria-labelledby="ct-h">
+    <div class="wrap contact">
       <div>
-        <p class="eyebrow">The platform</p>
-        <h2 style="margin-top:18px">One connection.<br><span class="serif grad-text">The whole market.</span></h2>
-        <div class="flow-steps" id="flowSteps">
-          <div class="step"><span class="n">01 · CONNECT</span><h3>Plug in once</h3><p>Your platform connects to Zeon a single time, and every client you serve comes with it.</p></div>
-          <div class="step"><span class="n">02 · ROUTE</span><h3>Orders, routed</h3><p>Buy, sell and order requests travel through Dhankirti Wealth's trading APIs.</p></div>
-          <div class="step"><span class="n">03 · PLACE</span><h3>On the exchange</h3><p>Orders are placed on the market through the broking partner, during live sessions.</p></div>
-          <div class="step"><span class="n">04 · CONFIRM</span><h3>Back to you</h3><p>Order status flows back to your platform, so your clients always know where they stand.</p></div>
-        </div>
-        <div class="flow-progress" id="flowProgress" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <h2 class="h2" id="ct-h">Talk to us about a portfolio.</h2>
+        <p class="lede">Tell us what you want your money to do, and we will walk you through the portfolios that fit.</p>
+        <a class="btn btn-ink" href="mailto:invest@zeoncapital.example?subject=Portfolio%20enquiry">Email Zeon Capital</a>
       </div>
-      <div class="diagram" aria-label="Diagram: your platform connects to Zeon Capital, which routes orders through Dhankirti Wealth's APIs to the exchange, with confirmations flowing back.">
-        <svg viewBox="0 0 800 550" id="diagram">
-          <defs>
-            <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-            <linearGradient id="wireGrad" x1="0" x2="1"><stop offset="0" stop-color="#7af0ff"/><stop offset="1" stop-color="#9d8cff"/></linearGradient>
-          </defs>
-          <g class="grid" id="dgrid"></g>
-          <path class="wire" d="M170 140 H330"/><path class="wire" d="M470 140 H630"/>
-          <path class="wire" d="M700 200 V350"/><path class="wire" d="M630 410 H170"/>
-          <path class="wire-lit" id="w1" pathLength="1" d="M170 140 H330"/>
-          <path class="wire-lit" id="w2" pathLength="1" d="M470 140 H630"/>
-          <path class="wire-lit" id="w3" pathLength="1" d="M700 200 V350"/>
-          <path class="wire-lit" id="w4" pathLength="1" d="M630 410 H170"/>
-          <g class="node" id="n1"><rect x="30" y="90" width="140" height="100" rx="18"/><text x="100" y="135" text-anchor="middle">Your</text><text x="100" y="155" text-anchor="middle">platform</text><text class="sub" x="100" y="176" text-anchor="middle">PARTNER</text></g>
-          <g class="node" id="n2"><rect x="330" y="80" width="140" height="120" rx="20"/><text x="400" y="133" text-anchor="middle">Zeon</text><text x="400" y="153" text-anchor="middle">Capital</text><text class="sub" x="400" y="178" text-anchor="middle">PARTNER LAYER</text></g>
-          <g class="node" id="n3"><rect x="630" y="80" width="140" height="120" rx="20"/><text x="700" y="133" text-anchor="middle">Dhankirti</text><text x="700" y="153" text-anchor="middle">Wealth</text><text class="sub" x="700" y="178" text-anchor="middle">ORDER APIS</text></g>
-          <g class="node" id="n4"><rect x="630" y="350" width="140" height="120" rx="20"/><text x="700" y="403" text-anchor="middle">Exchange</text><text class="sub" x="700" y="428" text-anchor="middle">LIVE SESSION</text></g>
-          <g class="node" id="n5"><rect x="30" y="360" width="140" height="100" rx="18"/><text x="100" y="405" text-anchor="middle">Status</text><text class="sub" x="100" y="428" text-anchor="middle">CONFIRMED</text></g>
-          <g id="packets"></g>
-        </svg>
-        <span class="diagram-cap">Illustrative flow</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- CAPABILITIES -->
-  <section class="caps" id="capabilities">
-    <div class="caps-head">
-      <div><p class="eyebrow">Capabilities</p><h2 class="sec-h" style="margin-top:18px">Everything a<br>trading desk needs.</h2></div>
-      <p>The building blocks partners plug into, so they can focus on their clients instead of the plumbing.</p>
-    </div>
-    <div class="caps-track" id="capsTrack">
-      <article class="cap">
-        <span class="n">01</span><h3>Order routing</h3><p>Buy, sell and order placement through one partner interface.</p>
-        <div class="vis v-book" aria-hidden="true">
-          <div class="row ask"><span>ASK</span><i class="bar" style="width:38%"></i><span></span></div>
-          <div class="row ask"><span>ASK</span><i class="bar" style="width:62%"></i><span></span></div>
-          <div class="row ask"><span>ASK</span><i class="bar" style="width:47%"></i><span></span></div>
-          <div class="row bid"><span>BID</span><i class="bar" style="width:71%"></i><span></span></div>
-          <div class="row bid"><span>BID</span><i class="bar" style="width:55%"></i><span></span></div>
-          <div class="row bid"><span>BID</span><i class="bar" style="width:84%"></i><span></span></div>
-        </div>
-      </article>
-      <article class="cap">
-        <span class="n">02</span><h3>Market data</h3><p>Quotes and session status your clients can rely on, from the bell to the close.</p>
-        <div class="vis v-spark" aria-hidden="true"><svg viewBox="0 0 380 180" preserveAspectRatio="none"><defs><linearGradient id="sf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(122,240,255,.35)"/><stop offset="1" stop-color="rgba(122,240,255,0)"/></linearGradient></defs><path id="sparkFill" fill="url(#sf)"/><path id="sparkLine" fill="none" stroke="#7af0ff" stroke-width="2.2" stroke-linejoin="round"/><circle id="sparkDot" r="5" fill="#7af0ff"/></svg></div>
-      </article>
-      <article class="cap">
-        <span class="n">03</span><h3>Partner console</h3><p>Onboard clients, follow orders and see activity in one place.</p>
-        <div class="vis v-console" aria-hidden="true">
-          <div class="r"><i style="background:var(--up)"></i>Client onboarded<span>KYC complete</span></div>
-          <div class="r"><i style="background:var(--ion)"></i>Order placed<span>Pending</span></div>
-          <div class="r"><i style="background:var(--up)"></i>Order filled<span>Confirmed</span></div>
-          <div class="r"><i style="background:var(--warn)"></i>Limit reached<span>Review</span></div>
-        </div>
-      </article>
-      <article class="cap">
-        <span class="n">04</span><h3>Controls</h3><p>Limits and checks set per partner, before an order ever leaves.</p>
-        <div class="vis v-limits" aria-hidden="true">
-          <div><span class="l">Exposure</span><div class="track"><i class="fill" style="width:64%"></i><i class="cap-line" style="left:80%"></i></div></div>
-          <div><span class="l">Order value</span><div class="track"><i class="fill" style="width:42%"></i><i class="cap-line" style="left:70%"></i></div></div>
-          <div><span class="l">Daily volume</span><div class="track"><i class="fill" style="width:77%"></i><i class="cap-line" style="left:88%"></i></div></div>
-        </div>
-      </article>
-      <article class="cap">
-        <span class="n">05</span><h3>Reporting</h3><p>Clean records of every trade for your teams and your auditors.</p>
-        <div class="vis v-bars" aria-hidden="true"><div style="height:38%"></div><div style="height:56%"></div><div style="height:44%"></div><div style="height:72%"></div><div style="height:63%"></div><div style="height:88%"></div><div style="height:79%"></div></div>
-      </article>
-      <div class="caps-end" aria-hidden="true"></div>
-    </div>
-  </section>
-
-  <!-- PARTNERS -->
-  <section class="partners" id="partners">
-    <div class="wrap">
-      <p class="eyebrow">Who we work with</p>
-      <h2 class="sec-h" style="margin-top:18px">Built for the businesses <span class="serif grad-text">behind</span> the investor.</h2>
-      <div class="p-grid">
-        <article class="p-card"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 20h18M5 20V9l7-5 7 5v11M9 20v-6h6v6"/></svg></div><h3>Brokers and distributors</h3><p>Extend what you offer without rebuilding your stack.</p></article>
-        <article class="p-card"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div><h3>Wealth and advisory firms</h3><p>Act on your advice for clients through one trusted partner.</p></article>
-        <article class="p-card"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg></div><h3>Fintech platforms</h3><p>Add equity trading to your product through a partner layer.</p></article>
-        <article class="p-card"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 21V7l8-4 8 4v14"/><path d="M9 21v-4h6v4M8 10h.01M12 10h.01M16 10h.01M8 13h.01M12 13h.01M16 13h.01"/></svg></div><h3>Institutions and corporates</h3><p>Market access for treasuries and family offices.</p></article>
-      </div>
-    </div>
-  </section>
-
-  <!-- NUMBERS -->
-  <section class="numbers" id="numbers">
-    <div class="wrap">
-      <p class="eyebrow">By the numbers</p>
-      <h2 class="sec-h">Built around the rhythm of the market.</h2>
-      <div class="n-grid">
-        <div class="n-item"><div class="n-val"><span data-count="375">0</span><small>min</small></div><p>Of continuous trading in every regular NSE and BSE session.</p></div>
-        <div class="n-item"><div class="n-val mono" style="letter-spacing:-.06em">09:15</div><p>The opening bell, in IST. Everything we do is set to it.</p></div>
-        <div class="n-item"><div class="n-val"><span class="ph" title="Placeholder: confirm with Zeon Capital">00</span><small>+</small></div><p>Partner firms on the platform.</p><span class="ph-chip">Placeholder · figure from Zeon</span></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- MARKETS -->
-  <section class="markets" id="markets">
-    <div class="wrap">
-      <div class="m-head">
-        <div><p class="eyebrow">Markets</p><h2 class="sec-h" style="margin-top:18px">The session, <span class="serif grad-text">live.</span></h2></div>
-        <p>Quotes appear only while NSE and BSE are trading. Outside market hours you'll see when the next session opens.</p>
-      </div>
-      <div class="m-grid">
-        <div class="m-card m-clock">
-          <p class="eyebrow">Indian Standard Time</p>
-          <div class="t" id="mClock">--:--:--<small>IST</small></div>
-          <div class="m-state" id="mState"><span class="dot" aria-hidden="true"></span><span id="mStateText">Checking market</span></div>
-          <p class="m-detail" id="mDetail">&nbsp;</p>
-          <div class="session-bar"><div class="track"><i class="fill" id="mFill"></i></div><div class="labels"><span>09:15</span><span>12:22</span><span>15:30</span></div></div>
-        </div>
-        <div class="m-card m-quotes">
-          <h3><span>Market snapshot</span><span class="mono" id="mAsOf" style="font-size:11px;color:var(--dim)"></span></h3>
-          <div id="mQuotes"><p class="qempty">Loading.</p></div>
-        </div>
-        <div class="m-card m-hol">
-          <h3><span>Upcoming trading holidays</span><span class="mono" style="font-size:11px;color:var(--dim)">NSE</span></h3>
-          <ul id="mHolidays"></ul>
-        </div>
-      </div>
-      <p class="m-src" id="mSrc">Session times: BSE equity session timings (continuous trading 09:15 to 15:30 IST, pre-open 09:00 to 09:15). Holidays: NSE circulars 212/2025 and 04/2026.</p>
-    </div>
-  </section>
-
-  <!-- APPROACH -->
-  <section class="approach" id="approach">
-    <div class="wrap">
-      <p class="eyebrow">Our approach</p>
-      <h2 class="sec-h" style="margin-top:18px">Three things we<br>don't compromise on.</h2>
-      <div class="stack" id="stack">
-        <article class="s-card"><span class="big-n" aria-hidden="true">01</span><span class="n">01</span><div><h3>Clarity.</h3></div><p>Every order has a status you can see and a record you can find.</p></article>
-        <article class="s-card"><span class="big-n" aria-hidden="true">02</span><span class="n">02</span><div><h3>Control.</h3></div><p>Partners set the rules: who trades, what they trade, and how much.</p></article>
-        <article class="s-card"><span class="big-n" aria-hidden="true">03</span><span class="n">03</span><div><h3>Continuity.</h3></div><p>Built around the market's rhythm: the pre-open, the bell and the close.</p></article>
-      </div>
-    </div>
-  </section>
-
-  <!-- CONTACT -->
-  <section class="contact" id="contact">
-    <div class="wrap">
-      <p class="eyebrow">Partner with Zeon</p>
-      <h2 style="margin-top:22px">Let's build your<br><span class="serif grad-text">trading desk.</span></h2>
-      <p>Tell us about your business and the clients you serve. We'll show you what one connection to Zeon can do.</p>
-      <div class="hero-ctas" style="margin-top:40px">
-        <a href="mailto:partners@zeoncapital.example" class="btn btn-primary"><span class="ph" title="Placeholder: Zeon Capital's real contact email">partners@zeoncapital.example</span></a>
-        <a href="#platform" class="btn btn-ghost">Revisit the platform</a>
+      <div class="c-list">
+        <div class="c-row"><span>Email</span><a href="mailto:invest@zeoncapital.example"><span class="ph" title="Placeholder: Zeon Capital's real email">invest@zeoncapital.example</span></a></div>
+        <div class="c-row"><span>Phone</span><strong><span class="ph" title="Placeholder: Zeon Capital's real phone number">+91 00000 00000</span></strong></div>
+        <div class="c-row"><span>Office</span><strong><span class="ph" title="Placeholder: full registered office address">Registered office address</span>, Gujarat, India</strong></div>
+        <div class="c-row"><span>Hours</span><strong><span class="ph" title="Placeholder: Zeon Capital's office hours">Monday to Friday, 9:00 to 18:00 IST</span></strong></div>
       </div>
     </div>
   </section>
@@ -542,66 +567,45 @@ footer{border-top:1px solid var(--line);padding:56px 0 48px;font-size:13.5px;col
 <footer>
   <div class="wrap">
     <div class="f-top">
-      <a href="#top" class="brand" aria-label="Zeon Capital, back to top">
-        <svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><rect x="1" y="1" width="62" height="62" rx="16" fill="none" stroke="rgba(255,255,255,.16)"/><path d="M19 20h26L19 44h26" fill="none" stroke="#7af0ff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span class="brand-word">ZEON<small>CAPITAL</small></span>
-      </a>
-      <div class="f-cols">
-        <div><h4>Platform</h4><ul><li><a href="#platform">How it works</a></li><li><a href="#capabilities">Capabilities</a></li><li><a href="#markets">Markets</a></li></ul></div>
-        <div><h4>Company</h4><ul><li><a href="#approach">Approach</a></li><li><a href="#partners">Partners</a></li><li><a href="#contact">Contact</a></li></ul></div>
-        <div><h4>Office</h4><ul><li><span class="ph" title="Placeholder: registered office address">Registered office address</span></li><li>Gujarat, India</li></ul></div>
-      </div>
+      <a class="brand" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#D9A441"/><path d="M5 22l7-7 4 4 6-8 5 5" fill="none" stroke="#0E1D36" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Zeon Capital</span></a>
+      <nav aria-label="Footer"><a href="#portfolios">Portfolios</a><a href="#how">How it works</a><a href="#approach">Approach</a><a href="#markets">Markets</a><a href="#contact">Contact</a></nav>
     </div>
-
-    <div class="concept-note">
-      <strong>Concept website.</strong> Designed and built by Prakash Sewani as a proposal for Zeon Capital. This is not an official Zeon Capital website, and Zeon Capital has not reviewed or approved its content. The wordmark is a placeholder, not Zeon Capital's logo.
+    <div class="f-legal">
+      <div><h4>Regulatory disclosures</h4><p><span class="ph" title="Placeholder: Zeon Capital's SEBI registration type and number, compliance officer and grievance redressal details">Zeon Capital's SEBI registration type and number, compliance officer, and investor grievance contact go here.</span></p></div>
+      <div><h4>Risk</h4><p><span class="ph" title="Placeholder: Zeon Capital's own risk disclosure">Investments in securities are subject to market risks. Read all related documents carefully before investing. Zeon Capital's full risk disclosure goes here.</span></p></div>
     </div>
-
-    <p class="disclaim">
-      <span class="ph" title="Placeholder: to be supplied by Zeon Capital">Regulatory disclosures go here: registration numbers, exchange and depository memberships, compliance officer contact and the standard risk disclosure, as supplied by Zeon Capital.</span>
-      Market data on this page is for information only, may be delayed and is not investment advice. When the ticker runs in demo mode, prices are simulated and labelled as such.
-    </p>
-
-    <div class="f-bottom"><span>© <span id="yr">2026</span> Zeon Capital Limited · concept</span><span>Concept by Prakash Sewani</span></div>
+    <p class="f-concept" id="concept-note">Concept website designed and built by Prakash Sewani as a proposal for Zeon Capital. It is not an official Zeon Capital website. The logo, portfolios and every figure shown are samples, and live prices come from Yahoo Finance's public feed for demonstration only. &copy; <span id="yr">2026</span></p>
   </div>
 </footer>
 
-<noscript><style>.statement .w{opacity:1}.numbers{clip-path:none}.step{position:relative;opacity:1;margin-bottom:24px}</style></noscript>
+<dialog class="sheet" id="sheet" aria-labelledby="shTitle">
+  <div class="sh-grab" aria-hidden="true"></div>
+  <div class="sh-head">
+    <div><h2 id="shTitle">Portfolio</h2><div class="pc-sub" id="shSub"></div></div>
+    <button class="sh-close" id="shClose" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="sh-body" id="shBody"></div>
+  <div class="sh-foot"><a class="btn btn-ink" id="shAsk" href="#contact">Ask about this portfolio</a></div>
+</dialog>
+
+<noscript><p style="padding:24px;background:#fff">This concept needs JavaScript for its portfolio charts and live market ticker.</p></noscript>
 
 <script>
-/* ============================================================
-   CONFIG: everything Zeon (or Prakash) would change lives here.
-   ============================================================ */
 window.ZEON_CONFIG = {
-  // URL of a quotes service returning { asOf, source, quotes:[{symbol,price,change,changePct}] }.
-  // Use worker/quotes-worker.js (Cloudflare Worker) for the pitch, or a licensed feed in production.
-  // Default: /api/quotes, the Pages Function in functions/api/quotes.js on the same site.
-  // Opened as a local file there is no endpoint, so the ticker says quotes are unavailable.
+  // Same-site Pages Function (functions/api/quotes.js). Opened as a local file there is no endpoint.
   quotesEndpoint: /^https?:$/.test(location.protocol) ? '/api/quotes' : '',
   pollMs: 30000,
-  symbols: [
-    { s: '^NSEI', n: 'NIFTY 50' },
-    { s: '^BSESN', n: 'SENSEX' },
-    { s: '^NSEBANK', n: 'NIFTY BANK' },
-    { s: 'RELIANCE.NS', n: 'RELIANCE' },
-    { s: 'HDFCBANK.NS', n: 'HDFCBANK' },
-    { s: 'ICICIBANK.NS', n: 'ICICIBANK' },
-    { s: 'INFY.NS', n: 'INFY' },
-    { s: 'TCS.NS', n: 'TCS' },
-    { s: 'BHARTIARTL.NS', n: 'BHARTIARTL' },
-    { s: 'SBIN.NS', n: 'SBIN' },
-    { s: 'ITC.NS', n: 'ITC' },
-    { s: 'LT.NS', n: 'LT' },
-    { s: 'KOTAKBANK.NS', n: 'KOTAKBANK' },
-    { s: 'AXISBANK.NS', n: 'AXISBANK' },
-    { s: 'HINDUNILVR.NS', n: 'HINDUNILVR' }
+  ticker: [
+    { s: '^NSEI', n: 'Nifty 50' }, { s: '^BSESN', n: 'Sensex' }, { s: '^NSEBANK', n: 'Nifty Bank' },
+    { s: 'RELIANCE.NS', n: 'Reliance' }, { s: 'HDFCBANK.NS', n: 'HDFC Bank' }, { s: 'ICICIBANK.NS', n: 'ICICI Bank' },
+    { s: 'INFY.NS', n: 'Infosys' }, { s: 'TCS.NS', n: 'TCS' }, { s: 'BHARTIARTL.NS', n: 'Bharti Airtel' },
+    { s: 'SBIN.NS', n: 'SBI' }, { s: 'ITC.NS', n: 'ITC' }, { s: 'LT.NS', n: 'L&T' },
+    { s: 'KOTAKBANK.NS', n: 'Kotak Bank' }, { s: 'AXISBANK.NS', n: 'Axis Bank' }, { s: 'HINDUNILVR.NS', n: 'HUL' }
   ]
 };
+/*__MARKET_JS__*/
+/*__PORTFOLIOS_JS__*/
+/*__APP_JS__*/
 </script>
-<script>/*__MARKET_JS__*/</script>
-<script>/*__GSAP__*/</script>
-<script>/*__SCROLLTRIGGER__*/</script>
-<script>/*__LENIS__*/</script>
-<script>/*__APP_JS__*/</script>
 </body>
 </html>
