@@ -59,7 +59,7 @@ export function useHomeScroll(rootRef: RefObject<HTMLElement | null>) {
         const stage = q('.stage');
         stage.classList.add('anim');
         gsap.set('.cl', { opacity: 0.22 });
-        gsap.set('.ui .prow', { opacity: 0, y: 20 });
+        gsap.set('.ui .prow', { opacity: 0.1, y: 12 });
         gsap.set('.tile-d', { opacity: 0, scale: 0.5, y: 20 });
         gsap.set('.platform-result', { opacity: 0, y: 30 });
         gsap.set('.steps li', { opacity: 0.3 });

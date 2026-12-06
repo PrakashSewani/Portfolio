@@ -65,48 +65,60 @@ export default function Platform() {
           </p>
         </div>
         <div className="stage">
-          <figure className="code" aria-label="Illustrative config shape">
-            <pre>
-              {CODE.map(([g, line], i) => (
-                <span className="cl" data-g={g} key={i}>
-                  {line}
-                </span>
-              ))}
-            </pre>
-            <figcaption>Illustration, not the real schema</figcaption>
-          </figure>
-          <div className="ui">
-            <div className="panel">
-              <div className="prow p-head" data-g="1">
-                <span>Setpoints</span>
-                <small>from config</small>
-              </div>
-              <div className="prow" data-g="1">
-                <span>Target</span>
-                <span className="field">
-                  21.5 <em>°C</em>
-                </span>
-              </div>
-              <div className="prow" data-g="2">
-                <span>Mode</span>
-                <span className="field sel">Auto</span>
-              </div>
-              <div className="prow" data-g="3">
-                <span>Enabled</span>
-                <span className="toggle" role="img" aria-label="On" />
-              </div>
-              <div className="prow p-head" data-g="4">
-                <span>Live readings</span>
-                <span className="live">
-                  <i />
-                  Live
-                </span>
-              </div>
-              <div className="prow" data-g="4">
-                <span>Current</span>
-                <span className="field">
-                  {live} <em>°C</em>
-                </span>
+          <div className="win-bar" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+            <span className="win-tab">device.config.json</span>
+            <svg className="win-arrow" viewBox="0 0 16 16">
+              <path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" />
+            </svg>
+            <span className="win-tab">Property panel</span>
+          </div>
+          <div className="win-body">
+            <figure className="code" aria-label="Illustrative config shape">
+              <pre>
+                {CODE.map(([g, line], i) => (
+                  <span className="cl" data-g={g} key={i}>
+                    {line}
+                  </span>
+                ))}
+              </pre>
+              <figcaption>Illustration, not the real schema</figcaption>
+            </figure>
+            <div className="ui">
+              <div className="panel">
+                <div className="prow p-head" data-g="1">
+                  <span>Setpoints</span>
+                  <small>from config</small>
+                </div>
+                <div className="prow" data-g="1">
+                  <span>Target</span>
+                  <span className="field">
+                    21.5 <em>°C</em>
+                  </span>
+                </div>
+                <div className="prow" data-g="2">
+                  <span>Mode</span>
+                  <span className="field sel">Auto</span>
+                </div>
+                <div className="prow" data-g="3">
+                  <span>Enabled</span>
+                  <span className="toggle" role="img" aria-label="On" />
+                </div>
+                <div className="prow p-head" data-g="4">
+                  <span>Live readings</span>
+                  <span className="live">
+                    <i />
+                    Live
+                  </span>
+                </div>
+                <div className="prow" data-g="4">
+                  <span>Current</span>
+                  <span className="field">
+                    {live} <em>°C</em>
+                  </span>
+                </div>
               </div>
             </div>
             <div className="tiles" role="img" aria-label="The same panel serving eight device types">

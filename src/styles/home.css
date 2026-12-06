@@ -216,21 +216,70 @@
 
 .stage {
   position: relative;
+  overflow: hidden;
+  background: var(--raised);
+  border-radius: 28px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+}
+.win-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 14px 18px;
+  font-size: 12px;
+  color: var(--faint);
+  border-bottom: 1px solid var(--line);
+}
+.win-bar i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #3a3a3c;
+}
+.win-tab {
+  padding: 4px 10px;
+  border-radius: 7px;
+  color: var(--ink);
+  background: var(--raised-2);
+}
+.win-bar i + .win-tab {
+  margin-left: 10px;
+}
+.win-arrow {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.win-body {
+  position: relative;
   display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 18px;
-  align-items: start;
+  grid-template-columns: 1fr 1fr;
 }
 .home .code {
-  position: relative;
-  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0;
+  padding: 22px 22px 18px;
+  overflow: hidden;
   font-family: var(--mono);
-  font-size: 12.5px;
+  font-size: clamp(10.5px, 0.95vw, 12.5px);
   line-height: 1.72;
   white-space: pre;
   color: #6e6e73;
-  background: var(--raised);
-  border-radius: 22px;
+  background: var(--inset);
+  border-right: 1px solid var(--line);
+}
+.home .code figcaption {
+  font-family: var(--sans);
+  font-size: 11px;
+  white-space: normal;
+  color: var(--faint);
 }
 .code .cl {
   display: block;
@@ -244,11 +293,12 @@
 }
 .home .ui {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 10px 22px;
 }
 .home .panel {
-  padding: 8px 20px;
-  background: var(--raised);
-  border-radius: 22px;
   will-change: transform;
 }
 .home .prow {
@@ -341,9 +391,11 @@
 }
 .home .tiles {
   display: grid;
+  grid-column: 1 / -1;
   grid-template-columns: repeat(4, 1fr);
   gap: 10px;
-  margin-top: 14px;
+  padding: 18px 22px 22px;
+  border-top: 1px solid var(--line);
 }
 .home .tile-d {
   display: grid;
@@ -367,11 +419,14 @@
   position: absolute;
   inset: 0;
   align-content: center;
-  margin: 0;
+  gap: 14px;
+  padding: 28px;
+  border-top: 0;
 }
 .stage.anim .tile-d {
   gap: 10px;
-  padding: 22px 14px;
+  padding: 26px 16px;
+  background: var(--raised-2);
 }
 
 /* ---------- 4. results (the one light section) ---------- */
@@ -902,11 +957,13 @@ a.mt:hover {
 
 @media (max-width: 900px) {
   .platform-inner,
-  .stage {
+  .win-body {
     grid-template-columns: 1fr;
   }
   .home .code {
     overflow-x: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
   }
   .hp {
     grid-template-columns: 1fr;
@@ -947,4 +1004,7 @@ a.mt:hover {
 .home .code pre {
   margin: 0;
   font: inherit;
+}
+.home .code .cl {
+  display: block;
 }
