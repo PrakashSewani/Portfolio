@@ -27,7 +27,15 @@ export function useHomeScroll(rootRef: RefObject<HTMLElement | null>) {
         gsap.fromTo(
           section,
           { '--r': '0%' },
-          { '--r': '150%', ease: 'power1.in', scrollTrigger: { trigger: section, start: 'top bottom', end: 'top 10%', scrub: true } },
+          { '--r': '150%', ease: 'power1.in', scrollTrigger: {
+              trigger: section,
+              start: 'top bottom',
+              end: 'top 10%',
+              scrub: true,
+              // Measured after the pinned scenes above have added their scroll length.
+              refreshPriority: -1,
+            },
+          },
         );
       });
 
