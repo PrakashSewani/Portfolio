@@ -40,12 +40,12 @@ function page(template, { title, description, urlPath, body }) {
   html = setTag(html, /<meta name="twitter:title" content="[^"]*" \/>/, `<meta name="twitter:title" content="${esc(title)}" />`);
   html = setTag(html, /<meta name="twitter:description" content="[^"]*" \/>/, `<meta name="twitter:description" content="${esc(description)}" />`);
   html = setTag(html, /<link rel="canonical" href="[^"]*" \/>/, `<link rel="canonical" href="${url}" />`);
-  const shell = `<main style="max-width:680px;margin:0 auto;padding:96px 24px;font-family:system-ui,sans-serif;color:#f5f5f7;line-height:1.6">${body}<p><a style="color:#2997ff" href="/">prakashsewani.com</a></p></main>`;
+  const shell = `<main style="max-width:680px;margin:0 auto;padding:96px 24px;font-family:system-ui,sans-serif;color:#eef0ff;line-height:1.6">${body}<p><a style="color:#ffd23f" href="/">prakashsewani.com</a></p></main>`;
   return setTag(html, /<noscript>[\s\S]*?<\/noscript>/, `<noscript>${shell}</noscript>`);
 }
 
 function projectPage(template, project) {
-  const links = project.links.map((l) => `<a style="color:#2997ff" href="${esc(l.href)}">${esc(l.label)}</a>`).join(' · ');
+  const links = project.links.map((l) => `<a style="color:#ffd23f" href="${esc(l.href)}">${esc(l.label)}</a>`).join(' · ');
   const decisions = project.decisions ? `<ul>${project.decisions.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>` : '';
   return page(template, {
     title: `${project.title} | ${NAME}`,
@@ -58,7 +58,7 @@ function projectPage(template, project) {
       project.invariant ? `<h2>Invariant</h2><p>${esc(project.invariant)}</p>` : '',
       decisions ? `<h2>Approach</h2>${decisions}` : '',
       `<p>${links}</p>`,
-      `<p><a style="color:#2997ff" href="/projects">All projects</a></p>`,
+      `<p><a style="color:#ffd23f" href="/projects">All projects</a></p>`,
     ].join(''),
   });
 }
@@ -66,7 +66,7 @@ function projectPage(template, project) {
 function indexPage(template, projects) {
   const counts = { shipped: 0, 'in-progress': 0, archived: 0 };
   for (const p of projects) counts[p.status] += 1;
-  const list = projects.map((p) => `<li><a style="color:#2997ff" href="/projects/${p.slug}">${esc(p.title)}</a> — ${esc(p.summary)}</li>`).join('');
+  const list = projects.map((p) => `<li><a style="color:#ffd23f" href="/projects/${p.slug}">${esc(p.title)}</a> — ${esc(p.summary)}</li>`).join('');
   return page(template, {
     title: `All projects | ${NAME}`,
     description: `All ${projects.length} projects by ${NAME}: ${counts.shipped} shipped, ${counts['in-progress']} in progress, ${counts.archived} archived. Searchable by layer, language and status.`,

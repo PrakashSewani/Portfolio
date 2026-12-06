@@ -42,7 +42,7 @@ function useLiveReading() {
 export default function Platform() {
   const live = useLiveReading();
   return (
-    <section className="platform" id="work" aria-labelledby="platform-title">
+    <section className="platform chapter-cobalt" id="work" aria-labelledby="platform-title">
       <div className="platform-inner">
         <div className="platform-copy">
           <h2 id="platform-title">

@@ -1,7 +1,7 @@
 /*
  * Design tokens — the whole visual system lives in this file. Dark only, on purpose.
  *
- * Pure black, near-white type and one blue. Blue means "you can act on this, or it is live":
+ * Chapters: midnight, cobalt and sun yellow. Yellow means "you can act on this, or it is live":
  * links, focus, in-progress status and the moving parts of the project drawings. It is never a
  * background wash. --alarm is red and appears only in drawings of abnormal states.
  *
@@ -11,31 +11,36 @@
 :root {
   color-scheme: dark;
 
-  --bg: #000000;
-  --raised: #161617;
-  --raised-2: #1d1d1f;
-  --inset: #0a0a0a;
-  --plane: #101011;
-  --line: #2c2c2e;
-  --line-strong: #48484a;
+  --bg: #070a24;
+  --raised: #111640;
+  --raised-2: #1a2050;
+  --inset: #0b0f30;
+  --plane: #0e1338;
+  --line: #252c63;
+  --line-strong: #3d4690;
 
-  --ink: #f5f5f7;
-  --muted: #a1a1a6;
-  --faint: #8e8e93;
+  --ink: #eef0ff;
+  --muted: #b6bce6;
+  --faint: #8a91c4;
 
-  --signal: #2997ff;
-  --on-signal: #000000;
-  --action: #0071e3;
-  --on-action: #ffffff;
-  --alarm: #ff453a;
-  --ok: #30d158;
+  --signal: #ffd23f;
+  --on-signal: #070a24;
+  --action: #ffd23f;
+  --on-action: #070a24;
+  --alarm: #ff6b5e;
+  --ok: #3ee07a;
 
-  --grid: rgba(245, 245, 247, 0.04);
-  --grid-strong: rgba(245, 245, 247, 0.08);
-  --signal-soft: rgba(41, 151, 255, 0.16);
-  --signal-faint: rgba(41, 151, 255, 0.06);
+  /* Chapter colours: the home page's backdrop moves between midnight, cobalt and sun. */
+  --cobalt: #1d2bf5;
+  --sun: #ffd23f;
 
-  --sans: 'Geist Variable', 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --grid: rgba(238, 240, 255, 0.04);
+  --grid-strong: rgba(238, 240, 255, 0.08);
+  --signal-soft: rgba(255, 210, 63, 0.2);
+  --signal-faint: rgba(255, 210, 63, 0.07);
+
+  --display: 'Mona Sans Variable', 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --sans: 'Mona Sans Variable', 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
   --wrap: 1240px;

@@ -1,15 +1,14 @@
 import { profile } from '../../data/profile';
 
-/** The ending: the email, big enough to read from across the room. */
+/** The ending, back in cobalt: the email widening to fill the screen. */
 export default function Contact() {
   return (
-    <section className="contact" id="contact" aria-labelledby="contact-title">
-      <div className="contact-glow" aria-hidden="true" />
+    <section className="contact chapter-cobalt" id="contact" aria-labelledby="contact-title">
       <div className="contact-in">
         <h2 className="contact-lead" id="contact-title">
           {profile.availability}. The fastest way to reach me is email.
         </h2>
-        <a className="contact-mail silver" href={`mailto:${profile.email}`}>
+        <a className="contact-mail" href={`mailto:${profile.email}`}>
           {profile.email}
         </a>
         <ul className="contact-links">

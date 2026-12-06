@@ -1,33 +1,24 @@
 import { profile } from '../../data/profile';
 
-/** The name, what I do, and how to reach me: everything a visitor needs before the first scroll. */
+/** The name, as wide as the screen. Scrolling squeezes it narrow and pulls the two words apart. */
 export default function Hero() {
   const [first, ...rest] = profile.name.split(' ');
   return (
-    <section className="hero" id="top" aria-labelledby="hero-name">
-      <div className="hero-glow" aria-hidden="true" />
-      <div className="hero-inner">
-        <h1 className="hero-name" id="hero-name">
-          <span className="line">
-            <span className="silver">{first}</span>
-          </span>{' '}
-          <span className="line">
-            <span className="silver">{rest.join(' ')}</span>
-          </span>
-        </h1>
-        <div className="hero-fade">
-          <p className="hero-sub">{profile.role}. I build real-time interfaces and tools for developers.</p>
-          <p className="hero-meta">
-            <span className="hero-open">
-              <i aria-hidden="true" />
-              {profile.availability}
-            </span>
-            <a href={`mailto:${profile.email}`}>{profile.email}</a>
-            <span>{profile.city}, near Mumbai</span>
-          </p>
-        </div>
+    <section className="hero chapter-night" id="top" aria-labelledby="hero-name">
+      <h1 className="hero-name" id="hero-name">
+        <span className="hn hn-1">{first}</span> <span className="hn hn-2">{rest.join(' ')}</span>
+      </h1>
+      <div className="hero-foot">
+        <p className="hero-open">
+          <i aria-hidden="true" />
+          {profile.availability}
+        </p>
+        <p className="hero-sub">{profile.role}. I build the real-time interfaces engineers use to configure industrial devices.</p>
+        <p className="hero-meta">
+          <a href={`mailto:${profile.email}`}>{profile.email}</a>
+          <span>{profile.city}, near Mumbai</span>
+        </p>
       </div>
-      <div className="scroll-cue" aria-hidden="true" />
     </section>
   );
 }

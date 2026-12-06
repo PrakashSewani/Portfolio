@@ -29,14 +29,14 @@
 }
 .fg-box-acc {
   stroke: var(--signal);
-  fill: #12160d;
+  fill: var(--signal-faint);
 }
 .fg-dash {
   stroke-dasharray: 3 3;
 }
 .fg-sel {
-  fill: rgba(200, 242, 92, 0.1);
-  stroke: rgba(200, 242, 92, 0.45);
+  fill: var(--signal-faint);
+  stroke: var(--signal-soft);
   stroke-width: 1;
 }
 .fg-track {

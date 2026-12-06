@@ -15,7 +15,7 @@ html.is-locked {
 }
 .mark-plane.is-lit {
   stroke: var(--signal);
-  fill: #0b2a4a;
+  fill: var(--signal-soft);
 }
 .mark {
   flex: none;
@@ -29,7 +29,7 @@ html.is-locked {
   inset: 0 0 auto;
   z-index: 40;
   height: var(--bar-h);
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(7, 10, 36, 0.62);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   backdrop-filter: saturate(180%) blur(20px);
   border-bottom: 1px solid transparent;
@@ -95,7 +95,7 @@ html.is-locked {
   gap: 6px;
   padding: 8px 12px;
   font-size: 13px;
-  color: #d2d2d7;
+  color: var(--muted);
   transition: color var(--t-fast) var(--ease);
 }
 .bar-nav a:hover {
@@ -284,7 +284,7 @@ html.is-locked {
   justify-items: center;
   align-items: start;
   padding: max(10vh, 64px) 16px 16px;
-  background: rgba(5, 6, 6, 0.78);
+  background: rgba(3, 5, 20, 0.78);
   animation: fade-in 160ms var(--ease) both;
 }
 @keyframes fade-in {

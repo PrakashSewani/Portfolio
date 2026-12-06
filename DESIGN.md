@@ -1,3 +1,10 @@
+> **Chapters version** (branch `redesign/chapters`). Same content as the dark scroll story, different take:
+> the page moves through three colours, midnight, cobalt (#1d2bf5) and sun yellow (#ffd23f), on one fixed
+> backdrop that crossfades as you scroll. Mona Sans throughout, with its width axis driven by the scroll:
+> the name squeezes and splits off both edges, two rows of big words slide past each other, results show
+> one number per screen, projects come toward you out of the dark one at a time, project names stretch
+> wide on hover, and the email widens to fill the screen. App windows stay neutral dark.
+
 # DESIGN.md — Scroll story
 
 The home page is one continuous scroll that shows the work instead of describing it. Each section

@@ -35,18 +35,18 @@ const browser = CANDIDATES.find((p) => existsSync(p));
 const cardSvgArg = process.argv.find((a) => a.startsWith('--card-svg='))?.slice('--card-svg='.length);
 
 // Tokens (src/styles/tokens.css).
-const BG = '#000000';
-const INK = '#f5f5f7';
-const MUTED = '#a1a1a6';
-const SIGNAL = '#2997ff';
-const OK = '#30d158';
-const LIT_FILL = '#0b2a4a';
+const BG = '#070a24';
+const INK = '#eef0ff';
+const MUTED = '#b6bce6';
+const SIGNAL = '#ffd23f';
+const OK = '#3ee07a';
+const COBALT = '#1d2bf5';
 
 /** A colour scaled toward black: opaque, so lower planes never show through the ones above. */
 const shade = (h, k) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(h.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
 
 /** SIGNAL faded toward BG, for the lower planes of the icon. */
-const fade = (k) => '#' + [0x29, 0x97, 0xff].map((c) => Math.round(c * k).toString(16).padStart(2, '0')).join('');
+const fade = (k) => '#' + [1, 3, 5].map((i) => parseInt(SIGNAL.slice(i, i + 2), 16)).map((c) => Math.round(c * k).toString(16).padStart(2, '0')).join('');
 
 // ---------------------------------------------------------------------------------------------
 // The icon: the mark redrawn for small sizes. A solid top plane sits over the front edges of the
@@ -207,15 +207,15 @@ export function cardSvg() {
     .map((d, i) =>
       i === 4
         ? `<path d="${d}" fill="url(#top)" stroke="${SIGNAL}" stroke-width="0.16" stroke-linejoin="round"/>`
-        : `<path d="${d}" fill="${shade(LIT_FILL, 0.55 + i * 0.1)}" stroke="${fade(0.55 + i * 0.1)}" stroke-width="0.16" stroke-linejoin="round"/>`,
+        : `<path d="${d}" fill="${shade(COBALT, 0.5 + i * 0.12)}" stroke="${BG}" stroke-width="0.16" stroke-linejoin="round"/>`,
     )
     .join('');
-  const text = (x, y, size, weight, fill, body, extra = '') =>
-    `<text x="${x}" y="${y}" font-family="Geist" font-size="${size}" font-weight="${weight}" fill="${fill}"${extra}>${body}</text>`;
+  const text = (x, y, size, weight, fill, body, extra = '', family = 'Mona Sans') =>
+    `<text x="${x}" y="${y}" font-family="${family}" font-size="${size}" font-weight="${weight}" fill="${fill}"${extra}>${body}</text>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
 <defs>
-<radialGradient id="glow" cx="905" cy="300" r="430" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${SIGNAL}" stop-opacity=".34"/><stop offset=".45" stop-color="${SIGNAL}" stop-opacity=".1"/><stop offset="1" stop-color="${SIGNAL}" stop-opacity="0"/></radialGradient>
-<linearGradient id="top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6cb8ff"/><stop offset="1" stop-color="${SIGNAL}"/></linearGradient>
+<radialGradient id="glow" cx="905" cy="300" r="430" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${COBALT}" stop-opacity=".75"/><stop offset=".5" stop-color="${COBALT}" stop-opacity=".22"/><stop offset="1" stop-color="${COBALT}" stop-opacity="0"/></radialGradient>
+<linearGradient id="top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe28a"/><stop offset="1" stop-color="${SIGNAL}"/></linearGradient>
 <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${BG}" stop-opacity="0"/><stop offset="1" stop-color="${BG}"/></linearGradient>
 </defs>
 <rect width="1200" height="630" fill="${BG}"/>
@@ -224,8 +224,8 @@ export function cardSvg() {
 <rect y="470" width="1200" height="160" fill="url(#fade)"/>
 <circle cx="80" cy="96" r="6" fill="${OK}"/>
 ${text(98, 104, 24, 500, MUTED, 'Open to new roles')}
-${text(72, 228, 104, 700, INK, 'Prakash', ' letter-spacing="-4.5"')}
-${text(72, 330, 104, 700, INK, 'Sewani', ' letter-spacing="-4.5"')}
+${text(70, 226, 112, 880, INK, 'Prakash', ' letter-spacing="-4" font-stretch="125%"', 'Mona Sans Wide')}
+${text(70, 326, 112, 880, SIGNAL, 'Sewani', ' letter-spacing="-4" font-stretch="125%"', 'Mona Sans Wide')}
 ${text(76, 412, 31, 500, INK, 'I build the real-time interfaces')}
 ${text(76, 452, 31, 500, INK, 'engineers use to configure')}
 ${text(76, 492, 31, 500, INK, 'industrial devices.')}
@@ -235,7 +235,8 @@ ${text(1124, 566, 24, 500, MUTED, 'prakashsewani.com', ' text-anchor="end"')}
 }
 
 const cardHtml = (svg) => `<!doctype html><html><head><meta charset="utf-8"><style>
-@font-face{font-family:'Geist';font-weight:100 900;src:url('${FONT('@fontsource-variable/geist', 'geist-latin-wght-normal.woff2')}') format('woff2-variations')}
+@font-face{font-family:'Mona Sans';font-weight:200 900;font-stretch:75% 125%;src:url('${FONT('@fontsource-variable/mona-sans', 'mona-sans-latin-wdth-normal.woff2')}') format('woff2-variations')}
+@font-face{font-family:'Mona Sans Wide';font-weight:200 900;font-stretch:75% 125%;src:url('${FONT('@fontsource-variable/mona-sans', 'mona-sans-latin-wdth-normal.woff2')}') format('woff2-variations')}
 *{margin:0}body{width:1200px;height:630px;background:${BG};overflow:hidden}svg{display:block}
 </style></head><body>${svg}</body></html>`;
 
