@@ -3,5 +3,5 @@
 <script>
 var q=new URLSearchParams(location.search),y=+q.get('y')||0,path=q.get('path')||'/',fr=['a','b'];
 if(q.get('tab')){document.getElementById('c').style.display='';fr.push('c');}
-setTimeout(function(){fr.forEach(function(id){var f=document.getElementById(id);f.src=path;f.onload=function(){setTimeout(function(){var h=f.contentWindow.innerHeight;f.contentWindow.scrollTo(0,q.get('vh')?(+q.get('vh'))*h:y);},900);};});},2500);
+setTimeout(function(){fr.forEach(function(id){var f=document.getElementById(id);f.src=path;f.onload=function(){try{f.contentDocument.body.setAttribute('aria-hidden','true');}catch(e){}setTimeout(function(){var h=f.contentWindow.innerHeight;f.contentWindow.scrollTo(0,q.get('vh')?(+q.get('vh'))*h:y);},900);};});},2500);
 </script></body></html>

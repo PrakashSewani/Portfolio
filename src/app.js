@@ -367,7 +367,7 @@
     var stroke = grad(lsv, 'hl' + (++gradN), 1, 0, [['0', '#6E8FD6'], ['.65', '#9DB4E6'], ['1', '#E9B85A']]);
     var fill = grad(lsv, 'ha' + (++gradN), 0, 1, [['0', '#D9A441', .2], ['1', '#D9A441', 0]]);
     var d = pathOf(pts);
-    S.area = lsv.appendChild(svgEl('path', { d: d + 'L' + pts[pts.length - 1][0].toFixed(1) + ' ' + H + 'L' + pts[0][0].toFixed(1) + ' ' + H + 'Z', fill: fill }));
+    S.area = lsv.appendChild(svgEl('path', { d: d + 'L' + pts[pts.length - 1][0].toFixed(1) + ' ' + (H * 1.5).toFixed(0) + 'L' + pts[0][0].toFixed(1) + ' ' + (H * 1.5).toFixed(0) + 'Z', fill: fill }));
     S.glow = lsv.appendChild(svgEl('path', { d: d, fill: 'none', stroke: 'rgba(233,184,90,.18)', 'stroke-width': 9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
     S.path = lsv.appendChild(svgEl('path', { d: d, fill: 'none', stroke: stroke, 'stroke-width': narrowScr ? 2 : 2.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
     var e = pts[pts.length - 1];
