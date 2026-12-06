@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /**
- * brand-assets.mjs — regenerate the favicon set and the social card from one source of truth: the
- * mark (five stacked planes, src/components/LayerMark.tsx) and the stack the hero draws.
+ * brand-assets.mjs: regenerate the favicon set and the social card from one source of truth, the
+ * mark (five stacked planes, src/components/LayerMark.tsx) in the site's black and blue.
  *
- *   node scripts/brand-assets.mjs
+ *   node scripts/brand-assets.mjs                  icons, plus the card if Edge/Chrome is installed
+ *   node scripts/brand-assets.mjs --card-svg=x.svg also write the card as SVG, for any SVG renderer
  *
- * The social card is an HTML page screenshotted with headless Edge/Chrome, using the site's own
- * fonts from node_modules; the icons are rasterised in-process (headless browsers refuse windows
- * small enough for a 16 px favicon).
- * Needs Microsoft Edge or Chrome installed; set BROWSER=<path> to override the lookup.
+ * The icons are rasterised in-process (headless browsers refuse windows small enough for a 16 px
+ * favicon). The social card is one SVG; with a browser it is screenshotted inside a page that loads
+ * Geist from node_modules. Set BROWSER=<path> to override the browser lookup.
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -18,8 +18,6 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { crc32, deflateSync } from 'node:zlib';
 import { ROOT } from './load-content.mjs';
-import { loadContent } from './load-content.mjs';
-import { LAYERS } from '../src/lib/projects.js';
 
 const PUBLIC = path.join(ROOT, 'public');
 const FONT = (pkg, file) => pathToFileURL(path.join(ROOT, 'node_modules', pkg, 'files', file)).href;
@@ -34,15 +32,21 @@ const CANDIDATES = [
   '/usr/bin/chromium',
 ].filter(Boolean);
 const browser = CANDIDATES.find((p) => existsSync(p));
-if (!browser) throw new Error('no Edge/Chrome found — set BROWSER=<path>');
+const cardSvgArg = process.argv.find((a) => a.startsWith('--card-svg='))?.slice('--card-svg='.length);
 
 // Tokens (src/styles/tokens.css).
-const BG = '#0b0c0d';
-const INK = '#ecebe6';
-const MUTED = '#a7a6a0';
-const FAINT = '#8e8d87';
-const SIGNAL = '#c8f25c';
-const LINE = '#383c3f';
+const BG = '#000000';
+const INK = '#f5f5f7';
+const MUTED = '#a1a1a6';
+const SIGNAL = '#2997ff';
+const OK = '#30d158';
+const LIT_FILL = '#0b2a4a';
+
+/** A colour scaled toward black: opaque, so lower planes never show through the ones above. */
+const shade = (h, k) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(h.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
+
+/** SIGNAL faded toward BG, for the lower planes of the icon. */
+const fade = (k) => '#' + [0x29, 0x97, 0xff].map((c) => Math.round(c * k).toString(16).padStart(2, '0')).join('');
 
 // ---------------------------------------------------------------------------------------------
 // The icon: the mark redrawn for small sizes. A solid top plane sits over the front edges of the
@@ -65,11 +69,14 @@ function iconGeometry(layers) {
 
 const r2 = (n) => Math.round(n * 100) / 100;
 
+/** Lower planes step down in brightness, so the stack reads as depth rather than three equal lines. */
+const lipColour = (k, n) => fade(1 - ((k + 1) / n) * 0.42);
+
 const markSvg = (layers = 3) => {
   const { cx, hw, hh, cy0, stroke, lips } = iconGeometry(layers);
   const top = `<path d="M${r2(cx)} ${r2(cy0 - hh)}L${r2(cx + hw)} ${r2(cy0)}L${r2(cx)} ${r2(cy0 + hh)}L${r2(cx - hw)} ${r2(cy0)}Z" fill="${SIGNAL}"/>`;
   const rest = lips
-    .map((cy) => `<path d="M${r2(cx - hw)} ${r2(cy)}L${r2(cx)} ${r2(cy + hh)}L${r2(cx + hw)} ${r2(cy)}" fill="none" stroke="${SIGNAL}" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round"/>`)
+    .map((cy, k) => `<path d="M${r2(cx - hw)} ${r2(cy)}L${r2(cx)} ${r2(cy + hh)}L${r2(cx + hw)} ${r2(cy)}" fill="none" stroke="${lipColour(k, lips.length)}" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round"/>`)
     .join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${TILE} ${TILE}"><rect width="${TILE}" height="${TILE}" rx="${TILE_R}" fill="${BG}"/>${top}${rest}</svg>`;
 };
@@ -88,17 +95,22 @@ const distToSegment = (px, py, ax, ay, bx, by) => {
   return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
 };
 
-function colourAt(x, y, g) {
-  if (!inRoundedSquare(x, y)) return null;
+function colourAt(x, y, g, maskable) {
+  if (maskable) {
+    // Full-bleed square; the mark shrinks into the 80% safe zone that launchers crop to.
+    if (x < 0 || y < 0 || x > TILE || y > TILE) return null;
+    x = TILE / 2 + (x - TILE / 2) / 0.72;
+    y = TILE / 2 + (y - TILE / 2) / 0.72;
+  } else if (!inRoundedSquare(x, y)) return null;
   if (Math.abs(x - g.cx) / g.hw + Math.abs(y - g.cy0) / g.hh <= 1) return SIGNAL;
-  for (const cy of g.lips) {
+  for (const [k, cy] of g.lips.entries()) {
     const d = Math.min(distToSegment(x, y, g.cx - g.hw, cy, g.cx, cy + g.hh), distToSegment(x, y, g.cx, cy + g.hh, g.cx + g.hw, cy));
-    if (d <= g.stroke / 2) return SIGNAL;
+    if (d <= g.stroke / 2) return lipColour(k, g.lips.length);
   }
   return BG;
 }
 
-function rasterise(size, layers) {
+function rasterise(size, layers, maskable = false) {
   const g = iconGeometry(layers);
   const SS = 6;
   const px = Buffer.alloc(size * size * 4);
@@ -110,7 +122,7 @@ function rasterise(size, layers) {
       let b = 0;
       for (let sy = 0; sy < SS; sy += 1) {
         for (let sx = 0; sx < SS; sx += 1) {
-          const c = colourAt(((x + (sx + 0.5) / SS) / size) * TILE, ((y + (sy + 0.5) / SS) / size) * TILE, g);
+          const c = colourAt(((x + (sx + 0.5) / SS) / size) * TILE, ((y + (sy + 0.5) / SS) / size) * TILE, g, maskable);
           if (!c) continue;
           const [cr, cg, cb] = hex(c);
           a += 1;
@@ -181,65 +193,51 @@ function buildIco(entries) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// The social card: the name, the statement, and the stack with its real per-layer project counts.
+// The social card: the name, what I build, and the mark drawn large in the hero's blue glow.
 
-const NAMES = { machine: 'Machine', infrastructure: 'Infrastructure', software: 'Software', intelligence: 'Intelligence', interface: 'Interface' };
-
-function stackSvg(counts) {
-  const S = 140;
-  const KX = 0.95;
-  const KY = 0.3;
-  const CX = S * KX + 6;
-  const STEP = 68;
-  const TOP = 16;
-  const W = CX + S * KX + 40 + 240;
-  const H = TOP + 4 * STEP + 2 * S * KY + 16;
-  const top = (i) => TOP + (4 - i) * STEP;
-  let body = '';
-  LAYERS.forEach((id, i) => {
-    const t = top(i);
-    const cy = t + S * KY;
-    const pts = [
-      [CX, t],
-      [CX + S * KX, t + S * KY],
-      [CX, t + 2 * S * KY],
-      [CX - S * KX, t + S * KY],
-    ]
-      .map((p) => p.map((n) => n.toFixed(1)).join(','))
-      .join(' ');
-    body += `<polygon points="${pts}" fill="#0e1011" fill-opacity=".82" stroke="#4b5054" stroke-width="1.2"/>`;
-    body += `<path d="M${CX + S * KX} ${cy}H${CX + S * KX + 30}" stroke="${LINE}" stroke-width="1.2"/>`;
-    body += `<ellipse cx="${CX}" cy="${cy}" rx="11" ry="4" fill="${BG}" stroke="${SIGNAL}" stroke-width="1.4"/>`;
-    if (i < 4) body += `<path d="M${CX} ${cy}V${cy - STEP}" stroke="${SIGNAL}" stroke-opacity=".6" stroke-width="1.4"/>`;
-    const lx = CX + S * KX + 40;
-    body += `<circle cx="${lx + 4}" cy="${cy}" r="4" fill="${SIGNAL}"/>`;
-    body += `<text x="${lx + 18}" y="${cy + 6}" font-family="Mono" font-size="14" fill="${FAINT}">0${i + 1}</text>`;
-    body += `<text x="${lx + 46}" y="${cy + 7}" font-family="Archivo" font-stretch="112%" font-weight="650" font-size="18" fill="${INK}">${NAMES[id].toUpperCase()}</text>`;
-    body += `<text x="${lx + 46}" y="${cy + 28}" font-family="Mono" font-size="14" fill="${FAINT}">${counts[id]} projects</text>`;
+/** Same geometry as LayerMark.tsx: plane i = 0 is the bottom (Machine), in a 40 x 40 box. */
+const markPlanes = () =>
+  [0, 1, 2, 3, 4].map((i) => {
+    const y = 3.2 + (4 - i) * 5.6;
+    return `M20 ${r2(y)}L37 ${r2(y + 6.2)}L20 ${r2(y + 12.4)}L3 ${r2(y + 6.2)}Z`;
   });
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${body}</svg>`;
+
+export function cardSvg() {
+  const planes = markPlanes()
+    .map((d, i) =>
+      i === 4
+        ? `<path d="${d}" fill="url(#top)" stroke="${SIGNAL}" stroke-width="0.16" stroke-linejoin="round"/>`
+        : `<path d="${d}" fill="${shade(LIT_FILL, 0.55 + i * 0.1)}" stroke="${fade(0.55 + i * 0.1)}" stroke-width="0.16" stroke-linejoin="round"/>`,
+    )
+    .join('');
+  const text = (x, y, size, weight, fill, body, extra = '') =>
+    `<text x="${x}" y="${y}" font-family="Geist" font-size="${size}" font-weight="${weight}" fill="${fill}"${extra}>${body}</text>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<defs>
+<radialGradient id="glow" cx="905" cy="300" r="430" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${SIGNAL}" stop-opacity=".34"/><stop offset=".45" stop-color="${SIGNAL}" stop-opacity=".1"/><stop offset="1" stop-color="${SIGNAL}" stop-opacity="0"/></radialGradient>
+<linearGradient id="top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6cb8ff"/><stop offset="1" stop-color="${SIGNAL}"/></linearGradient>
+<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${BG}" stop-opacity="0"/><stop offset="1" stop-color="${BG}"/></linearGradient>
+</defs>
+<rect width="1200" height="630" fill="${BG}"/>
+<rect width="1200" height="630" fill="url(#glow)"/>
+<g transform="translate(725 115) scale(9)">${planes}</g>
+<rect y="470" width="1200" height="160" fill="url(#fade)"/>
+<circle cx="80" cy="96" r="6" fill="${OK}"/>
+${text(98, 104, 24, 500, MUTED, 'Open to new roles')}
+${text(72, 228, 104, 700, INK, 'Prakash', ' letter-spacing="-4.5"')}
+${text(72, 330, 104, 700, INK, 'Sewani', ' letter-spacing="-4.5"')}
+${text(76, 412, 31, 500, INK, 'I build the real-time interfaces')}
+${text(76, 452, 31, 500, INK, 'engineers use to configure')}
+${text(76, 492, 31, 500, INK, 'industrial devices.')}
+${text(76, 566, 24, 500, MUTED, 'Senior software engineer')}
+${text(1124, 566, 24, 500, MUTED, 'prakashsewani.com', ' text-anchor="end"')}
+</svg>`;
 }
 
-const cardHtml = (counts, total) => `<!doctype html><html><head><meta charset="utf-8"><style>
-@font-face{font-family:'Archivo';font-weight:100 900;font-stretch:62% 125%;src:url('${FONT('@fontsource-variable/archivo', 'archivo-latin-wdth-normal.woff2')}') format('woff2-variations')}
-@font-face{font-family:'Mono';font-weight:500;src:url('${FONT('@fontsource/ibm-plex-mono', 'ibm-plex-mono-latin-500-normal.woff2')}')}
-*{box-sizing:border-box;margin:0}
-body{width:1200px;height:630px;background:${BG};color:${INK};position:relative;overflow:hidden;font-family:'Archivo'}
-.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(236,235,230,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(236,235,230,.08) 1px,transparent 1px),linear-gradient(rgba(236,235,230,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(236,235,230,.045) 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px;-webkit-mask-image:radial-gradient(ellipse 60% 80% at 75% 45%,#000 25%,transparent 80%)}
-.top{position:absolute;left:64px;top:56px;display:flex;align-items:center;gap:14px;font-family:'Mono';font-size:18px;letter-spacing:.06em;text-transform:uppercase;color:${MUTED}}
-.top i{display:block;width:9px;height:9px;border-radius:50%;background:${SIGNAL}}
-h1{position:absolute;left:60px;top:150px;font-size:90px;font-weight:780;font-stretch:125%;line-height:.88;letter-spacing:-.04em;text-transform:uppercase}
-p{position:absolute;left:64px;top:390px;width:520px;font-size:27px;line-height:1.38;color:${INK}}
-.foot{position:absolute;left:64px;bottom:52px;font-family:'Mono';font-size:17px;color:${FAINT};letter-spacing:.02em}
-.stack{position:absolute;right:16px;top:118px}
-</style></head><body>
-<div class="grid"></div>
-<div class="top"><i></i>prakashsewani.com</div>
-<h1>Prakash<br>Sewani</h1>
-<p>Software engineer. Industrial telemetry, backend services, AI tooling and web interfaces.</p>
-<div class="foot">${total} side projects · prakashsewani.com/projects</div>
-<div class="stack">${stackSvg(counts)}</div>
-</body></html>`;
+const cardHtml = (svg) => `<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'Geist';font-weight:100 900;src:url('${FONT('@fontsource-variable/geist', 'geist-latin-wght-normal.woff2')}') format('woff2-variations')}
+*{margin:0}body{width:1200px;height:630px;background:${BG};overflow:hidden}svg{display:block}
+</style></head><body>${svg}</body></html>`;
 
 async function shot(tmp, name, html, width, height, outFile) {
   const htmlPath = path.join(tmp, `${name}.html`);
@@ -259,25 +257,27 @@ async function shot(tmp, name, html, width, height, outFile) {
   );
 }
 
-const projects = await loadContent();
-const counts = Object.fromEntries(LAYERS.map((id) => [id, projects.filter((p) => p.layers.includes(id)).length]));
-
-const tmp = await mkdtemp(path.join(os.tmpdir(), 'brand-'));
 await mkdir(PUBLIC, { recursive: true });
-
 await writeFile(path.join(PUBLIC, 'favicon.svg'), markSvg(3) + '\n');
-await shot(tmp, 'og', cardHtml(counts, projects.length), 1200, 630, path.join(PUBLIC, 'og-image.png'));
 
-/** [file, size, layers]: three layers where the icon is tab-sized, all five where it has room. */
+/** [file, size, layers, maskable]: three layers where the icon is tab-sized, all five where it has room. */
 const pngs = [
   ['favicon-16x16.png', 16, 3],
   ['favicon-32x32.png', 32, 3],
   ['apple-touch-icon.png', 180, 5],
   ['android-chrome-192x192.png', 192, 5],
   ['android-chrome-512x512.png', 512, 5],
+  ['maskable-512x512.png', 512, 5, true],
 ];
-for (const [file, size, layers] of pngs) await writeFile(path.join(PUBLIC, file), rasterise(size, layers));
-
+for (const [file, size, layers, maskable] of pngs) await writeFile(path.join(PUBLIC, file), rasterise(size, layers, maskable));
 await writeFile(path.join(PUBLIC, 'favicon.ico'), buildIco([16, 32, 48].map((size) => ({ size, png: rasterise(size, 3) }))));
 
-console.log(`brand assets written to public/ (social card rendered with ${path.basename(browser)})`);
+const svg = cardSvg();
+if (cardSvgArg) await writeFile(cardSvgArg, svg);
+if (browser) {
+  const tmp = await mkdtemp(path.join(os.tmpdir(), 'brand-'));
+  await shot(tmp, 'og', cardHtml(svg), 1200, 630, path.join(PUBLIC, 'og-image.png'));
+  console.log(`icons and social card written to public/ (card rendered with ${path.basename(browser)})`);
+} else {
+  console.log('icons written to public/. No Edge/Chrome found, so og-image.png was left as it is; render the --card-svg output instead.');
+}

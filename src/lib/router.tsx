@@ -54,6 +54,26 @@ export function scrollToHash(hash: string, smooth = true) {
   window.requestAnimationFrame(() => window.requestAnimationFrame(run));
 }
 
+/**
+ * Scroll position is ours to manage, not the browser's. Left to the browser, a reload lands back
+ * halfway down the page, inside a pinned scroll scene. So a reload always starts at the top (or at
+ * its #fragment), while Back and Forward return to where you were: each history entry records its
+ * own scroll position just before we leave it.
+ */
+if (typeof window !== 'undefined' && 'scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+
+function rememberScroll() {
+  const state = (window.history.state as Record<string, unknown> | null) ?? {};
+  window.history.replaceState({ ...state, y: window.scrollY }, '');
+}
+
+function restoreScroll() {
+  const y = (window.history.state as { y?: unknown } | null)?.y;
+  const hash = window.location.hash.slice(1);
+  if (typeof y === 'number') window.requestAnimationFrame(() => window.requestAnimationFrame(() => window.scrollTo({ top: y, behavior: 'instant' })));
+  else scrollToHash(hash, false);
+}
+
 export function navigate(to: string, options: { replace?: boolean } = {}) {
   const hashAt = to.indexOf('#');
   const hash = hashAt === -1 ? '' : to.slice(hashAt + 1);
@@ -65,6 +85,7 @@ export function navigate(to: string, options: { replace?: boolean } = {}) {
   if (samePage) {
     // An in-page jump: no re-render, no transition, just history and scroll.
     if (full !== `${window.location.pathname}${window.location.hash}`) {
+      if (!options.replace) rememberScroll();
       if (options.replace) window.history.replaceState(null, '', full);
       else window.history.pushState(null, '', full);
     }
@@ -72,6 +93,7 @@ export function navigate(to: string, options: { replace?: boolean } = {}) {
     return;
   }
 
+  if (!options.replace) rememberScroll();
   void withTransition(() => {
     if (options.replace) window.history.replaceState(null, '', full);
     else window.history.pushState(null, '', full);
@@ -107,8 +129,11 @@ export function useLinkInterception() {
       event.preventDefault();
       navigate(href);
     };
-    // Render synchronously so the browser's own scroll restoration lands on the new content.
-    const onPopState = () => flushSync(emit);
+    // Render synchronously, then put the scroll back where this history entry left it.
+    const onPopState = () => {
+      flushSync(emit);
+      restoreScroll();
+    };
     document.addEventListener('click', onClick);
     window.addEventListener('popstate', onPopState);
     return () => {

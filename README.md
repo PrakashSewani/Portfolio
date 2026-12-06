@@ -36,7 +36,7 @@ npm run dev      # http://localhost:3000
 | `npm run check:tokens` | WCAG AA contrast gate |
 | `npm run check` | lint + tokens + tests |
 | `npm run normalize` | Rewrite `content/projects/*.json` in canonical form |
-| `node scripts/brand-assets.mjs` | Regenerate favicons and the social card (needs Edge or Chrome) |
+| `node scripts/brand-assets.mjs` | Regenerate the favicons and the social card. The card needs Edge or Chrome, or pass `--card-svg=card.svg` and render that SVG with any renderer |
 
 ## Structure
 

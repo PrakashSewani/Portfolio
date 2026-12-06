@@ -46,7 +46,7 @@ function neighbours(project: Project): [Project, Project] {
 export default function ProjectCase({ slug }: { slug: string }) {
   const project = bySlug.get(slug);
   useDocumentMeta({
-    title: project ? `${project.title} — case study | ${profile.name}` : `No such project | ${profile.name}`,
+    title: project ? `${project.title} | ${profile.name}` : `No such project | ${profile.name}`,
     description: project?.summary,
     path: `/projects/${slug}`,
     noindex: !project,

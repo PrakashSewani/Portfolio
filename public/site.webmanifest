@@ -1,23 +1,29 @@
 {
   "name": "Prakash Sewani",
   "short_name": "Prakash",
-  "description": "Software engineer. Systems through every layer: machine, infrastructure, software, intelligence, interface.",
+  "description": "Senior software engineer. I build the real-time interfaces engineers use to configure industrial devices, and tools for developers after hours.",
   "icons": [
     {
-      "src": "/android-chrome-192x192.png?v=3",
+      "src": "/android-chrome-192x192.png?v=4",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/android-chrome-512x512.png?v=3",
+      "src": "/android-chrome-512x512.png?v=4",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "/maskable-512x512.png?v=4",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
-  "theme_color": "#0b0c0d",
-  "background_color": "#0b0c0d",
+  "theme_color": "#000000",
+  "background_color": "#000000",
   "display": "standalone",
   "start_url": "/",
   "scope": "/"

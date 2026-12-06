@@ -68,7 +68,7 @@ const SORTS: Array<{ id: SortKey; text: string }> = [
 export default function ProjectIndex() {
   const counts = statusCounts();
   useDocumentMeta({
-    title: 'All projects — Prakash Sewani',
+    title: 'All projects | Prakash Sewani',
     description: `All ${projects.length} projects by Prakash Sewani: ${counts.shipped} shipped, ${counts['in-progress']} in progress, ${counts.archived} archived. Searchable by layer, language and status.`,
   });
 

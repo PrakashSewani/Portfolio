@@ -10,7 +10,7 @@ import { useHomeScroll } from '../lib/scroll';
 import { SITE_TITLE, useDocumentMeta } from '../lib/meta';
 
 const DESCRIPTION =
-  'Prakash Sewani is a senior software engineer near Mumbai who builds real-time interfaces for industrial software, and tools for developers.';
+  'Prakash Sewani is a senior software engineer near Mumbai who builds the real-time interfaces engineers use to configure industrial devices, and developer tools after hours. Open to new roles.';
 
 export default function Home() {
   useDocumentMeta({ title: SITE_TITLE, description: DESCRIPTION });
