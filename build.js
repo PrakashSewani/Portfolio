@@ -18,7 +18,7 @@ fs.rmSync('dist', { recursive: true, force: true });
 fs.mkdirSync('dist/fonts', { recursive: true });
 fs.writeFileSync('dist/index.html', h);
 const fonts = {
-  'newsreader.woff2': 'node_modules/@fontsource-variable/newsreader/files/newsreader-latin-standard-normal.woff2',
+  'plex-700.woff2': 'node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-700-normal.woff2',
   'plex-400.woff2': 'node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2',
   'plex-500.woff2': 'node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2',
   'plex-600.woff2': 'node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2'

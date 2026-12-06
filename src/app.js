@@ -129,30 +129,24 @@
   }
   var arrowSVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-  // Featured card (scene 2)
-  var feat = byId(PF.featured), featChart = null, featCard = $('#featCard');
-  function buildFeatured() {
-    var m = metrics(feat.port, 36);
-    featCard.innerHTML = '<div class="pc-head"><div><h3>' + esc(feat.name) + '</h3><div class="pc-sub">' + esc(feat.group) + ', ' + esc(feat.risk.toLowerCase()) + ' risk</div></div><span class="tag">Sample</span></div>' +
-      '<div class="chartbox" id="featChart"></div>' +
-      '<div class="legend"><span><i></i>' + esc(feat.name) + '</span><span><i class="b"></i>' + esc(feat.benchmark) + '</span></div>' +
-      statsHTML(m, feat, true) +
-      '<div class="alloc">' + stripHTML(feat) + legendHTML(feat, 4) + '</div>';
-    featChart = chart($('#featChart'), feat, 36, { axes: false, tag: false });
-    var c1 = $('#capOne'); if (c1) c1.textContent = feat.name + ' holds ' + feat.holdings.length + ' of India’s largest businesses, each chosen for a long record of growing earnings.';
-    featCard.addEventListener('click', function () { openSheet(feat.id); });
-    featCard.style.cursor = 'pointer';
-  }
+  // Each sample portfolio gets its own colour and initials, used on cards and in the app screens.
+  var PF_COLORS = ['#1D3763', '#2E8F8C', '#B98A35', '#2F4FB5', '#6E5AA8', '#C2667A'];
+  PF.list.forEach(function (p, i) {
+    p.color = PF_COLORS[i % PF_COLORS.length];
+    p.initials = p.name.split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase();
+  });
+  var feat = byId(PF.featured);
 
-  // Grid of cards
-  var grid = $('#grid'), filters = $('#filters'), cardCharts = [];
+  /* ================= grid of portfolio cards ================= */
+  var grid = $('#grid'), filters = $('#filters');
   function buildGrid() {
     filters.innerHTML = PF.groups.map(function (g, i) { return '<button class="chip" aria-pressed="' + (i === 0) + '" data-g="' + esc(g) + '">' + esc(g) + '</button>'; }).join('');
     grid.innerHTML = PF.list.map(function (p) {
       var m = metrics(p.port, 36);
       return '<a class="card" href="#p=' + p.id + '" data-id="' + p.id + '" data-g="' + esc(p.group) + '" data-rise style="text-decoration:none;color:inherit">' +
-        '<div class="pc-head"><div><h3>' + esc(p.name) + '</h3><div class="pc-sub">' + esc(p.line) + '</div></div></div>' +
+        '<div class="pc-head"><span class="pc-av" style="background:' + p.color + '" aria-hidden="true">' + esc(p.initials) + '</span><div style="flex:1;min-width:0"><h3>' + esc(p.name) + '</h3><div class="pc-sub">' + esc(p.line) + '</div></div></div>' +
         '<div class="chartbox" data-chart="' + p.id + '"></div>' +
+        '<div class="legend"><span><i></i>Portfolio</span><span><i class="b"></i>' + esc(p.benchmark) + '</span></div>' +
         statsHTML(m, p, false) +
         '<div class="alloc">' + stripHTML(p) + '</div>' +
         '<div class="card-foot"><span>' + esc(p.risk) + ' risk, from <strong>' + esc(p.minimum) + '</strong></span><span class="open-link">View' + arrowSVG + '</span></div>' +
@@ -289,298 +283,216 @@
       .catch(function () { var n = $('#shPxNote'); if (n && current === p) n.textContent = 'Prices could not load right now. Weights and the sample figures above are unaffected.'; });
   }
 
-  /* ================= market visuals ================= */
-  // Each background is built from Zeon's own world: a session chart in the hero,
-  // allocation rings behind the featured portfolio, an order book between the
-  // featured and the grid, and a day's session tape before the markets panel.
-  // Every SVG is drawn at the real pixel size of its box and rebuilt on resize.
-  function sized(el) { var r = el.getBoundingClientRect(); return { W: Math.max(320, Math.round(r.width || window.innerWidth)), H: Math.max(480, Math.round(r.height || window.innerHeight)) }; }
-  function layer(el, cls) {
-    var d = doc.createElement('div'); d.className = 'ly' + (cls ? ' ' + cls : '');
-    el.appendChild(d); return d;
-  }
-  function svgIn(d, W, H) { var s = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, preserveAspectRatio: 'none', 'aria-hidden': 'true', focusable: 'false' }); d.appendChild(s); return s; }
-  function grad(svg, id, x2, y2, stops) {
-    var defs = svg.querySelector('defs') || svg.appendChild(svgEl('defs', {}));
-    var g = svgEl('linearGradient', { id: id, x1: 0, y1: 0, x2: x2, y2: y2 });
-    stops.forEach(function (s) { g.appendChild(svgEl('stop', { offset: s[0], 'stop-color': s[1], 'stop-opacity': s[2] == null ? 1 : s[2] })); });
-    defs.appendChild(g); return 'url(#' + id + ')';
-  }
-  var SESSION = ['09:15', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '15:30'];
-  function sessX(i, W, padL, padR) { // minutes since 09:15 mapped to x
-    var t = SESSION[i].split(':'), m = (+t[0]) * 60 + (+t[1]) - 555;
-    return padL + m / 375 * (W - padL - padR);
-  }
-  function walk(seed, n, drift, vol) {
-    var r = rng(seed), c = 100, out = [];
-    for (var i = 0; i < n; i++) {
-      var o = c; c = o * (1 + drift + gauss(r) * vol);
-      out.push({ o: o, c: c, h: Math.max(o, c) * (1 + r() * vol * .7), l: Math.min(o, c) * (1 - r() * vol * .7), v: .3 + r() * .7 + Math.abs(c - o) / o / vol * .25 });
-    }
-    return out;
-  }
-  function smooth(arr, k) { var e = arr[0], out = []; arr.forEach(function (v) { e = e + (v - e) * k; out.push(e); }); return out; }
-  function pathOf(pts) { return pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(''); }
-  function stepped(pts) { var d = 'M' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1); for (var i = 1; i < pts.length; i++) d += 'H' + pts[i][0].toFixed(1) + 'V' + pts[i][1].toFixed(1); return d; }
 
-  /* --- hero: a trading session in four layers --- */
-  var heroScape = { el: $('#heroScape'), drawn: false };
-  function buildHero() {
-    var S = heroScape, el = S.el; el.innerHTML = '';
-    var z = sized(el), W = z.W, H = z.H, narrowScr = W < 700;
-    var n = narrowScr ? 34 : 66, padL = narrowScr ? 14 : 40, padR = narrowScr ? 14 : 40;
-    var top = H * (narrowScr ? .64 : .6), bot = H * (narrowScr ? .9 : .88);
-    var cs = walk(20261, n, .0024, .011);
-    var lo = Infinity, hi = -Infinity; cs.forEach(function (k) { lo = Math.min(lo, k.l); hi = Math.max(hi, k.h); });
-    var X = function (i) { return padL + (i + .5) / n * (W - padL - padR); };
-    var Y = function (v) { return bot - (v - lo) / (hi - lo) * (bot - top); };
-    var bw = Math.max(2, (W - padL - padR) / n * .56);
-
-    // 1. terminal grid: a fine dot matrix with the session's hours along the bottom
-    var g = svgIn(S.grid = layer(el), W, H), step = narrowScr ? 22 : 28;
-    var dots = '';
-    for (var gy = H * .32; gy < H * .93; gy += step) for (var gx = (W % step) / 2; gx < W; gx += step) dots += 'M' + gx.toFixed(1) + ' ' + gy.toFixed(1) + 'h.01';
-    g.appendChild(svgEl('path', { d: dots, stroke: 'rgba(214,224,240,.16)', 'stroke-width': 1.6, 'stroke-linecap': 'round' }));
-    g.appendChild(svgEl('line', { x1: 0, x2: W, y1: H * .93, y2: H * .93, stroke: 'rgba(214,224,240,.12)', 'stroke-width': 1 }));
-    SESSION.forEach(function (t, i) {
-      if (narrowScr && (i % 2 || i === 6) && i !== SESSION.length - 1) return;
-      var x = sessX(i, W, padL, padR);
-      g.appendChild(svgEl('line', { x1: x, x2: x, y1: H * .93, y2: H * .93 + 5, stroke: 'rgba(214,224,240,.3)', 'stroke-width': 1 }));
-      var tx = svgEl('text', { x: x, y: H * .93 + 19, 'text-anchor': i === 0 ? 'start' : i === SESSION.length - 1 ? 'end' : 'middle', fill: 'rgba(214,224,240,.34)', 'font-size': 10, 'font-family': 'IBM Plex Sans, system-ui, sans-serif', 'letter-spacing': '.12em' });
-      tx.textContent = t; g.appendChild(tx);
-    });
-
-    // 2. a second, quieter instrument far behind
-    var v = svgIn(S.vol = layer(el), W, H), gw = smooth(walk(777, n, .0012, .009).map(function (k) { return k.c; }), .35);
-    var glo = Math.min.apply(null, gw), ghi = Math.max.apply(null, gw);
-    v.appendChild(svgEl('path', { d: pathOf(gw.map(function (q, i) { return [X(i), top - H * .06 + (1 - (q - glo) / (ghi - glo)) * (bot - top) * .8]; })), fill: 'none', stroke: 'rgba(157,180,230,.22)', 'stroke-width': 1, 'stroke-dasharray': '2 4' }));
-
-    // 3. candles
-    var c = svgIn(S.candles = layer(el), W, H);
-    cs.forEach(function (k, i) {
-      var up = k.c >= k.o, col = 'rgba(200,214,240,' + (up ? .34 : .22) + ')', x = X(i);
-      c.appendChild(svgEl('line', { x1: x, x2: x, y1: Y(k.h).toFixed(1), y2: Y(k.l).toFixed(1), stroke: col, 'stroke-width': 1 }));
-      var y1 = Y(Math.max(k.o, k.c)), y2 = Y(Math.min(k.o, k.c));
-      c.appendChild(svgEl('rect', { x: (x - bw / 2).toFixed(1), y: y1.toFixed(1), width: bw.toFixed(1), height: Math.max(1.2, y2 - y1).toFixed(1), rx: 1, fill: up ? 'rgba(14,29,54,.6)' : 'rgba(200,214,240,.16)', stroke: col, 'stroke-width': 1 }));
-    });
-
-    // 4. the price line, nearest and brightest; it draws in once on load
-    var lsv = svgIn(S.line = layer(el), W, H);
-    var closes = smooth(cs.map(function (k) { return k.c; }), .45);
-    var pts = closes.map(function (v_, i) { return [X(i), Y(v_) - H * .035]; });
-    var stroke = grad(lsv, 'hl' + (++gradN), 1, 0, [['0', '#C9A35A', .15], ['.35', '#D9B46A', .9], ['1', '#F6E2B0']]);
-    var fill = grad(lsv, 'ha' + (++gradN), 0, 1, [['0', '#E2BC72', .16], ['.6', '#E2BC72', .03], ['1', '#E2BC72', 0]]);
-    var fid = 'hb' + (++gradN), flt = svgEl('filter', { id: fid, x: '-10%', y: '-50%', width: '120%', height: '200%' });
-    flt.appendChild(svgEl('feGaussianBlur', { stdDeviation: narrowScr ? 5 : 8 }));
-    lsv.querySelector('defs').appendChild(flt);
-    var d = pathOf(pts);
-    S.area = lsv.appendChild(svgEl('path', { d: d + 'L' + pts[pts.length - 1][0].toFixed(1) + ' ' + (H * 1.5).toFixed(0) + 'L' + pts[0][0].toFixed(1) + ' ' + (H * 1.5).toFixed(0) + 'Z', fill: fill }));
-    S.glow = lsv.appendChild(svgEl('path', { d: d, fill: 'none', stroke: 'rgba(240,206,140,.55)', 'stroke-width': 6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', filter: 'url(#' + fid + ')' }));
-    S.path = lsv.appendChild(svgEl('path', { d: d, fill: 'none', stroke: stroke, 'stroke-width': narrowScr ? 1.6 : 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
-    var e = pts[pts.length - 1];
-    S.dot = svgEl('g', {});
-    S.dot.appendChild(svgEl('line', { x1: e[0], x2: W, y1: e[1], y2: e[1], stroke: 'rgba(246,226,176,.35)', 'stroke-dasharray': '1 4' }));
-    S.dot.appendChild(svgEl('circle', { cx: e[0], cy: e[1], r: 8, fill: 'rgba(246,226,176,.3)', 'class': 'pulse' }));
-    S.dot.appendChild(svgEl('circle', { cx: e[0], cy: e[1], r: 3.5, fill: '#FBEBC4' }));
-    lsv.appendChild(S.dot);
-    S.len = S.path.getTotalLength ? S.path.getTotalLength() : 2000;
-    [S.path, S.glow].forEach(function (p) { p.style.strokeDasharray = S.len; });
-    S.grid.style.transformOrigin = S.vol.style.transformOrigin = S.candles.style.transformOrigin = S.line.style.transformOrigin = '80% 85%';
-    heroDraw(S.drawn || reduce ? 1 : 0);
+  /* ================= app screens (concept mockups) =================
+     Static illustrations of the Zeon app. Nothing here places or simulates an order:
+     buttons are plain divs, and every figure on them is a labelled sample. */
+  var nf0 = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
+  function rupees(v) { return '₹' + nf0.format(Math.round(v)); }
+  function parseRupees(s) { return +String(s).replace(/[^\d]/g, '') || 0; }
+  var sparkN = 0;
+  // A line (and optional soft area and dashed benchmark) in a 100 x 40 box that stretches to fit.
+  function sparkSVG(arr, o) {
+    o = o || {};
+    var W = 100, H = 40, all = o.bench ? arr.concat(o.bench) : arr;
+    var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all), sp = hi - lo || 1;
+    lo -= sp * .08; hi += sp * .1;
+    var X = function (i, n) { return i / (n - 1) * W; }, Y = function (v) { return (1 - (v - lo) / (hi - lo)) * H; };
+    var d = function (a) { return a.map(function (v, i) { return (i ? 'L' : 'M') + X(i, a.length).toFixed(2) + ' ' + Y(v).toFixed(2); }).join(''); };
+    var id = 'sp' + (++sparkN), col = o.color || '#0B1B34', s = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">';
+    if (o.fill !== false) s += '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + (o.fillColor || col) + '" stop-opacity="' + (o.fillOp || .18) + '"/><stop offset="1" stop-color="' + (o.fillColor || col) + '" stop-opacity="0"/></linearGradient></defs>' +
+      '<path d="' + d(arr) + 'L' + W + ' ' + H + 'L0 ' + H + 'Z" fill="url(#' + id + ')"/>';
+    if (o.bench) s += '<path d="' + d(o.bench) + '" fill="none" stroke="#A3AEC0" stroke-width="1.4" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>';
+    s += '<path d="' + d(arr) + '" fill="none" stroke="' + col + '" stroke-width="' + (o.sw || 2) + '" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>';
+    return s + '</svg>';
   }
-  function heroDraw(t) {
-    var S = heroScape;
-    [S.path, S.glow].forEach(function (p) { p.style.strokeDashoffset = (S.len * (1 - t)).toFixed(1); });
-    S.area.style.opacity = ease(seg(t, .5, 1)).toFixed(3);
-    S.dot.style.opacity = t >= .98 ? 1 : 0;
+  function rel(a, months) { var x = a.slice(a.length - 1 - months); return x.map(function (v) { return v / x[0] * 100; }); }
+  var ICON = {
+    home: '<svg viewBox="0 0 24 24"><path d="M4 11l8-6.5 8 6.5V20h-5v-5H9v5H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+    explore: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15 9l-1.8 4.2L9 15l1.8-4.2z" fill="currentColor"/></svg>',
+    orders: '<svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 9h6M9 13h6M9 17h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    me: '<svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 20c1.4-3.4 4-5 7-5s5.6 1.6 7 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    bell: '<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15zM10 20a2 2 0 004 0" fill="none" stroke="#0B1B34" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+    back: '<svg viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6" fill="none" stroke="#0B1B34" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    swap: '<svg viewBox="0 0 24 24"><path d="M5 9h12l-3-3M19 15H7l3 3" fill="none" stroke="#8C6519" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    shield: '<svg viewBox="0 0 24 24"><path d="M12 3.5l7 3v5c0 4.6-3 7.6-7 9-4-1.4-7-4.4-7-9v-5z" fill="#E3F5EC" stroke="#0E9F6A" stroke-width="1.6" stroke-linejoin="round"/><path d="M8.8 12.2l2.2 2.2 4.2-4.4" fill="none" stroke="#0E9F6A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    zmark: '<svg viewBox="0 0 32 32"><use href="#zmark"/></svg>'
+  };
+  var statusIcons = '<svg viewBox="0 0 66 14" aria-hidden="true"><g fill="#0A1322"><rect x="0" y="9" width="3" height="5" rx="1"/><rect x="5" y="6.5" width="3" height="7.5" rx="1"/><rect x="10" y="4" width="3" height="10" rx="1"/><rect x="15" y="1.5" width="3" height="12.5" rx="1"/><path d="M30 13.2l-2.4-2.6a3.4 3.4 0 014.8 0zM25.4 8.4a6.6 6.6 0 019.2 0l-1.4 1.5a4.6 4.6 0 00-6.4 0zM23.2 6.1a9.8 9.8 0 0113.6 0l-1.4 1.5a7.8 7.8 0 00-10.8 0z"/><rect x="42" y="1.5" width="21" height="11" rx="3.2" fill="none" stroke="#0A1322" stroke-opacity=".45"/><rect x="44" y="3.5" width="15" height="7" rx="1.6"/><rect x="64.2" y="5" width="1.6" height="4" rx=".8" fill-opacity=".45"/></g></svg>';
+  function statusBar() { return '<div class="ph-island"></div><div class="ph-status"><b class="ph-time">9:41</b>' + statusIcons + '</div>'; }
+  function tabbar(on) {
+    return '<div class="tabbar">' + [['home', 'Home'], ['explore', 'Explore'], ['orders', 'Orders'], ['me', 'Account']].map(function (t) {
+      return '<span class="' + (t[0] === on ? 'on' : '') + '">' + ICON[t[0]] + t[1] + '</span>';
+    }).join('') + '</div>';
   }
-  function heroIntro() {
-    if (reduce || heroScape.drawn) return;
-    var t0 = performance.now();
-    (function f(t) { var k = ease(clamp((t - t0) / 2200, 0, 1)); heroDraw(k); if (k < 1) requestAnimationFrame(f); else heroScape.drawn = true; })(t0);
+  function av(p, size) { return '<span class="a-av" style="background:' + p.color + (size ? ';' + size : '') + '">' + esc(p.initials) + '</span>'; }
+  function hAv(h) {
+    var c = PF.sectors[h.sector] || '#6A7488', ini = h.n.replace(/[^A-Za-z ]/g, '').split(/\s+/).filter(Boolean).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase();
+    return '<span class="a-av" style="background:' + c + '">' + esc(ini) + '</span>';
   }
 
-  /* --- featured: allocation rings from the featured portfolio's sample weights --- */
-  var ringScape = { el: $('#ringScape') };
+  // Sample account figures (made up for the concept; the two holdings add up to the total).
+  var ACC = { total: 1248560, gain: 186240, rows: [{ p: feat, v: 782410, r: 18.2 }, { p: byId('emerging') || PF.list[1], v: 466150, r: 16.4 }] };
+
+  function homeScreen() {
+    var spark = sparkSVG(rel(feat.port, 36), { color: '#E2BC72', fillColor: '#E2BC72', fillOp: .28, sw: 2.2 });
+    return '<div class="scr">' +
+      '<div class="a-head"><span class="a-logo">' + ICON.zmark + '</span><span class="t"><small>Welcome back</small><b>Your portfolios</b></span><span class="a-ic">' + ICON.bell + '</span></div>' +
+      '<div class="a-card navy"><div class="a-lbl"><span>Current value</span><span class="a-tag" style="background:rgba(226,188,114,.16);color:#F1CB82;border-color:rgba(226,188,114,.4)">Sample</span></div>' +
+      '<div class="a-big">' + rupees(ACC.total) + '</div><div class="a-chg">+' + rupees(ACC.gain) + ' (+' + (ACC.gain / (ACC.total - ACC.gain) * 100).toFixed(1) + '%) overall</div>' +
+      '<div class="a-spark">' + spark + '</div><div class="a-pills"><span>1M</span><span>6M</span><span>1Y</span><span class="on">3Y</span></div></div>' +
+      '<div class="a-sec"><b>Your portfolios</b><span>See all</span></div>' +
+      ACC.rows.map(function (r) {
+        return '<div class="a-item">' + av(r.p) + '<span class="t"><b>' + esc(r.p.name) + '</b><small>' + r.p.holdings.length + ' stocks, ' + esc(r.p.risk.toLowerCase()) + ' risk</small></span>' +
+          '<span class="r"><b>' + rupees(r.v) + '</b><small class="up">+' + r.r.toFixed(1) + '%</small></span></div>';
+      }).join('') +
+      '<div class="a-banner"><span class="a-ic">' + ICON.swap + '</span><span class="t"><b>Rebalance ready</b><small>' + esc(feat.name) + ', 3 changes</small></span></div>' +
+      tabbar('home') + '</div>';
+  }
+  function exploreScreen() {
+    return '<div class="scr">' +
+      '<div class="a-head"><span class="t"><small>Portfolios by Zeon Capital</small><b>Explore</b></span><span class="a-tag">Sample</span></div>' +
+      '<div class="a-search">' + ICON.search + 'Search portfolios or stocks</div>' +
+      '<div class="a-chips">' + PF.groups.map(function (g, i) { return '<span class="' + (i ? '' : 'on') + '">' + esc(g) + '</span>'; }).join('') + '</div>' +
+      PF.list.slice(0, 4).map(function (p) {
+        var m = metrics(p.port, 36);
+        return '<div class="a-pf"><div class="top">' + av(p) + '<span class="t"><b>' + esc(p.name) + '</b><small>' + esc(p.risk) + ' risk, ' + p.holdings.length + ' stocks</small></span><span class="a-mini">' + sparkSVG(rel(p.port, 36), { fill: false, color: p.color, sw: 1.8 }) + '</span></div>' +
+          '<div class="bot"><span><span>3Y return a year</span><b class="' + dir(m.ann) + '">' + pct(m.ann) + '</b></span><span style="text-align:right"><span>Minimum</span><b>' + esc(p.minimum) + '</b></span></div></div>';
+      }).join('') +
+      tabbar('explore') + '</div>';
+  }
+  function detailScreen() {
+    var m = metrics(feat.port, 36), b = metrics(feat.bench, 36);
+    return '<div class="scr">' +
+      '<div class="a-bk"><span class="a-ic">' + ICON.back + '</span><span class="a-tag">Sample figures</span></div>' +
+      '<div style="display:flex;align-items:center;gap:1em">' + av(feat) + '<div><div class="a-title">' + esc(feat.name) + '</div></div></div>' +
+      '<div class="a-sub">' + esc(feat.group) + ', ' + esc(feat.risk.toLowerCase()) + ' risk, ' + feat.holdings.length + ' stocks</div>' +
+      '<div class="a-ret"><b class="up">' + pct(m.ann) + '</b><span>a year over 3Y, vs ' + pct(b.ann) + ' for ' + esc(feat.benchmark) + '</span></div>' +
+      '<div class="a-chart">' + sparkSVG(rel(feat.port, 36), { bench: rel(feat.bench, 36), color: '#0B1B34', fillColor: '#3B6BF0', fillOp: .16, sw: 2.2 }) + '</div>' +
+      '<div class="a-leg"><span><i></i>Portfolio</span><span><i class="b"></i>' + esc(feat.benchmark) + '</span></div>' +
+      '<div class="a-tabs"><span class="on">Holdings</span><span>Sectors</span><span>Why we own them</span></div>' +
+      feat.holdings.slice(0, 4).map(function (h) {
+        return '<div class="a-item" data-s="' + esc(h.s) + '">' + hAv(h) + '<span class="t"><b>' + esc(h.n) + '</b><small>' + esc(h.sector) + ', ' + h.w.toFixed(1) + '% weight</small></span>' +
+          '<span class="r"><b class="mp">—</b><small class="mc flat">&nbsp;</small></span></div>';
+      }).join('') + '</div>';
+  }
+  function ordersScreen() {
+    var amt = parseRupees(feat.minimum), n = feat.holdings.length;
+    return '<div class="scr">' +
+      '<div class="a-bk"><span class="a-ic">' + ICON.back + '</span><span class="a-tag">Illustration</span></div>' +
+      '<div class="a-title">Review your orders</div><div class="a-sub">' + esc(feat.name) + ', ' + n + ' buy orders</div>' +
+      '<div class="a-sum"><div><span>Amount</span><b>' + esc(feat.minimum) + '</b></div><div><span>Orders</span><b>' + n + ' buys</b></div></div>' +
+      '<div class="a-sec" style="margin-top:1.2em"><b>Basket</b><span style="color:var(--ink-3);font-weight:500">' + n + ' stocks</span></div>' +
+      feat.holdings.slice(0, 4).map(function (h) {
+        return '<div class="a-item">' + hAv(h) + '<span class="t"><b>' + esc(h.n) + '</b><small>Buy, ' + h.w.toFixed(1) + '% of amount</small></span><span class="r"><b>' + rupees(amt * h.w / 100) + '</b></span></div>';
+      }).join('') +
+      '<div class="a-sub" style="text-align:center;margin-top:.3em">and ' + (n - 4) + ' more</div>' +
+      '<div class="a-via" style="margin-top:1em">' + ICON.shield + '<span><b>Placed via Dhankirti Wealth</b><small>Shares go to your own demat account</small></span></div>' +
+      '<div class="a-cta">Approve ' + n + ' orders</div></div>';
+  }
+  function rebalanceScreen() {
+    var hs = feat.holdings, ch = [{ h: hs[0], k: 'trim', from: hs[0].w, to: hs[0].w - 1 }, { h: hs[5], k: 'add', from: hs[5].w, to: hs[5].w + 0.5 }, { h: hs[11], k: 'add', from: hs[11].w, to: hs[11].w + 0.5 }];
+    return '<div class="scr">' +
+      '<div class="a-bk"><span class="a-ic">' + ICON.back + '</span><span class="a-tag">Sample</span></div>' +
+      '<div class="a-title">Rebalance ready</div><div class="a-sub">' + esc(feat.name) + ', 3 changes</div>' +
+      '<div class="a-note"><b>Why now</b><p>The quarterly review found three holdings away from their target weights. Each change below comes with its reason.</p></div>' +
+      '<div class="a-sec"><b>Changes</b></div>' +
+      ch.map(function (c) {
+        return '<div class="a-item">' + hAv(c.h) + '<span class="t"><b>' + esc(c.h.n) + '</b><span class="a-kind ' + (c.k === 'add' ? 'k-add' : 'k-trim') + '">' + (c.k === 'add' ? 'ADD' : 'TRIM') + '</span> <small style="display:inline">Back to its target weight</small></span>' +
+          '<span class="r a-mv"><i>' + c.from.toFixed(1) + '%</i> → ' + c.to.toFixed(1) + '%</span></div>';
+      }).join('') +
+      '<div class="a-via" style="margin-top:auto">' + ICON.shield + '<span><b>Nothing changes until you approve</b><small>Orders go out via Dhankirti Wealth</small></span></div>' +
+      '<div class="a-cta">Review and approve</div></div>';
+  }
+
+  var heroScreen = $('#heroScreen'), appScreens = $('#appScreens'), appScr = [];
+  function buildScreens() {
+    heroScreen.innerHTML = statusBar() + homeScreen();
+    appScreens.innerHTML = statusBar() + exploreScreen() + detailScreen() + ordersScreen() + rebalanceScreen();
+    appScr = $$('.scr', appScreens);
+    appScr[0].classList.add('on');
+    setPhoneTime();
+  }
+  var phoneTimeFmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit', hour12: true });
+  var lastPT = '';
+  function setPhoneTime() {
+    var t = phoneTimeFmt.format(new Date()).replace(/\s?[ap]\.?m\.?$/i, '');
+    if (t === lastPT) return; lastPT = t;
+    $$('.ph-time').forEach(function (b) { b.textContent = t; });
+  }
+
+  // Partner dashboard inside the browser frame (sample clients, fictional names)
+  function buildDash() {
+    var side = [['Overview', 1], ['Clients'], ['Portfolios'], ['Rebalances'], ['Reports'], ['Settings']];
+    var clients = [['Asha Mehta', 'AM', '#2F4FB5', feat.name, 2465000, 0], ['Rohan Iyer', 'RI', '#2E8F8C', 'Emerging Leaders', 1810000, 1], ['Sneha Kapoor', 'SK', '#B98A35', 'Steady Income', 1290000, 0], ['Nikhil Desai', 'ND', '#6E5AA8', feat.name, 3120000, 1], ['Kavya Rao', 'KR', '#C2667A', 'Digital India', 960000, 0]];
+    var bars = PF.list.map(function (p, i) { return { p: p, w: [34, 21, 16, 12, 10, 7][i] || 5 }; });
+    $('#dash').innerHTML =
+      '<div class="br-bar"><i></i><i></i><i></i><span class="br-url"><svg viewBox="0 0 12 12"><rect x="2.5" y="5" width="7" height="5" rx="1.2" fill="#6A7488"/><path d="M4 5V4a2 2 0 014 0v1" fill="none" stroke="#6A7488" stroke-width="1.2"/></svg>partners.zeon (concept)</span></div>' +
+      '<div class="dsh"><div class="dsh-side"><div class="lg">' + ICON.zmark + 'Zeon</div>' +
+      side.map(function (s) { return '<span class="' + (s[1] ? 'on' : '') + '"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>' + s[0] + '</span>'; }).join('') + '</div>' +
+      '<div class="dsh-main"><div class="dsh-top"><b>Overview</b><span class="a-tag">Sample data</span><span class="sp"><i></i><em>Add client</em></span></div>' +
+      '<div class="dsh-kpis">' +
+        '<div class="dsh-kpi"><span>Clients</span><b>128</b><small class="up">+6 this month</small></div>' +
+        '<div class="dsh-kpi"><span>Assets on Zeon</span><b>₹42.6 Cr</b><small class="flat">Across 6 portfolios</small></div>' +
+        '<div class="dsh-kpi"><span>Rebalances pending</span><b>9</b><small style="color:#8C6519">Need client approval</small></div>' +
+        '<div class="dsh-kpi"><span>Orders this month</span><b>1,204</b><small class="flat">via Dhankirti Wealth</small></div>' +
+      '</div><div class="dsh-row"><div class="dsh-card"><h4>Clients <small>Sorted by value</small></h4><table class="dsh-t"><thead><tr><th>Client</th><th>Portfolio</th><th>Value</th><th>Status</th></tr></thead><tbody>' +
+        clients.map(function (c) { return '<tr><td><span class="nm"><i style="background:' + c[2] + '">' + c[1] + '</i>' + c[0] + '</span></td><td>' + esc(c[3]) + '</td><td>' + rupees(c[4]) + '</td><td><span class="st ' + (c[5] ? 'st-p">Rebalance due' : 'st-ok">Up to date') + '</span></td></tr>'; }).join('') +
+      '</tbody></table></div><div class="dsh-card"><h4>Assets by portfolio <small>Share of total</small></h4>' +
+        '<div style="display:flex;flex-direction:column;gap:1em;margin-top:1.2em">' + bars.map(function (b) {
+          return '<div><div style="display:flex;justify-content:space-between;font-size:1.05em"><span>' + esc(b.p.name) + '</span><b>' + b.w + '%</b></div><div style="height:.7em;border-radius:1em;background:var(--soft-2);margin-top:.4em;overflow:hidden"><div style="height:100%;width:' + (b.w / 34 * 100) + '%;background:' + b.p.color + ';border-radius:1em"></div></div></div>';
+        }).join('') + '</div></div></div></div></div>';
+  }
+
+  // Donut of the featured portfolio's sample sector mix
   function arc(cx, cy, r, a0, a1) {
     var p0 = [cx + r * Math.sin(a0), cy - r * Math.cos(a0)], p1 = [cx + r * Math.sin(a1), cy - r * Math.cos(a1)];
-    return 'M' + p0[0].toFixed(1) + ' ' + p0[1].toFixed(1) + 'A' + r + ' ' + r + ' 0 ' + (a1 - a0 > Math.PI ? 1 : 0) + ' 1 ' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1);
+    return 'M' + p0[0].toFixed(2) + ' ' + p0[1].toFixed(2) + 'A' + r + ' ' + r + ' 0 ' + (a1 - a0 > Math.PI ? 1 : 0) + ' 1 ' + p1[0].toFixed(2) + ' ' + p1[1].toFixed(2);
   }
-  function donut(svg, cx, cy, r, parts, sw, gap, op) {
-    var a = 0, tot = parts.reduce(function (s, x) { return s + x.w; }, 0);
+  var ringPaths = [];
+  function buildRing() {
+    var el = $('#ringArt'); if (!el) return;
+    var parts = feat.sectors, tot = parts.reduce(function (s, x) { return s + x.w; }, 0), a = 0, s = '<svg viewBox="0 0 200 200" aria-hidden="true">';
+    s += '<circle cx="100" cy="100" r="74" fill="none" stroke="rgba(140,101,25,.12)" stroke-width="22"/>';
     parts.forEach(function (x) {
-      var span = x.w / tot * Math.PI * 2, g_ = Math.min(gap, span * .3);
-      svg.appendChild(svgEl('path', { d: arc(cx, cy, r, a + g_ / 2, a + span - g_ / 2), fill: 'none', stroke: x.color, 'stroke-width': sw, 'stroke-opacity': op, 'stroke-linecap': 'butt' }));
+      var span = x.w / tot * Math.PI * 2, g = .045;
+      s += '<path class="rg" d="' + arc(100, 100, 74, a + g / 2, a + span - g / 2) + '" fill="none" stroke="' + x.color + '" stroke-width="22" pathLength="100"/>';
       a += span;
     });
-  }
-  function buildRings() {
-    var S = ringScape, el = S.el; el.innerHTML = '';
-    var z = sized(el), W = z.W, H = z.H, wide = W >= 900;
-    var cx = wide ? W * .7 : W * .5, cy = wide ? H * .54 : H * .56, R = wide ? Math.min(H * .4, W * .26) : Math.min(W * .62, H * .36);
-    var secColor = {}; feat.sectors.forEach(function (s) { secColor[s.name] = s.color; });
-    S.rings = [];
-    function ring(fn) { var d = layer(el); d.style.transformOrigin = cx.toFixed(0) + 'px ' + cy.toFixed(0) + 'px'; fn(svgIn(d, W, H)); S.rings.push(d); }
-    ring(function (s) { // tick dial
-      var d_ = '', D = '';
-      for (var i = 0; i < 180; i++) {
-        var a = i / 180 * Math.PI * 2, r1 = R * 1.2, r2 = r1 + (i % 15 ? 5 : 12);
-        var seg_ = 'M' + (cx + r1 * Math.sin(a)).toFixed(1) + ' ' + (cy - r1 * Math.cos(a)).toFixed(1) + 'L' + (cx + r2 * Math.sin(a)).toFixed(1) + ' ' + (cy - r2 * Math.cos(a)).toFixed(1);
-        if (i % 15) d_ += seg_; else D += seg_;
-      }
-      s.appendChild(svgEl('path', { d: d_, stroke: 'rgba(214,224,240,.1)', 'stroke-width': 1 }));
-      s.appendChild(svgEl('path', { d: D, stroke: 'rgba(226,188,114,.45)', 'stroke-width': 1 }));
-    });
-    var mono = feat.sectors.map(function (x, i) { return { w: x.w, color: i === 0 ? '#E2BC72' : 'rgba(214,224,240,' + (.42 - i * .035).toFixed(2) + ')' }; });
-    ring(function (s) { donut(s, cx, cy, R, mono, wide ? 4 : 3, .05, 1); });
-    ring(function (s) { donut(s, cx, cy, R * .86, feat.holdings.map(function (h, i) { return { w: h.w, color: 'rgba(214,224,240,' + (i % 2 ? .1 : .18) + ')' }; }), wide ? 10 : 8, .025, 1); });
-    ring(function (s) {
-      s.appendChild(svgEl('circle', { cx: cx, cy: cy, r: R * .62, fill: 'none', stroke: 'rgba(214,224,240,.12)', 'stroke-dasharray': '1 6', 'stroke-linecap': 'round', 'stroke-width': 2 }));
-      s.appendChild(svgEl('circle', { cx: cx, cy: cy, r: R * 1.36, fill: 'none', stroke: 'rgba(214,224,240,.06)', 'stroke-width': 1 }));
-    });
+    s += '<text x="100" y="98" text-anchor="middle" font-size="30" font-weight="700" fill="#0A1322" letter-spacing="-1.2">' + feat.holdings.length + '</text>' +
+      '<text x="100" y="120" text-anchor="middle" font-size="12" fill="#6A7488">holdings, sample</text></svg>';
+    el.innerHTML = s;
+    ringPaths = $$('.rg', el);
   }
 
-  /* --- bands --- */
-  var bandScapes = [];
-  function buildDepth(el) {
-    el.innerHTML = '';
-    var z = sized(el), W = z.W, H = z.H, mid = W / 2, r = rng(7781), S = { el: el, ls: [] };
-    // far: the order book's ladder, size bars only
-    var far = layer(el), s0 = svgIn(far, W, H), rowH = W < 700 ? 18 : 22;
-    for (var y = H * .42; y < H; y += rowH) {
-      var lb = (.15 + r() * .75) * mid * .9, la = (.15 + r() * .75) * mid * .9;
-      s0.appendChild(svgEl('rect', { x: (mid - 6 - lb).toFixed(1), y: y.toFixed(1), width: lb.toFixed(1), height: rowH - 6, rx: 2, fill: 'rgba(157,180,230,.06)' }));
-      s0.appendChild(svgEl('rect', { x: (mid + 6).toFixed(1), y: y.toFixed(1), width: la.toFixed(1), height: rowH - 6, rx: 2, fill: 'rgba(226,188,114,.05)' }));
-    }
-    S.ls.push({ el: far, k: .5 });
-    // two depth curves, cumulative size growing away from the mid price
-    function depthLayer(seed, hMax, base, opB, opA, k) {
-      var d = layer(el), s = svgIn(d, W, H), rr = rng(seed), steps = W < 700 ? 14 : 24, bid = [], ask = [], cb = 0, ca = 0;
-      for (var i = 0; i <= steps; i++) { cb += .4 + rr() * 1.2; ca += .4 + rr() * 1.2; bid.push(cb); ask.push(ca); }
-      var mx = Math.max(cb, ca), sp = W * .012;
-      var bp = bid.map(function (v_, i) { return [mid - sp - i / steps * (mid - sp), base - v_ / mx * hMax]; });
-      var ap = ask.map(function (v_, i) { return [mid + sp + i / steps * (mid - sp), base - v_ / mx * hMax]; });
-      var bd = stepped(bp), ad = stepped(ap);
-      s.appendChild(svgEl('path', { d: bd + 'V' + H + 'H' + (mid - sp) + 'Z', fill: 'rgba(157,180,230,' + opB + ')' }));
-      s.appendChild(svgEl('path', { d: ad + 'V' + H + 'H' + (mid + sp) + 'Z', fill: 'rgba(226,188,114,' + opA + ')' }));
-      s.appendChild(svgEl('path', { d: bd, fill: 'none', stroke: 'rgba(190,206,240,.5)', 'stroke-width': 1 }));
-      s.appendChild(svgEl('path', { d: ad, fill: 'none', stroke: 'rgba(240,206,140,.5)', 'stroke-width': 1 }));
-      S.ls.push({ el: d, k: k });
-    }
-    depthLayer(31, H * .46, H * .9, .07, .06, .34);
-    depthLayer(57, H * .34, H * .96, .12, .1, .18);
-    // nearest: the paper the portfolios sit on, shaped like the book
-    var near = layer(el), sn = svgIn(near, W, H), rr = rng(91), steps = W < 700 ? 10 : 18, pts = [], i;
-    var cum = 0, side = [];
-    for (i = 0; i <= steps; i++) { cum += .4 + rr() * 1.1; side.push(cum); }
-    var base = H, hMax = H * .3, mnH = H * .1, sp = W * .012;
-    var L = side.map(function (v_, j) { return [mid - sp - j / steps * (mid - sp), base - mnH - v_ / cum * hMax]; }).reverse();
-    var Rr = side.map(function (v_, j) { return [mid + sp + j / steps * (mid - sp), base - mnH - v_ / cum * hMax * .92]; });
-    var dPaper = 'M0 ' + H + 'V' + L[0][1].toFixed(1);
-    for (i = 1; i < L.length; i++) dPaper += 'H' + L[i][0].toFixed(1) + 'V' + L[i][1].toFixed(1);
-    dPaper += 'H' + (mid - sp).toFixed(1) + 'V' + (base - mnH).toFixed(1) + 'H' + (mid + sp).toFixed(1) + 'V' + Rr[0][1].toFixed(1);
-    for (i = 1; i < Rr.length; i++) dPaper += 'H' + Rr[i][0].toFixed(1) + 'V' + Rr[i][1].toFixed(1);
-    dPaper += 'H' + W + 'V' + H + 'Z';
-    sn.appendChild(svgEl('path', { d: dPaper, fill: '#F2F4F6' }));
-    // mid price marker
-    var my = base - mnH;
-    sn.appendChild(svgEl('line', { x1: mid, x2: mid, y1: my - H * .22, y2: my, stroke: '#E2BC72', 'stroke-width': 1, 'stroke-dasharray': '1 4' }));
-    sn.appendChild(svgEl('circle', { cx: mid, cy: my - H * .22, r: 10, fill: 'rgba(217,164,65,.35)', 'class': 'pulse' }));
-    sn.appendChild(svgEl('circle', { cx: mid, cy: my - H * .22, r: 4.5, fill: '#D9A441' }));
-    var lab = svgEl('text', { x: mid, y: my - H * .22 - 16, 'text-anchor': 'middle', fill: 'rgba(242,244,246,.7)', 'font-size': 11, 'font-family': 'IBM Plex Sans, system-ui, sans-serif', 'letter-spacing': '.08em' });
-    lab.textContent = 'BID  ·  ASK'; sn.appendChild(lab);
-    S.ls.push({ el: near, k: 0 });
-    return S;
+  // Live bits on the mockups: market chip by the hero phone, the market tile, and prices on the detail screen.
+  var fMkt = $('#fMkt'), fMktI = $('#fMktI'), fMktT = $('#fMktT'), fMktS = $('#fMktS'), tileQ = $('#tileQ'), tileQs = $('#tileQs'), mockKey = '';
+  function updateMock(s) {
+    var live = s.state === 'live', nifty = null;
+    if (quotes && quotes.list) quotes.list.forEach(function (q) { if (q.s === '^NSEI') nifty = q; });
+    var key = s.state + (nifty ? nifty.price.toFixed(2) : '');
+    if (key === mockKey) return; mockKey = key;
+    fMktI.classList.toggle('is-live', live); fMktI.classList.toggle('is-pre', s.state === 'preopen');
+    fMktT.textContent = 'Nifty 50' + (nifty ? ' ' + nf2.format(nifty.price) : '');
+    fMktS.innerHTML = live ? (nifty ? '<span class="' + dir(nifty.change) + '">' + pct(nifty.changePct || 0, 2) + '</span> today, ' + (quotes.simulated ? 'demo' : 'live') : 'Market open') :
+      s.state === 'preopen' ? 'Pre-open session' : 'Market closed' + (nifty ? ', last close' : '');
+    tileQ.textContent = 'Nifty 50' + (nifty ? ' ' + nf2.format(nifty.price) : '');
+    tileQs.innerHTML = live ? (nifty ? '<span class="' + dir(nifty.change) + '">' + pct(nifty.changePct || 0, 2) + '</span> today, ' + (quotes.simulated ? 'simulated for the demo' : 'from the live feed') : 'Market open') :
+      'Market closed' + (nifty ? ', showing the last close' : '');
+    $('#tileDot').style.background = live ? '#0E9F6A' : '#6A7488';
   }
-  function buildSession(el) {
-    el.innerHTML = '';
-    var z = sized(el), W = z.W, H = z.H, S = { el: el, ls: [], tapes: [] }, narrowScr = W < 700;
-    var padL = narrowScr ? 16 : 48, padR = padL;
-    // far: faint intraday lines of several stocks
-    var far = layer(el), s0 = svgIn(far, W, H);
-    [401, 409, 433].forEach(function (seed, j) {
-      var w_ = walk(seed, 75, .0003 * (j - 1), .004).map(function (k) { return k.c; }), lo = Math.min.apply(null, w_), hi = Math.max.apply(null, w_);
-      var pts = w_.map(function (v_, i) { return [i / 74 * W, H * (.5 + j * .06) + (1 - (v_ - lo) / (hi - lo)) * H * .16]; });
-      s0.appendChild(svgEl('path', { d: pathOf(pts), fill: 'none', stroke: 'rgba(22,42,75,' + (.1 - j * .02) + ')', 'stroke-width': 1.5 }));
-    });
-    S.ls.push({ el: far, k: .42 });
-    // tapes
-    [H * .47, H * .535].forEach(function (y, j) {
-      var t = doc.createElement('div'); t.className = 'tape'; t.style.top = y.toFixed(0) + 'px';
-      el.appendChild(t); S.tapes.push({ el: t, dir: j ? 1 : -1 });
-    });
-    fillTapes(S);
-    // nearest: the day's line; everything under it is the navy markets section
-    var near = layer(el), sn = svgIn(near, W, H);
-    var w_ = smooth(walk(1215, 76, .0006, .0045).map(function (k) { return k.c; }), .5), lo = Math.min.apply(null, w_), hi = Math.max.apply(null, w_);
-    var pts = w_.map(function (v_, i) { return [i / 75 * W, H * .66 + (1 - (v_ - lo) / (hi - lo)) * H * .14]; });
-    var d = pathOf(pts);
-    sn.appendChild(svgEl('path', { d: d + 'L' + W + ' ' + H + 'L0 ' + H + 'Z', fill: '#0E1D36' }));
-    sn.appendChild(svgEl('path', { d: d, fill: 'none', stroke: '#D9A441', 'stroke-width': 2, 'stroke-linejoin': 'round' }));
-    SESSION.forEach(function (t, i) {
-      if (narrowScr && (i % 2 || i === 6) && i !== SESSION.length - 1) return;
-      var x = sessX(i, W, padL, padR), tx = svgEl('text', { x: x, y: H - 22, 'text-anchor': i === 0 ? 'start' : i === SESSION.length - 1 ? 'end' : 'middle', fill: 'rgba(214,224,240,.4)', 'font-size': 10.5, 'font-family': 'IBM Plex Sans, system-ui, sans-serif', 'letter-spacing': '.04em' });
-      tx.textContent = t; sn.appendChild(tx);
-      sn.appendChild(svgEl('line', { x1: x, x2: x, y1: H - 40, y2: H - 34, stroke: 'rgba(214,224,240,.3)' }));
-    });
-    S.ls.push({ el: near, k: 0 });
-    return S;
-  }
-  function tapeHTML() {
-    var items;
-    if (quotes && quotes.list && quotes.list.length && !quotes.simulated) {
-      items = quotes.list.map(function (q) { return '<span><b>' + esc(q.n) + '</b>' + nf2.format(q.price) + ' <em class="' + dir(q.change) + '">' + pct(q.changePct || 0, 2) + '</em></span>'; });
-    } else items = CFG.ticker.map(function (t) { return '<span><b>' + esc(t.n) + '</b></span>'; });
-    var once = items.join('');
-    return once + once + once;
-  }
-  function fillTapes(S) { S.tapes.forEach(function (t, j) { t.el.innerHTML = tapeHTML(); t.el.style.left = j ? '-60%' : '-10%'; }); }
-
-  function buildScapes() {
-    buildHero(); buildRings();
-    bandScapes = $$('.band [data-scape]').map(function (el) { return el.getAttribute('data-scape') === 'depth' ? buildDepth(el) : buildSession(el); });
-  }
-
-  /* --- how it works: an order's path, scroll-driven --- */
-  var FLOW = [
-    { n: 'You', icon: 'M-5 6c0-4 2.5-6 5-6s5 2 5 6M0-1.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6' },
-    { n: 'Zeon', icon: 'M-5-5h10L-5 5h10' },
-    { n: 'Dhankirti', icon: 'M-6 6h12M-5 3V-2M0 3V-2M5 3V-2M-6-3L0-7l6 4' },
-    { n: 'NSE / BSE', icon: 'M-6 5h12M-4 5V1M0 5V-3M4 5V-6' },
-    { n: 'Your demat', icon: 'M-6-4h12v9h-12zM-6-1h12M-1 2h2' }
-  ];
-  var FLOW_ON = [[0, 1], [0, 1, 2], [2, 3, 4], [1, 0]];
-  var FLOW_PATH = [[0, 1], [1, 2], [2, 3, 4], [1, 0]];
-  var flowBox = $('#flow'), flowNodes = [], flowWires = [], flowPk = null, FX = [];
-  function buildFlow() {
-    if (!flowBox) return;
-    var W = 360, H = 76, cy = 26;
-    var s = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, 'aria-hidden': 'true', focusable: 'false' });
-    FX = FLOW.map(function (_, i) { return 26 + i * (W - 52) / (FLOW.length - 1); });
-    for (var i = 0; i < FLOW.length - 1; i++) flowWires.push(s.appendChild(svgEl('line', { 'class': 'wire', x1: FX[i] + 18, x2: FX[i + 1] - 18, y1: cy, y2: cy })));
-    FLOW.forEach(function (f, i) {
-      var g = svgEl('g', { 'class': 'fn', transform: 'translate(' + FX[i] + ' ' + cy + ')' });
-      g.appendChild(svgEl('circle', { r: 17 }));
-      g.appendChild(svgEl('path', { d: f.icon }));
-      var t = svgEl('text', { y: 36, 'text-anchor': 'middle' }); t.textContent = f.n; g.appendChild(t);
-      s.appendChild(g); flowNodes.push(g);
-    });
-    flowPk = s.appendChild(svgEl('circle', { 'class': 'pk', r: 4, cx: FX[0], cy: cy }));
-    flowBox.appendChild(s);
-    flowStep(0, 0);
-  }
-  function flowStep(a, t) {
-    if (!flowPk) return;
-    flowNodes.forEach(function (g, i) { g.classList.toggle('on', FLOW_ON[a].indexOf(i) >= 0); });
-    var path = FLOW_PATH[a];
-    flowWires.forEach(function (w, i) {
-      var on = false; for (var j = 0; j < path.length - 1; j++) if (Math.min(path[j], path[j + 1]) === i) on = true;
-      w.classList.toggle('on', on);
-    });
-    var legs = path.length - 1, u = ease(clamp(t, 0, 1)) * legs, k = Math.min(legs - 1, Math.floor(u)), f = u - k;
-    var x = FX[path[k]] + (FX[path[k + 1]] - FX[path[k]]) * f;
-    flowPk.setAttribute('cx', x.toFixed(1));
-    flowPk.style.opacity = (t > .02 && t < .98) ? 1 : 0;
+  var mockPxAt = 0;
+  function loadMockPrices() {
+    if (Date.now() - mockPxAt < 20000) return; mockPxAt = Date.now();
+    var hs = feat.holdings.slice(0, 4);
+    fetchQuotes(hs.map(function (h) { return h.s; })).then(function (d) {
+      hs.forEach(function (h) {
+        var q = d.by[h.s], row = appScreens.querySelector('.a-item[data-s="' + h.s + '"]'); if (!row || !q) return;
+        $('.mp', row).textContent = '₹' + nf2.format(q.price);
+        var c = $('.mc', row); c.className = 'mc ' + dir(q.changePct); c.textContent = pct(q.changePct || 0, 2);
+      });
+    }).catch(function () {});
   }
 
   /* ================= scroll engine ================= */
@@ -589,73 +501,61 @@
   function visible(el) { var r = el.getBoundingClientRect(); return r.bottom > -50 && r.top < vh + 50; }
   function tf(el, y, s, o) { el.style.transform = 'translate3d(0,' + y.toFixed(1) + 'px,0)' + (s != null && s !== 1 ? ' scale(' + s.toFixed(4) + ')' : ''); if (o != null) el.style.opacity = o.toFixed(3); }
 
-  var hero = $('#hero'), heroCopy = $('#heroCopy'), heroAfter = $('#heroAfter'), cue = $('#cue');
-  // Split the after-text into words for the scroll-lit statement
-  var afterP = $('#heroAfterText'), words = [];
-  afterP.innerHTML = afterP.textContent.split(' ').map(function (w) { return '<span class="w">' + esc(w) + '</span>'; }).join(' ');
-  words = $$('.w', afterP);
+  // Hero: the phone and the cards around it drift at different speeds.
+  var hero = $('#hero'), heroCopy = $('#heroCopy'), heroPhone = $('#heroPhone'), floats = [[$('#fMkt'), -.2], [$('#fReb'), -.34], [$('#fOrd'), -.1]];
   function heroFrame() {
     if (!visible(hero)) return;
-    var p = prog(hero), H = vh;
-    var S = heroScape, k = ease(seg(p, 0, .75)), dim = 1 - .55 * seg(p, .52, .68);
-    if (S.grid) {
-      S.grid.style.transform = 'translate3d(0,' + (p * H * .05).toFixed(1) + 'px,0)';
-      S.vol.style.transform = 'translate3d(' + (-k * vw * .02).toFixed(1) + 'px,' + (-k * H * .04).toFixed(1) + 'px,0)';
-      S.candles.style.transform = 'translate3d(' + (-k * vw * .04).toFixed(1) + 'px,' + (-k * H * .14).toFixed(1) + 'px,0) scale(' + (1 + k * .06).toFixed(4) + ')';
-      S.line.style.transform = 'translate3d(' + (-k * vw * .07).toFixed(1) + 'px,' + (-k * H * .26).toFixed(1) + 'px,0) scale(' + (1 + k * .16).toFixed(4) + ')';
-      S.el.style.opacity = dim.toFixed(3);
-    }
-    var c = seg(p, 0, .34);
-    tf(heroCopy, -c * H * .28, 1 - c * .06, 1 - ease(c));
-    heroCopy.style.visibility = c >= 1 ? 'hidden' : '';
-    cue.style.opacity = (1 - seg(p, 0, .06)).toFixed(2);
-    var a = seg(p, .6, .7);
-    heroAfter.style.opacity = a.toFixed(3);
-    tf(heroAfter.firstElementChild, (1 - a) * 30, 1);
-    var lit = seg(p, .66, .96) * words.length;
-    words.forEach(function (w, i) { w.classList.toggle('lit', i < lit); });
+    var y = Math.max(0, window.pageYOffset), k = Math.min(y, vh);
+    heroPhone.style.translate = '0 ' + (k * .1).toFixed(1) + 'px';
+    floats.forEach(function (f) { f[0].style.translate = '0 ' + (k * f[1]).toFixed(1) + 'px'; });
+    var c = clamp(k / (vh * .8), 0, 1);
+    heroCopy.style.translate = '0 ' + (k * .18).toFixed(1) + 'px';
+    heroCopy.style.opacity = (1 - c * .9).toFixed(3);
   }
-
-  var featured = $('#featured'), caps = $$('.cap'), featStrip = null, featStats = null;
-  function featFrame() {
-    if (!visible(featured)) return;
-    var p = prog(featured);
-    var e = ease(seg(p, 0, .14));
-    tf(featCard, (1 - e) * 70, .94 + .06 * e, e);
-    setDraw(featChart, ease(seg(p, .14, .46)));
-    if (!featStrip) { featStrip = $$('.strip i', featCard); featStats = $$('.stat b[data-v]', featCard); }
-    var s = seg(p, .48, .74);
-    featStrip.forEach(function (seg_, i) { var t = clamp(s * featStrip.length - i, 0, 1); seg_.style.transform = 'scaleX(' + ease(t).toFixed(3) + ')'; });
-    var n = ease(seg(p, .14, .46));
-    featStats.forEach(function (b) { var v = +b.getAttribute('data-v'); b.textContent = b.getAttribute('data-s') ? pct(v * n) : (v * n).toFixed(1) + '%'; });
-    if (ringScape.rings) {
-      var rs = [12, 38, -64, 22], sc = .86 + .14 * e + .06 * p;
-      ringScape.rings.forEach(function (d, i) { d.style.transform = 'rotate(' + (p * rs[i]).toFixed(2) + 'deg) scale(' + (sc + i * .012 * p).toFixed(4) + ')'; d.style.opacity = e.toFixed(3); });
-    }
-    var ci = p < .3 ? 0 : p < .58 ? 1 : 2;
-    caps.forEach(function (c, i) { c.classList.toggle('on', i === ci); });
-  }
-
-  var how = $('#how'), steps = $$('.step'), railFill = $('#railFill');
-  function howFrame() {
-    if (!visible(how)) return;
-    var p = prog(how), a = Math.min(3, Math.floor(seg(p, .05, .92) * 4));
-    steps.forEach(function (s, i) { s.classList.toggle('on', i === a); s.classList.toggle('done', i < a); });
-    railFill.style.transform = 'scaleY(' + seg(p, .05, .92).toFixed(3) + ')';
-    var q = seg(p, .05, .92) * 4; flowStep(a, (q - a) * 1.15);
-  }
-
-  var bands = $$('.band');
-  function bandFrame() {
-    bands.forEach(function (b, bi) {
-      if (!visible(b)) return;
-      var r = b.getBoundingClientRect(), t = clamp((vh - r.top) / (vh + r.height), 0, 1), c = t - .5;
-      var S = bandScapes[bi]; if (!S) return;
-      S.ls.forEach(function (l) { l.el.style.transform = 'translate3d(0,' + (c * vh * l.k).toFixed(1) + 'px,0)'; });
-      if (S.tapes) S.tapes.forEach(function (tp) { tp.el.style.transform = 'translate3d(' + (tp.dir * c * vw * .5).toFixed(1) + 'px,' + (c * vh * .26).toFixed(1) + 'px,0)'; });
-      var copy = b.querySelector('.band-copy');
-      tf(copy, c * vh * .35, 1, seg(t, .22, .4) * (1 - seg(t, .62, .78)));
+  // Intro: the phone rises and the cards pop in one after another.
+  function heroIntro() {
+    if (reduce || !heroPhone.animate) return;
+    var els = [heroPhone].concat(floats.map(function (f) { return f[0]; }));
+    els.forEach(function (el, i) {
+      el.animate(i ? [{ opacity: 0, transform: 'translateY(18px) scale(.92)' }, { opacity: 1, transform: 'none' }] : [{ opacity: 0, transform: 'translateY(60px) rotate(-3deg)' }, { opacity: 1, transform: 'none' }],
+        { duration: i ? 700 : 1100, delay: i ? 500 + i * 160 : 80, easing: 'cubic-bezier(.2,.7,.1,1)', fill: 'backwards' });
     });
+    heroCopy.animate([{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'none' }], { duration: 900, easing: 'cubic-bezier(.2,.7,.1,1)', fill: 'backwards' });
+  }
+
+  // Product scene: the screen and caption follow scroll progress.
+  var appSec = $('#app'), appPhone = $('#appPhone'), caps = $$('.acap'), dots = $$('#appDots b'), appIdx = 0;
+  function setScreen(i) {
+    if (i === appIdx) return; appIdx = i;
+    appScr.forEach(function (s, j) { s.classList.toggle('on', j === i); s.classList.toggle('past', j < i); });
+    caps.forEach(function (c, j) { c.classList.toggle('on', j === i); });
+    if (i === 1) loadMockPrices();
+  }
+  function appFrame() {
+    var r = appSec.getBoundingClientRect();
+    if (r.bottom < -50 || r.top > vh + 50) return;
+    var p = prog(appSec), q = seg(p, .02, .96) * 4;
+    setScreen(Math.min(3, Math.floor(q)));
+    dots.forEach(function (d, i) { d.style.transform = 'scaleX(' + clamp(q - i, 0, 1).toFixed(3) + ')'; });
+    var e = ease(clamp((vh - r.top) / vh, 0, 1));
+    appPhone.style.transform = 'translate3d(0,' + ((1 - e) * 90).toFixed(1) + 'px,0) rotate(' + ((1 - e) * 4).toFixed(2) + 'deg)';
+  }
+
+  // Partner dashboard: tilted back as it arrives, flat once in view.
+  var dashTilt = $('#dashTilt');
+  function dashFrame() {
+    if (!visible(dashTilt)) return;
+    var r = dashTilt.getBoundingClientRect(), t = ease(clamp((vh - r.top) / (vh * .75), 0, 1));
+    dashTilt.style.transform = 'rotateX(' + ((1 - t) * 24).toFixed(2) + 'deg) scale(' + (.86 + .14 * t).toFixed(4) + ') translate3d(0,' + ((1 - t) * 40).toFixed(1) + 'px,0)';
+  }
+
+  // The ring draws itself as it comes into view.
+  function ringFrame() {
+    if (!ringPaths.length) return;
+    var r = ringPaths[0].ownerSVGElement.getBoundingClientRect();
+    if (r.bottom < -50 || r.top > vh + 50) return;
+    var t = ease(clamp((vh - r.top) / (vh * .6), 0, 1));
+    ringPaths.forEach(function (p) { p.style.strokeDasharray = (100 * t).toFixed(2) + ' 100'; });
   }
 
   var rises = [];
@@ -666,16 +566,17 @@
       var r = el.getBoundingClientRect();
       if (r.top > vh + 40 || r.bottom < -40) return;
       var t = ease(clamp((vh - r.top) / (vh * .3), 0, 1));
-      tf(el, (1 - t) * 48, .965 + .035 * t, .25 + .75 * t);
+      tf(el, (1 - t) * 40, .975 + .025 * t, .3 + .7 * t);
     });
   }
 
   var nav = $('#nav'), lastY = window.pageYOffset, ticking = false;
   function navFrame() {
     var y = window.pageYOffset;
+    nav.classList.toggle('scrolled', y > 8);
     if (!root.classList.contains('menu-open')) {
-      if (y > lastY + 6 && y > 240) nav.classList.add('hide');
-      else if (y < lastY - 6 || y < 240) nav.classList.remove('hide');
+      if (y > lastY + 6 && y > 300) nav.classList.add('hide');
+      else if (y < lastY - 6 || y < 300) nav.classList.remove('hide');
     }
     lastY = y;
   }
@@ -683,7 +584,7 @@
     ticking = false;
     navFrame();
     if (reduce) return;
-    heroFrame(); featFrame(); howFrame(); bandFrame(); riseFrame();
+    heroFrame(); appFrame(); dashFrame(); ringFrame(); riseFrame();
   }
   function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }
   window.addEventListener('scroll', onScroll, { passive: true });
@@ -693,15 +594,21 @@
     // Phones change innerHeight as the address bar hides; only redraw on real size changes.
     if (w !== vw || Math.abs(h - vh) > 120) {
       vw = w; vh = h;
-      clearTimeout(rzT); rzT = setTimeout(function () { buildScapes(); featChart = chart($('#featChart'), feat, 36, { axes: false, tag: false }); drawCards(); if (sheet.open && current) drawSheetChart(false); onScroll(); }, 150);
-    }
+      clearTimeout(rzT); rzT = setTimeout(function () { drawCards(); if (sheet.open && current) drawSheetChart(false); onScroll(); }, 150);
+    } else vh = h;
     onScroll();
   });
 
+  // Reduced motion: no scroll effects; the product scene steps through its screens when its dots are tapped.
   function finalStates() {
-    setDraw(featChart, 1);
-    $$('.strip i', featCard).forEach(function (s) { s.style.transform = 'none'; });
-    $$('.step').forEach(function (s) { s.classList.add('on'); });
+    ringPaths.forEach(function (p) { p.style.strokeDasharray = 'none'; });
+    dots.forEach(function (d, i) { d.style.transform = 'scaleX(' + (i === 0 ? 1 : 0) + ')'; });
+    var dw = $('#appDots'); dw.removeAttribute('aria-hidden');
+    dots.forEach(function (d, i) {
+      var b = d.parentNode; b.setAttribute('role', 'button'); b.tabIndex = 0; b.setAttribute('aria-label', 'Show screen ' + (i + 1)); b.style.cursor = 'pointer'; b.style.height = '8px';
+      var go = function () { setScreen(i); dots.forEach(function (x, j) { x.style.transform = 'scaleX(' + (j === i ? 1 : 0) + ')'; }); };
+      b.addEventListener('click', go); b.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    });
   }
 
   /* ================= menu ================= */
@@ -744,7 +651,7 @@
       var list = CFG.ticker.filter(function (x) { return d.by[x.s]; }).map(function (x) { var q = d.by[x.s]; return { s: x.s, n: x.n, price: q.price, change: q.change, changePct: q.changePct }; });
       if (!list.length) throw new Error('empty');
       quotes = { list: list, asOf: d.asOf ? new Date(d.asOf) : new Date() }; quoteErr = false;
-      bandScapes.forEach(function (S) { if (S.tapes) fillTapes(S); });
+      loadMockPrices();
     }).catch(function () { quoteErr = true; if (quotes) quotes.stale = true; }).then(function () { render(true); });
   }
   function startPoll(ms) { stopPoll(); refreshQuotes(); poll = setInterval(refreshQuotes, ms); }
@@ -821,26 +728,27 @@
       if (s.state === 'live') startPoll(demo === 'live' ? 4000 : CFG.pollMs);
       else { stopPoll(); if (!quotes) refreshQuotes(); }
     }
-    renderTicker(s); renderPanel(s);
+    renderTicker(s); renderPanel(s); updateMock(s);
   }
   function tick() {
     var t = timeFmt.format(new Date()) + ' IST';
-    tkClock.textContent = t; mkClock.textContent = t;
+    tkClock.textContent = t; mkClock.textContent = t; setPhoneTime();
     render(false);
   }
 
+
   /* ================= boot ================= */
-  buildFeatured();
   buildGrid();
-  buildScapes(); buildFlow();
+  buildScreens(); buildDash(); buildRing();
   collectRises();
   renderHols();
   tick(); setInterval(tick, 1000);
   narrow.addEventListener && narrow.addEventListener('change', function () { tickerKey = ''; render(); });
-  if (reduce) finalStates(); else { setDraw(featChart, 0); $$('.strip i', featCard).forEach(function (s) { s.style.transform = 'scaleX(0)'; }); }
+  if (reduce) finalStates();
   frame(); heroIntro();
+  setTimeout(loadMockPrices, 1500);
   RM.addEventListener && RM.addEventListener('change', function () { location.reload(); });
   var m0 = /^#p=([a-z]+)$/.exec(location.hash);
   if (m0 && byId(m0[1])) openSheet(m0[1], true);
-  if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(function () { featChart = chart($('#featChart'), feat, 36, { axes: false, tag: false }); if (!reduce) { featFrame(); } else setDraw(featChart, 1); drawCards(); });
+  if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(function () { drawCards(); onScroll(); });
 })();
