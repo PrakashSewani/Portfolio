@@ -27,7 +27,7 @@ export function useHomeScroll(rootRef: RefObject<HTMLElement | null>) {
         gsap.fromTo(
           section,
           { '--r': '0%' },
-          { '--r': '150%', ease: 'power1.in', scrollTrigger: {
+          { '--r': '150%', ease: 'none', scrollTrigger: {
               trigger: section,
               start: 'top bottom',
               end: 'top 10%',
