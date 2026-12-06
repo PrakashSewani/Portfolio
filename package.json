@@ -1,0 +1,13 @@
+{
+  "name": "pitch-site",
+  "private": true,
+  "description": "Concept website for Zeon Capital by Prakash Sewani. Built by Cloudflare Pages from this branch.",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "build": "node build.js"
+  },
+  "devDependencies": {
+    "gsap": "3.12.5",
+    "lenis": "1.1.13"
+  }
+}
