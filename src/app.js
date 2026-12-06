@@ -329,7 +329,7 @@
     var S = heroScape, el = S.el; el.innerHTML = '';
     var z = sized(el), W = z.W, H = z.H, narrowScr = W < 700;
     var n = narrowScr ? 34 : 66, padL = narrowScr ? 14 : 40, padR = narrowScr ? 14 : 40;
-    var top = H * (narrowScr ? .54 : .46), bot = H * .86;
+    var top = H * (narrowScr ? .64 : .56), bot = H * (narrowScr ? .9 : .88);
     var cs = walk(20261, n, .0024, .011);
     var lo = Infinity, hi = -Infinity; cs.forEach(function (k) { lo = Math.min(lo, k.l); hi = Math.max(hi, k.h); });
     var X = function (i) { return padL + (i + .5) / n * (W - padL - padR); };
@@ -340,7 +340,7 @@
     var g = svgIn(S.grid = layer(el), W, H);
     for (var r = 0; r < 9; r++) { var y = H * .3 + r * (H * .62 / 8); g.appendChild(svgEl('line', { x1: 0, x2: W, y1: y, y2: y, stroke: 'rgba(214,224,240,.055)', 'stroke-width': 1 })); }
     SESSION.forEach(function (t, i) {
-      if (narrowScr && (i % 2) && i !== SESSION.length - 1) return;
+      if (narrowScr && (i % 2 || i === 6) && i !== SESSION.length - 1) return;
       var x = sessX(i, W, padL, padR);
       g.appendChild(svgEl('line', { x1: x, x2: x, y1: H * .3, y2: H * .93, stroke: 'rgba(214,224,240,.06)', 'stroke-width': 1, 'stroke-dasharray': '2 5' }));
       var tx = svgEl('text', { x: x, y: H * .93 + 16, 'text-anchor': i === 0 ? 'start' : i === SESSION.length - 1 ? 'end' : 'middle', fill: 'rgba(214,224,240,.32)', 'font-size': 10.5, 'font-family': 'IBM Plex Sans, system-ui, sans-serif', 'letter-spacing': '.04em' });
@@ -505,7 +505,7 @@
     sn.appendChild(svgEl('path', { d: d + 'L' + W + ' ' + H + 'L0 ' + H + 'Z', fill: '#0E1D36' }));
     sn.appendChild(svgEl('path', { d: d, fill: 'none', stroke: '#D9A441', 'stroke-width': 2, 'stroke-linejoin': 'round' }));
     SESSION.forEach(function (t, i) {
-      if (narrowScr && (i % 2) && i !== SESSION.length - 1) return;
+      if (narrowScr && (i % 2 || i === 6) && i !== SESSION.length - 1) return;
       var x = sessX(i, W, padL, padR), tx = svgEl('text', { x: x, y: H - 22, 'text-anchor': i === 0 ? 'start' : i === SESSION.length - 1 ? 'end' : 'middle', fill: 'rgba(214,224,240,.4)', 'font-size': 10.5, 'font-family': 'IBM Plex Sans, system-ui, sans-serif', 'letter-spacing': '.04em' });
       tx.textContent = t; sn.appendChild(tx);
       sn.appendChild(svgEl('line', { x1: x, x2: x, y1: H - 40, y2: H - 34, stroke: 'rgba(214,224,240,.3)' }));
