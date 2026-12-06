@@ -18,6 +18,10 @@ export default function Hero() {
         <div className="hero-fade">
           <p className="hero-sub">{profile.role}. I build real-time interfaces and tools for developers.</p>
           <p className="hero-meta">
+            <span className="hero-open">
+              <i aria-hidden="true" />
+              {profile.availability}
+            </span>
             <a href={`mailto:${profile.email}`}>{profile.email}</a>
             <span>{profile.city}, near Mumbai</span>
           </p>

@@ -9,12 +9,15 @@ numbers, the projects.
 Product-launch pacing for an engineer's work. A visitor should understand who this is in the first
 screen, and by the end should have watched four systems run.
 
-1. **Hero.** The name at full width in silver. Scrolling pins it and pushes the camera through it.
+1. **Hero.** The name at full width in silver, with "Open to new roles" beside the email. The blue
+   glow drifts after a mouse pointer. Scrolling pins the hero and pushes the camera through the name.
 2. **Statement.** One sentence about the day job, lit word by word as you scroll.
 3. **The platform.** A config file on the left; the property panel it produces assembles on the
-   right, then multiplies into the eight device types it serves.
+   right, then multiplies into the eight device types it serves. Three numbered captions step
+   through the story as you scroll, lighting one at a time.
 4. **Results.** The page opens into white through a growing circle; three numbers count up.
-5. **Projects.** A horizontal reel of four projects. Each has an animated drawing of how it works:
+5. **Projects.** A horizontal reel of four projects, with a small pill along the bottom naming the
+   project you are on. Each has an animated drawing of how it works:
    NexusRelay routing and failing closed, Jury Forge's three reviewers, CodeAtlas mapping a repo,
    Class-Spy explaining Tailwind classes on hover.
 6. **More.** The other projects fly in as small tiles, with a link to the full index.
@@ -24,6 +27,9 @@ screen, and by the end should have watched four systems run.
 
 - One moment per section. Nothing moves that is not the subject of that section.
 - Show the work. Drawings explain the real architecture of each project, using the project's own terms.
+- Contributions first. Headlines say what I built and decided; the employer is named once, in small
+  type in the contact footer. Each project shows what I owned and two decisions, taken from its
+  content file.
 - Black, silver and one blue. Blue means live, moving or clickable.
 - Every scene has a complete static layout. Motion is added on top, never required to read the page.
 

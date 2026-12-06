@@ -7,7 +7,7 @@ export default function Contact() {
       <div className="contact-glow" aria-hidden="true" />
       <div className="contact-in">
         <h2 className="contact-lead" id="contact-title">
-          The fastest way to reach me is email.
+          {profile.availability}. The fastest way to reach me is email.
         </h2>
         <a className="contact-mail silver" href={`mailto:${profile.email}`}>
           {profile.email}
@@ -29,7 +29,9 @@ export default function Contact() {
             </a>
           </li>
         </ul>
-        <p className="contact-foot">{profile.city}, near Mumbai. Computer Science, University of Mumbai.</p>
+        <p className="contact-foot">
+          {profile.role} at {profile.company} since {profile.since}. {profile.city}, near Mumbai.
+        </p>
       </div>
     </section>
   );

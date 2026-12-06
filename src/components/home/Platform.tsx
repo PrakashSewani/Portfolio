@@ -38,7 +38,7 @@ function useLiveReading() {
   return value.toFixed(2);
 }
 
-/** The work at Wonderbiz: one config model drives the property panel for every device type. */
+/** The day job: one config model drives the property panel for every device type. */
 export default function Platform() {
   const live = useLiveReading();
   return (
@@ -50,6 +50,11 @@ export default function Platform() {
             <br />
             Every device.
           </h2>
+          <ol className="steps">
+            <li>Describe the device once, in config.</li>
+            <li>The panel builds itself and goes live.</li>
+            <li>The same panel serves eight device types.</li>
+          </ol>
           <p>
             I designed a config-driven property panel, shipped as a micro-frontend, for <strong>eight device types</strong>. It reads one
             device-agnostic GraphQL model, so a new device is a new config, not new UI code. Live values stream in over GraphQL

@@ -9,7 +9,7 @@ export interface Layer {
   line: string;
   /** What working there means to me, in a sentence. */
   blurb: string;
-  /** From professional work at Wonderbiz, where there is something specific to say. */
+  /** From professional work at WonderBiz, where there is something specific to say. */
   atWork?: string;
   tech: string[];
 }

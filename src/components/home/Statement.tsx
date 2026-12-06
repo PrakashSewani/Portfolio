@@ -1,6 +1,4 @@
-import { profile } from '../../data/profile';
-
-const TEXT = `At ${profile.company.split(' ')[0]} I build the real-time interfaces engineers use to configure industrial devices. After hours I build tools for developers.`;
+const TEXT = 'I build the real-time interfaces engineers use to configure industrial devices. After hours, I build tools for developers.';
 
 /** One sentence that lights up word by word as you scroll. Without motion it is simply lit. */
 export default function Statement() {

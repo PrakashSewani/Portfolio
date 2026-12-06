@@ -1,16 +1,18 @@
 export const profile = {
   name: 'Prakash Sewani',
   role: 'Senior Software Engineer',
-  company: 'Wonderbiz Technologies',
+  company: 'WonderBiz Technologies',
   location: 'Kalyan, Maharashtra, India',
   city: 'Kalyan',
   timeZone: 'Asia/Kolkata',
   email: 'contact@prakashsewani.com',
   resume: 'https://prakashsewaniresume.tiiny.site',
   github: 'https://github.com/PrakashSewani',
-  linkedin: 'https://www.linkedin.com/in/prakash-s-2a389721a/',
+  linkedin: 'https://www.linkedin.com/in/prakashsewani/',
   repo: 'https://github.com/PrakashSewani/Portfolio',
-  availability: 'I’m open to senior engineering conversations',
+  availability: 'Open to new roles',
+  /** Shown in small type only; the headlines are about the work, not the employer. */
+  since: 'April 2024',
   /** The hero statement. */
   statement:
     'I build software across the whole stack, from industrial device data and backend services to AI tooling and web interfaces. Most of my side projects are developer tools.',
@@ -18,11 +20,11 @@ export const profile = {
 
 export const career = [
   {
-    period: '2025 — now',
-    from: 2025,
+    period: 'Apr 2024 — now',
+    from: 2024,
     to: null,
     title: 'Senior Software Engineer',
-    place: 'Wonderbiz Technologies',
+    place: 'WonderBiz Technologies',
     kind: 'work',
     highlights: [
       'Architecting microfrontend platforms and high-performance systems.',
@@ -30,11 +32,11 @@ export const career = [
     ],
   },
   {
-    period: '2022 — 2025',
+    period: '2022 — Apr 2024',
     from: 2022,
-    to: 2025,
+    to: 2024,
     title: 'Software Engineer',
-    place: 'Wonderbiz Technologies',
+    place: 'WonderBiz Technologies',
     kind: 'work',
     highlights: [
       'Built product features across the frontend and the backend.',

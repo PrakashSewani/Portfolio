@@ -149,6 +149,34 @@
   line-height: 0.98;
   letter-spacing: -0.045em;
 }
+.steps {
+  display: grid;
+  gap: 10px;
+  margin-top: 28px;
+  counter-reset: step;
+}
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: clamp(16px, 1.3vw, 19px);
+  font-weight: 500;
+  color: var(--ink);
+  counter-increment: step;
+}
+.steps li::before {
+  content: counter(step);
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--signal);
+  border: 1px solid rgba(41, 151, 255, 0.5);
+  border-radius: 50%;
+}
 .platform-copy p {
   max-width: 44ch;
   margin-top: 22px;
@@ -441,15 +469,86 @@
   letter-spacing: -0.01em;
   color: #d2d2d7;
 }
-.ptext .why {
+.ptext .own {
   max-width: 44ch;
   margin-top: 18px;
   font-size: clamp(15px, 1.2vw, 17px);
+  color: var(--ink);
+}
+.ptext .dec {
+  display: grid;
+  gap: 8px;
+  max-width: 46ch;
+  margin-top: 14px;
+  font-size: clamp(14px, 1.1vw, 16px);
+  line-height: 1.45;
   color: var(--muted);
 }
-.ptext .why b {
+.ptext .dec li {
+  position: relative;
+  padding-left: 18px;
+}
+.ptext .dec li::before {
+  content: '';
+  position: absolute;
+  top: 0.6em;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--signal);
+}
+
+/* Which project you are on, while the reel is pinned. Only exists when animating. */
+.reel-progress {
+  display: none;
+}
+.home.is-animated .reel-progress {
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  gap: 18px;
+  padding: 10px 18px;
+  font-size: 13px;
+  color: var(--faint);
+  white-space: nowrap;
+  background: rgba(29, 29, 31, 0.72);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+  backdrop-filter: saturate(180%) blur(16px);
+  border-radius: 999px;
+  opacity: 0;
+  transform: translate(-50%, 12px);
+  transition: opacity var(--t) var(--ease), transform var(--t) var(--ease);
+  pointer-events: none;
+}
+.home.is-animated .reel-progress.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.reel-progress > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: color var(--t) var(--ease);
+}
+.reel-progress i {
+  width: 18px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--line-strong);
+  transition: width var(--t) var(--ease), background-color var(--t) var(--ease);
+}
+.reel-progress b {
   font-weight: 500;
+}
+.reel-progress > span.on {
   color: var(--ink);
+}
+.reel-progress > span.on i {
+  width: 32px;
+  background: var(--signal);
 }
 .ptext .meta {
   display: flex;
@@ -811,7 +910,10 @@ a.mt:hover {
 }
 
 @media (max-width: 600px) {
-  .ptext .why {
+  .ptext .dec {
+    display: none;
+  }
+  .reel-progress b {
     display: none;
   }
   .home .tiles {

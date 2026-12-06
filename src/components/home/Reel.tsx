@@ -5,53 +5,36 @@ import JuryVisual from '../visuals/JuryVisual';
 import NexusVisual from '../visuals/NexusVisual';
 import SpyVisual from '../visuals/SpyVisual';
 
-/** The four projects shown first, each with the one design decision that makes it worth a look. */
-const REEL: Array<{ slug: string; lede: string; why: ReactNode; stack: string; Visual: () => ReactNode }> = [
+/**
+ * The four projects shown first. The lede and stack are curated here; what I owned and the decisions
+ * shown come straight from each project's content file, picked by index.
+ */
+const REEL: Array<{ slug: string; lede: string; pick: [number, number]; stack: string; Visual: () => ReactNode }> = [
   {
     slug: 'nexusrelay',
     lede: 'One OpenAI-compatible API in front of several model providers.',
-    why: (
-      <>
-        Keys, budgets and routing in one gateway. <b>It fails closed:</b> if Redis goes down, finite rate limits stop; if PostgreSQL goes
-        down, untracked dispatch stops.
-      </>
-    ),
+    pick: [4, 3],
     stack: 'Go, PostgreSQL, Redis',
     Visual: NexusVisual,
   },
   {
     slug: 'jury-forge',
     lede: 'A self-hosted AI code-review team for GitHub, on your own Cloudflare account.',
-    why: (
-      <>
-        <b>One Worker.</b> A Durable Object coordinates a security, a correctness and a style reviewer, and your keys stay encrypted with
-        AES-256-GCM.
-      </>
-    ),
+    pick: [0, 2],
     stack: 'TypeScript, Astro, Cloudflare Workers',
     Visual: JuryVisual,
   },
   {
     slug: 'codeatlas-ai',
     lede: 'Audits an unfamiliar repository with a planner and six specialist agents.',
-    why: (
-      <>
-        <b>Index once, share everywhere.</b> It clones, parses and indexes the repo into one knowledge graph that every agent reads, and
-        streams findings over SSE. Built for the Gemma 4 hackathon on Cerebras.
-      </>
-    ),
+    pick: [0, 2],
     stack: 'TypeScript, Python, Cerebras',
     Visual: AtlasVisual,
   },
   {
     slug: 'class-spy',
     lede: 'Hover a utility class in VS Code to see the CSS it produces.',
-    why: (
-      <>
-        <b>The hover card is the product.</b> It covers 50+ Tailwind utilities, so there is nothing to open and nothing to configure.
-        Published on the VS Code Marketplace.
-      </>
-    ),
+    pick: [0, 2],
     stack: 'TypeScript, VS Code API',
     Visual: SpyVisual,
   },
@@ -69,10 +52,10 @@ export default function Reel() {
             <h2 className="silver" id="reel-title">
               After hours, I build tools.
             </h2>
-            <p>Four I'd show first. Each one taught me something I now use at work.</p>
+            <p>Four I'd show first, with what I owned and the calls I made while building each.</p>
           </div>
         </div>
-        {REEL.map(({ slug, lede, why, stack, Visual }) => {
+        {REEL.map(({ slug, lede, pick, stack, Visual }) => {
           const project = bySlug.get(slug);
           if (!project) return null;
           return (
@@ -80,7 +63,14 @@ export default function Reel() {
               <div className="ptext">
                 <h3>{project.title}</h3>
                 <p className="lede">{lede}</p>
-                <p className="why">{why}</p>
+                {project.ownership && <p className="own">{project.ownership}</p>}
+                {project.decisions && (
+                  <ul className="dec" aria-label="Decisions I made">
+                    {pick.map((k) => project.decisions?.[k]).filter(Boolean).map((d) => (
+                      <li key={d}>{d}</li>
+                    ))}
+                  </ul>
+                )}
                 <div className="meta">
                   <span className={`pill ${project.status}`}>{STATUS_LABEL[project.status]}</span>
                   <span>{stack}</span>
@@ -95,6 +85,14 @@ export default function Reel() {
             </article>
           );
         })}
+      </div>
+      <div className="reel-progress" aria-hidden="true">
+        {REEL.map(({ slug }) => (
+          <span key={slug}>
+            <i />
+            <b>{bySlug.get(slug)?.title}</b>
+          </span>
+        ))}
       </div>
     </section>
   );

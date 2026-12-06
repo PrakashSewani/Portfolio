@@ -31,14 +31,28 @@ export function useHomeScroll(rootRef: RefObject<HTMLElement | null>) {
         .to('.hero-name', { opacity: 0, duration: 0.25 }, 0.75)
         .to('.hero-glow', { scale: 2.6, opacity: 0, duration: 1 }, 0);
 
+      const mm = gsap.matchMedia();
+
+      /* The glow drifts after the pointer, slowly, so the hero feels lit rather than printed. */
+      mm.add('(pointer: fine)', () => {
+        const hero = q('.hero');
+        gsap.set('.hero-glow', { xPercent: -50, yPercent: -50, x: 0, y: 0 });
+        const xTo = gsap.quickTo('.hero-glow', 'x', { duration: 1.6, ease: 'power3.out' });
+        const yTo = gsap.quickTo('.hero-glow', 'y', { duration: 1.6, ease: 'power3.out' });
+        const move = (e: PointerEvent) => {
+          xTo((e.clientX - window.innerWidth / 2) * 0.3);
+          yTo((e.clientY - window.innerHeight / 2) * 0.3);
+        };
+        hero.addEventListener('pointermove', move);
+        return () => hero.removeEventListener('pointermove', move);
+      });
+
       /* 2. The sentence lights up word by word. */
       gsap.fromTo(
         '.reveal-text .w',
         { opacity: 0.12 },
         { opacity: 1, stagger: 0.1, ease: 'none', scrollTrigger: { trigger: '.statement', start: 'top top', end: '+=140%', scrub: true, pin: true } },
       );
-
-      const mm = gsap.matchMedia();
 
       /* 3. The config builds the panel line by line, then the panel becomes eight devices. */
       mm.add('(min-width: 901px)', () => {
@@ -48,9 +62,11 @@ export function useHomeScroll(rootRef: RefObject<HTMLElement | null>) {
         gsap.set('.ui .prow', { opacity: 0, y: 20 });
         gsap.set('.tile-d', { opacity: 0, scale: 0.5, y: 20 });
         gsap.set('.platform-result', { opacity: 0, y: 30 });
+        gsap.set('.steps li', { opacity: 0.3 });
         const tl = gsap.timeline({ scrollTrigger: { trigger: '.platform', start: 'top top', end: '+=280%', scrub: 1, pin: true } });
-        tl.to('.cl[data-g="0"]', { opacity: 1, duration: 0.3 });
+        tl.to('.cl[data-g="0"]', { opacity: 1, duration: 0.3 }).to('.steps li:nth-child(1)', { opacity: 1, duration: 0.3 }, '<');
         for (const g of [1, 2, 3, 4]) {
+          if (g === 3) tl.to('.steps li:nth-child(1)', { opacity: 0.3, duration: 0.3 }).to('.steps li:nth-child(2)', { opacity: 1, duration: 0.3 }, '<');
           tl.to(`.cl[data-g="${g}"]`, { opacity: 1, duration: 0.4, stagger: 0.04 }).to(
             `.ui .prow[data-g="${g}"]`,
             { opacity: 1, y: 0, duration: 0.5, stagger: 0.12 },
@@ -58,6 +74,8 @@ export function useHomeScroll(rootRef: RefObject<HTMLElement | null>) {
           );
         }
         tl.to('.panel', { scale: 0.6, opacity: 0, duration: 0.7 }, '+=0.4')
+          .to('.steps li:nth-child(2)', { opacity: 0.3, duration: 0.3 }, '<')
+          .to('.steps li:nth-child(3)', { opacity: 1, duration: 0.3 }, '<')
           .to('.code', { opacity: 0.2, duration: 0.6 }, '<')
           .to('.tile-d', { opacity: 1, scale: 1, y: 0, duration: 0.7, stagger: { each: 0.07, from: 'center' } }, '<0.15')
           .to('.platform-result', { opacity: 1, y: 0, duration: 0.6 }, '-=0.2');
@@ -89,8 +107,25 @@ export function useHomeScroll(rootRef: RefObject<HTMLElement | null>) {
       const reel = gsap.to(track, {
         x: () => -distance(),
         ease: 'none',
-        scrollTrigger: { trigger: '.reel', start: 'top top', end: () => `+=${distance()}`, scrub: 1, pin: true, invalidateOnRefresh: true },
+        scrollTrigger: {
+          trigger: '.reel',
+          start: 'top top',
+          end: () => `+=${distance()}`,
+          scrub: 1,
+          pin: true,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => showReelProgress(self.progress, self.isActive),
+          onToggle: (self) => showReelProgress(self.progress, self.isActive),
+        },
       });
+      /* Which project you are on, in a small pill along the bottom while the reel is pinned. */
+      const progressBar = q('.reel-progress');
+      const marks = qa('.reel-progress > span');
+      function showReelProgress(p: number, active: boolean) {
+        const i = Math.round(p * marks.length) - 1;
+        marks.forEach((m, k) => m.classList.toggle('on', k === i));
+        progressBar.classList.toggle('show', active && i >= 0);
+      }
       qa('.hp:not(.hp-intro)').forEach((panel) => {
         gsap.from(panel.querySelector('.ptext'), {
           x: 160,
