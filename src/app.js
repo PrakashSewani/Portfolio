@@ -106,8 +106,8 @@
     var dot = svgEl('circle', { cx: X(months), cy: Y(na[months]), r: 3.6, fill: '#0E1D36', stroke: '#fff', 'stroke-width': 2 });
     svg.appendChild(area); svg.appendChild(bl); svg.appendChild(pl); svg.appendChild(dot);
     box.appendChild(svg);
-    var tag = doc.createElement('span'); tag.className = 'tag'; tag.textContent = 'Sample'; tag.style.cssText = 'position:absolute;right:0;top:0';
-    if (opt.tag !== false) box.appendChild(tag);
+    var tag = doc.createElement('span'); tag.className = 'tag'; tag.textContent = 'Sample'; tag.style.cssText = 'position:absolute;left:0;top:0';
+    if (opt.tag !== false && !opt.axes) box.appendChild(tag);
     return { line: pl, area: area, bench: bl, dot: dot, len: pl.getTotalLength ? pl.getTotalLength() : 1000 };
   }
   function setDraw(c, t) {
