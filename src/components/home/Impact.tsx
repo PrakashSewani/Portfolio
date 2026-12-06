@@ -7,7 +7,7 @@ const STATS = [
 /** The outcomes from the current role, one number per screen. Without motion they sit in a column. */
 export default function Impact() {
   return (
-    <section className="impact chapter-sun" id="impact" aria-labelledby="impact-title">
+    <section className="impact chapter-sun wipe" id="impact" aria-labelledby="impact-title">
       <h2 id="impact-title">What changed while I led the team.</h2>
       <div className="slides">
         {STATS.map((s) => (

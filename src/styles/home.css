@@ -12,18 +12,57 @@
   position: relative;
   overflow-x: clip;
 }
-.backdrop {
-  display: none;
-}
-.home.is-animated .backdrop {
+/* Film grain over everything but the header, so the flat chapter colours feel printed, not painted. */
+.home::after {
+  content: '';
   position: fixed;
   inset: 0;
-  z-index: -1;
-  display: block;
-  background: var(--bg);
+  z-index: 30;
+  pointer-events: none;
+  opacity: 0.09;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-.home.is-animated > section {
-  background: transparent;
+
+/* Chapter wipes: with motion on, each new chapter floods in as a circle that grows from one edge over
+   the colour before it (src/lib/scroll.ts tweens --r). */
+.home.is-animated .wipe {
+  position: relative;
+  background: var(--from);
+}
+.home.is-animated .wipe::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--to);
+  clip-path: circle(var(--r, 0%) at var(--wx) var(--wy));
+}
+.home.is-animated .wipe > * {
+  position: relative;
+  z-index: 1;
+}
+.home.is-animated .platform {
+  --from: var(--bg);
+  --to: var(--cobalt);
+  --wx: 50%;
+  --wy: 100%;
+}
+.home.is-animated .impact {
+  --from: var(--cobalt);
+  --to: var(--sun);
+  --wx: 0%;
+  --wy: 60%;
+}
+.home.is-animated .projects {
+  --from: var(--sun);
+  --to: var(--bg);
+  --wx: 100%;
+  --wy: 0%;
+}
+.home.is-animated .contact {
+  --from: var(--bg);
+  --to: var(--cobalt);
+  --wx: 50%;
+  --wy: 50%;
 }
 
 .chapter-night {
@@ -93,6 +132,11 @@
 .hn-2 {
   justify-self: end;
   color: var(--signal);
+}
+.hl {
+  --pinch: 0;
+  display: inline-block;
+  font-variation-settings: 'wdth' calc(var(--wdth) - var(--pinch));
 }
 .hero-foot {
   display: grid;
@@ -295,7 +339,8 @@
   font-family: var(--display);
   font-size: clamp(120px, 26vw, 420px);
   font-weight: 900;
-  font-stretch: 125%;
+  --wdth: 125;
+  font-variation-settings: 'wdth' var(--wdth);
   line-height: 0.8;
   letter-spacing: -0.05em;
   font-variant-numeric: tabular-nums;
@@ -371,6 +416,47 @@
   margin: 0 auto;
   padding: 0;
   perspective: 1400px;
+}
+.deck-ghosts,
+.deck-count {
+  display: none;
+}
+.deck.anim .deck-ghosts {
+  position: absolute;
+  inset: 0 calc(var(--gutter) * -1);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none;
+}
+.deck-ghost {
+  grid-area: 1 / 1;
+  font-family: var(--display);
+  font-size: clamp(120px, 19vw, 360px);
+  font-weight: 900;
+  font-variation-settings: 'wdth' 125;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+  color: var(--ink);
+  opacity: 0;
+}
+.deck.anim .deck-count {
+  position: absolute;
+  bottom: 28px;
+  left: 0;
+  z-index: 20;
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.deck-count b {
+  font-family: var(--display);
+  font-size: 40px;
+  font-weight: 880;
+  font-variation-settings: 'wdth' 125;
+  color: var(--signal);
 }
 .deck.anim .deck-card {
   position: absolute;
@@ -519,6 +605,36 @@
 }
 
 /* ---------- 7. contact, back in cobalt ---------- */
+
+.contact-strip {
+  display: flex;
+  gap: 0.6em;
+  width: max-content;
+  margin-bottom: clamp(48px, 7vw, 96px);
+  font-family: var(--display);
+  font-size: clamp(56px, 10vw, 180px);
+  font-weight: 880;
+  font-variation-settings: 'wdth' 125;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  color: var(--sun);
+}
+.contact-strip span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+}
+.contact-strip span::after {
+  content: '';
+  width: 0.2em;
+  height: 0.2em;
+  border-radius: 50%;
+  background: #ffffff;
+}
+.contact {
+  overflow: hidden;
+}
 
 .contact {
   display: grid;

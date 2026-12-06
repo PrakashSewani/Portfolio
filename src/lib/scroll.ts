@@ -5,14 +5,8 @@ import { prefersReducedMotion } from './router';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const CHAPTER: Record<string, string> = {
-  'chapter-night': '#070a24',
-  'chapter-cobalt': '#1d2bf5',
-  'chapter-sun': '#ffd23f',
-};
-
 /**
- * The home page's scroll, Chapters version. One fixed backdrop crossfades between the chapter colours;
+ * The home page's scroll, Chapters version. Each chapter colour floods in as a growing circle;
  * Mona Sans's width axis is driven by the scroll (the name squeezes, the email widens); results and
  * projects are pinned scenes that replace one item with the next. The markup and stylesheet alone
  * are the finished frame, so with reduced motion the page is plain colour blocks.
@@ -28,29 +22,19 @@ export function useHomeScroll(rootRef: RefObject<HTMLElement | null>) {
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia();
 
-      /* 0. The backdrop takes each section's chapter colour as the section reaches mid-screen. */
-      const backdrop = q('.backdrop');
-      qa(':scope > section').forEach((section, i, all) => {
-        const key = Object.keys(CHAPTER).find((k) => section.classList.contains(k)) ?? 'chapter-night';
-        const prevSection = all[i - 1];
-        const prevKey = prevSection ? (Object.keys(CHAPTER).find((k) => prevSection.classList.contains(k)) ?? 'chapter-night') : key;
-        if (key === prevKey) return;
+      /* 0. Each new chapter floods in as a circle of its colour, growing from one edge. */
+      qa('.wipe').forEach((section) => {
         gsap.fromTo(
-          backdrop,
-          { backgroundColor: CHAPTER[prevKey] },
-          {
-            backgroundColor: CHAPTER[key],
-            ease: 'none',
-            immediateRender: false,
-            // Measured after the pinned scenes above it have added their scroll distance.
-            scrollTrigger: { trigger: section, start: 'top 75%', end: 'top 25%', scrub: true, refreshPriority: -1 },
-          },
+          section,
+          { '--r': '0%' },
+          { '--r': '150%', ease: 'power1.in', scrollTrigger: { trigger: section, start: 'top bottom', end: 'top 10%', scrub: true } },
         );
       });
 
       /* 1. On load the name arrives at full width. Scrolling squeezes it narrow and pulls the two
             words apart, off both edges. */
-      gsap.from('.hn', { yPercent: 40, opacity: 0, duration: 1.1, ease: 'power4.out', stagger: 0.12, delay: 0.1 });
+      // Letters arrive narrow, one after another, and stretch out to full width.
+      gsap.from('.hl', { yPercent: 60, opacity: 0, '--pinch': 50, duration: 1.2, ease: 'power4.out', stagger: 0.045, delay: 0.1 });
       gsap.from('.hero-foot > *', { opacity: 0, y: 16, duration: 0.9, ease: 'power3.out', stagger: 0.08, delay: 0.55 });
       gsap
         .timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=120%', scrub: 1, pin: true } })
@@ -59,6 +43,27 @@ export function useHomeScroll(rootRef: RefObject<HTMLElement | null>) {
         .to('.hn-2', { xPercent: 60, ease: 'power2.in', duration: 1 }, 0.25)
         .to('.hero-name', { opacity: 0, duration: 0.3 }, 0.95)
         .to('.hero-foot', { opacity: 0, y: -24, duration: 0.3 }, 0.1);
+
+      // With a mouse, the letters nearest the pointer pinch narrow, so the name ripples under it.
+      mm.add('(hover: hover) and (pointer: fine)', () => {
+        const hero = q('.hero');
+        const lettersEls = qa('.hl');
+        const setters = lettersEls.map((el) => gsap.quickTo(el, '--pinch', { duration: 0.6, ease: 'power3.out' }));
+        const move = (e: PointerEvent) => {
+          lettersEls.forEach((el, i) => {
+            const r = el.getBoundingClientRect();
+            const d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
+            setters[i](42 * Math.max(0, 1 - d / 320));
+          });
+        };
+        const leave = () => setters.forEach((set) => set(0));
+        hero.addEventListener('pointermove', move);
+        hero.addEventListener('pointerleave', leave);
+        return () => {
+          hero.removeEventListener('pointermove', move);
+          hero.removeEventListener('pointerleave', leave);
+        };
+      });
 
       /* 2. The two rows of words slide past each other. */
       gsap.to('.mq-0', { xPercent: -35, ease: 'none', scrollTrigger: { trigger: '.statement', start: 'top bottom', end: 'bottom top', scrub: true } });
@@ -116,6 +121,8 @@ export function useHomeScroll(rootRef: RefObject<HTMLElement | null>) {
           const counter = { v: Number(el.dataset.from ?? 0) };
           if (i > 0) el.textContent = String(counter.v);
           it.to(counter, { v: Number(el.dataset.count), duration: 0.8, ease: 'power2.out', onUpdate: () => (el.textContent = String(Math.round(counter.v))) }, i === 0 ? '<' : '>');
+          // The number stretches from narrow to full width as it counts.
+          it.fromTo(slide.querySelector('.num'), { '--wdth': 75 }, { '--wdth': 125, duration: 0.8, ease: 'power2.out' }, '<');
         }
         if (i > 0) it.to(slide, { yPercent: 0, opacity: 1, duration: 0.5 }, '<');
         const next = slides[i + 1];
@@ -130,11 +137,20 @@ export function useHomeScroll(rootRef: RefObject<HTMLElement | null>) {
         const deck = q('.deck');
         deck.classList.add('anim');
         const cards = qa('.deck-card');
+        const ghosts = qa('.deck-ghost');
+        const countEl = q('.deck-count b');
         gsap.set(cards, { z: -1400, yPercent: -50, opacity: 0, rotateX: 8 });
+        gsap.set(ghosts, { scale: 0.55, opacity: 0 });
         const dt = gsap.timeline({ scrollTrigger: { trigger: '.deck', start: 'top top', end: `+=${cards.length * 110}%`, scrub: 1, pin: true } });
         cards.forEach((card, i) => {
           dt.to(card, { z: 0, opacity: 1, rotateX: 0, duration: 1, ease: 'power2.out' }, i === 0 ? 0 : '>-0.35');
-          if (i < cards.length - 1) dt.to(card, { z: 500, opacity: 0, duration: 0.7, ease: 'power2.in' }, '+=0.5');
+          // Behind each card, its name swells out of the dark and keeps growing as the card passes.
+          dt.to(ghosts[i], { scale: 1, opacity: 0.07, duration: 1, ease: 'power2.out' }, '<');
+          dt.call(() => (countEl.textContent = String(i + 1)), [], '<0.5');
+          if (i < cards.length - 1) {
+            dt.to(card, { z: 500, opacity: 0, duration: 0.7, ease: 'power2.in' }, '+=0.5');
+            dt.to(ghosts[i], { scale: 1.8, opacity: 0, duration: 0.7, ease: 'power2.in' }, '<');
+          }
         });
         return () => deck.classList.remove('anim');
       });
@@ -150,7 +166,13 @@ export function useHomeScroll(rootRef: RefObject<HTMLElement | null>) {
         });
       });
 
-      /* 7. The email widens from narrow to full width as the cobalt comes back. */
+      /* 7. The cobalt ending opens with the availability line racing across, then the email widens. */
+      gsap.fromTo(
+        '.contact-strip',
+        { xPercent: 0 },
+        { xPercent: -45, ease: 'none', scrollTrigger: { trigger: '.contact', start: 'top bottom', end: 'bottom top', scrub: true } },
+      );
+      /* The email widens from narrow to full width as the cobalt comes back. */
       gsap.fromTo(
         '.contact-mail',
         { '--wdth': 75, opacity: 0.2 },

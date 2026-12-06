@@ -1,12 +1,28 @@
 import { profile } from '../../data/profile';
 
-/** The name, as wide as the screen. Scrolling squeezes it narrow and pulls the two words apart. */
+const letters = (word: string) =>
+  [...word].map((c, i) => (
+    <span className="hl" key={i}>
+      {c}
+    </span>
+  ));
+
+/**
+ * The name, as wide as the screen, set letter by letter so each letter's width can move on its own:
+ * they arrive narrow and stretch out, pinch in around the pointer, and squeeze together on scroll.
+ */
 export default function Hero() {
   const [first, ...rest] = profile.name.split(' ');
   return (
     <section className="hero chapter-night" id="top" aria-labelledby="hero-name">
       <h1 className="hero-name" id="hero-name">
-        <span className="hn hn-1">{first}</span> <span className="hn hn-2">{rest.join(' ')}</span>
+        <span className="visually-hidden">{profile.name}</span>
+        <span className="hn hn-1" aria-hidden="true">
+          {letters(first)}
+        </span>{' '}
+        <span className="hn hn-2" aria-hidden="true">
+          {letters(rest.join(' '))}
+        </span>
       </h1>
       <div className="hero-foot">
         <p className="hero-open">

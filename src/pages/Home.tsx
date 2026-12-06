@@ -18,7 +18,6 @@ export default function Home() {
   useHomeScroll(root);
   return (
     <div className="home" ref={root}>
-      <div className="backdrop" aria-hidden="true" />
       <Hero />
       <Statement />
       <Platform />
