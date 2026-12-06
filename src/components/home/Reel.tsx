@@ -79,7 +79,7 @@ export default function Reel() {
                   Read how it works
                 </a>
               </div>
-              <div className={slug === 'class-spy' ? 'vis vis-code' : 'vis'}>
+              <div className="vis">
                 <Visual />
               </div>
             </article>

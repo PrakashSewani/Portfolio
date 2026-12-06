@@ -28,9 +28,3 @@ export function useLoop<T extends Element>(ref: RefObject<T | null>, build: (roo
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ref]);
 }
-
-/** Move an SVG element along a path in the same SVG, forwards or back. */
-export function along(root: Element, id: string, reverse = false) {
-  const path = root.querySelector(id) as SVGPathElement;
-  return { path, align: path, alignOrigin: [0.5, 0.5] as [number, number], start: reverse ? 1 : 0, end: reverse ? 0 : 1 };
-}

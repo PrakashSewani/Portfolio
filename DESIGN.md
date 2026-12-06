@@ -17,9 +17,10 @@ screen, and by the end should have watched four systems run.
    through the story as you scroll, lighting one at a time.
 4. **Results.** The page opens into white through a growing circle; three numbers count up.
 5. **Projects.** A horizontal reel of four projects, with a small pill along the bottom naming the
-   project you are on. Each has an animated drawing of how it works:
-   NexusRelay routing and failing closed, Jury Forge's three reviewers, CodeAtlas mapping a repo,
-   Class-Spy explaining Tailwind classes on hover.
+   project you are on. Each project is shown as the app it is, in the same window chrome as the
+   platform scene, and plays a short loop: NexusRelay's gateway console routing requests and then
+   failing closed when Redis drops, a pull request reviewed by three Jury Forge reviewers,
+   CodeAtlas cloning, indexing and streaming six specialists, and Class-Spy's hover card in VS Code.
 6. **More.** The other projects fly in as small tiles, with a link to the full index.
 7. **Contact.** The email address, large, sharpening into focus.
 

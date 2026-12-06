@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { gsap } from 'gsap';
 import { useLoop } from '../../lib/loop';
+import WinBar from './WinBar';
 
 /** Tailwind v3 output for the classes in the snippet; `|` separates declarations. */
 const CSS: Record<string, string> = {
@@ -77,14 +78,8 @@ export default function SpyVisual() {
   useLoop(ref, build);
 
   return (
-    <div ref={ref} className="vis-editor" aria-hidden="true">
-      <div className="ed-bar">
-        <i />
-        <i />
-        <i />
-        <span className="tab on">Card.tsx</span>
-        <span className="tab">index.css</span>
-      </div>
+    <div ref={ref} className="app vis-editor" aria-hidden="true">
+      <WinBar tabs={['Card.tsx', 'index.css']} right="VS Code" />
       <div className="ed-body">
         <div className="ed-gutter">{'1\n2\n3\n4\n5\n6\n7\n8'}</div>
         <div className="ed-code">
@@ -120,8 +115,8 @@ export default function SpyVisual() {
           <div className="hcard" />
         </div>
       </div>
-      <div className="ed-status">
-        <span>Class-Spy</span>
+      <div className="app-status">
+        <span className="ok">Class-Spy</span>
         <span>TypeScript React</span>
       </div>
     </div>

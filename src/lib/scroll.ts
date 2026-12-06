@@ -1,10 +1,9 @@
 import { useEffect, type RefObject } from 'react';
 import { gsap } from 'gsap';
-import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { prefersReducedMotion } from './router';
 
-gsap.registerPlugin(ScrollTrigger, MotionPathPlugin);
+gsap.registerPlugin(ScrollTrigger);
 
 /**
  * The home page's scroll story. Every scene is scrubbed by the scroll position, so it plays forwards
