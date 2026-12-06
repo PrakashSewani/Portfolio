@@ -355,7 +355,7 @@
       '<div class="a-head"><span class="t"><small>Portfolios by Zeon Capital</small><b>Explore</b></span><span class="a-tag">Sample</span></div>' +
       '<div class="a-search">' + ICON.search + 'Search portfolios or stocks</div>' +
       '<div class="a-chips">' + PF.groups.map(function (g, i) { return '<span class="' + (i ? '' : 'on') + '">' + esc(g) + '</span>'; }).join('') + '</div>' +
-      PF.list.slice(0, 4).map(function (p) {
+      PF.list.slice(0, 3).map(function (p) {
         var m = metrics(p.port, 36);
         return '<div class="a-pf"><div class="top">' + av(p) + '<span class="t"><b>' + esc(p.name) + '</b><small>' + esc(p.risk) + ' risk, ' + p.holdings.length + ' stocks</small></span><span class="a-mini">' + sparkSVG(rel(p.port, 36), { fill: false, color: p.color, sw: 1.8 }) + '</span></div>' +
           '<div class="bot"><span><span>3Y return a year</span><b class="' + dir(m.ann) + '">' + pct(m.ann) + '</b></span><span style="text-align:right"><span>Minimum</span><b>' + esc(p.minimum) + '</b></span></div></div>';
@@ -384,10 +384,10 @@
       '<div class="a-title">Review your orders</div><div class="a-sub">' + esc(feat.name) + ', ' + n + ' buy orders</div>' +
       '<div class="a-sum"><div><span>Amount</span><b>' + esc(feat.minimum) + '</b></div><div><span>Orders</span><b>' + n + ' buys</b></div></div>' +
       '<div class="a-sec" style="margin-top:1.2em"><b>Basket</b><span style="color:var(--ink-3);font-weight:500">' + n + ' stocks</span></div>' +
-      feat.holdings.slice(0, 4).map(function (h) {
+      feat.holdings.slice(0, 3).map(function (h) {
         return '<div class="a-item">' + hAv(h) + '<span class="t"><b>' + esc(h.n) + '</b><small>Buy, ' + h.w.toFixed(1) + '% of amount</small></span><span class="r"><b>' + rupees(amt * h.w / 100) + '</b></span></div>';
       }).join('') +
-      '<div class="a-sub" style="text-align:center;margin-top:.3em">and ' + (n - 4) + ' more</div>' +
+      '<div class="a-sub" style="text-align:center;margin-top:.3em">and ' + (n - 3) + ' more</div>' +
       '<div class="a-via" style="margin-top:1em">' + ICON.shield + '<span><b>Placed via Dhankirti Wealth</b><small>Shares go to your own demat account</small></span></div>' +
       '<div class="a-cta">Approve ' + n + ' orders</div></div>';
   }
