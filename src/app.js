@@ -329,7 +329,7 @@
     var S = heroScape, el = S.el; el.innerHTML = '';
     var z = sized(el), W = z.W, H = z.H, narrowScr = W < 700;
     var n = narrowScr ? 34 : 66, padL = narrowScr ? 14 : 40, padR = narrowScr ? 14 : 40;
-    var top = H * (narrowScr ? .64 : .56), bot = H * (narrowScr ? .9 : .88);
+    var top = H * (narrowScr ? .64 : .6), bot = H * (narrowScr ? .9 : .88);
     var cs = walk(20261, n, .0024, .011);
     var lo = Infinity, hi = -Infinity; cs.forEach(function (k) { lo = Math.min(lo, k.l); hi = Math.max(hi, k.h); });
     var X = function (i) { return padL + (i + .5) / n * (W - padL - padR); };
