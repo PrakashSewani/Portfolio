@@ -502,17 +502,32 @@
   function tf(el, y, s, o) { el.style.transform = 'translate3d(0,' + y.toFixed(1) + 'px,0)' + (s != null && s !== 1 ? ' scale(' + s.toFixed(4) + ')' : ''); if (o != null) el.style.opacity = o.toFixed(3); }
 
   // Hero: the phone and the cards around it drift at different speeds.
-  var hero = $('#hero'), heroCopy = $('#heroCopy'), heroPhone = $('#heroPhone'), floats = [[$('#fMkt'), -.2], [$('#fReb'), -.34], [$('#fOrd'), -.1]];
+  var hero = $('#hero'), heroDev = $('#heroDevice'), heroCopy = $('#heroCopy'), heroPhone = $('#heroPhone'), floats = [[$('#fMkt'), -.2], [$('#fReb'), -.34], [$('#fOrd'), -.1]];
   var wideMQ = window.matchMedia('(min-width:960px)');
   function heroFrame() {
     if (!visible(hero)) return;
     if (!wideMQ.matches) {
-      // Phones and tablets: no parallax, so the phone and cards never slide over the text.
-      if (heroPhone.style.translate || heroCopy.style.opacity) {
-        heroPhone.style.translate = ''; heroCopy.style.translate = ''; heroCopy.style.opacity = '';
-        floats.forEach(function (f) { f[0].style.translate = ''; });
-      }
+      // Phones and tablets: the parallax plays inside the navy stage, which clips it, so nothing reaches the text.
+      if (heroCopy.style.opacity) { heroCopy.style.translate = ''; heroCopy.style.opacity = ''; }
+      var r = heroDev.getBoundingClientRect();
+      if (r.bottom < -50 || r.top > vh + 50) return;
+      var t = clamp((vh - r.top) / (vh + r.height), 0, 1);
+      var e = ease(clamp((vh - r.top - 60) / (r.height * .7), 0, 1));
+      heroDev.style.setProperty('--py', (t * 44).toFixed(1) + 'px');
+      heroPhone.style.translate = '0 ' + (-t * 46).toFixed(1) + 'px';
+      heroPhone.style.scale = (.95 + e * .05).toFixed(4);
+      heroPhone.style.rotate = ((1 - e) * -3).toFixed(2) + 'deg';
+      floats[0][0].style.translate = '-50% ' + (-t * 64).toFixed(1) + 'px';
+      floats[1][0].style.translate = ((1 - e) * 80).toFixed(1) + 'px ' + (-t * 130).toFixed(1) + 'px';
+      floats[1][0].style.opacity = e.toFixed(3);
+      var e2 = ease(clamp((vh - r.top - 160) / (r.height * .7), 0, 1));
+      floats[2][0].style.translate = (-(1 - e2) * 80).toFixed(1) + 'px ' + (-t * 80).toFixed(1) + 'px';
+      floats[2][0].style.opacity = e2.toFixed(3);
       return;
+    }
+    if (heroPhone.style.scale) {
+      heroPhone.style.scale = ''; heroPhone.style.rotate = ''; heroDev.style.removeProperty('--py');
+      floats.forEach(function (f) { f[0].style.opacity = ''; });
     }
     var y = Math.max(0, window.pageYOffset), k = Math.min(y, vh);
     heroPhone.style.translate = '0 ' + (k * .1).toFixed(1) + 'px';
