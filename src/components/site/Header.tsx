@@ -28,7 +28,7 @@ export default function Header({ active, onHome }: Props) {
   const href = (id: string) => (onHome ? `#${id}` : `/#${id}`);
 
   return (
-    <header className={scrolled ? 'topbar is-scrolled' : 'topbar'}>
+    <header className={scrolled ? 'bar is-scrolled' : 'bar'}>
       <div className="bar-inner wrap">
         <a className="bar-brand" href="/" data-link aria-label={`${profile.name}, home`}>
           <span className="bar-name">{profile.name}</span>

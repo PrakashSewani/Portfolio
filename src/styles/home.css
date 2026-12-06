@@ -9,16 +9,8 @@
  */
 
 .home {
-  /* Every section's content starts at the same left edge as the header's name. */
-  --edge: max(var(--gutter), calc((100% - var(--wrap)) / 2 + var(--gutter)));
   position: relative;
   overflow-x: clip;
-}
-.home > section {
-  padding-inline: var(--edge);
-}
-.home > section.statement {
-  padding-inline: 0;
 }
 .backdrop {
   display: none;
@@ -81,15 +73,14 @@
   display: grid;
   grid-template-rows: 1fr auto;
   min-height: 100svh;
-  padding-block: calc(var(--bar-h) + 24px) 40px;
-  container-type: inline-size;
+  padding: calc(var(--bar-h) + 24px) var(--gutter) 40px;
 }
 .hero-name {
   --wdth: 125;
   align-self: center;
   display: grid;
   font-family: var(--display);
-  font-size: clamp(56px, 22cqi, 300px);
+  font-size: clamp(64px, 15.5vw, 300px);
   font-weight: 880;
   font-variation-settings: 'wdth' var(--wdth);
   line-height: 0.82;
@@ -97,7 +88,6 @@
 }
 .hn {
   display: block;
-  justify-self: start;
   white-space: nowrap;
 }
 .hn-2 {
@@ -191,11 +181,12 @@
 .mq-1 {
   font-stretch: 75%;
   margin-left: -30vw;
-  color: var(--faint);
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--ink);
 }
 .statement-text {
   max-width: 34ch;
-  margin: clamp(48px, 7vw, 96px) var(--edge) 0;
+  margin: clamp(48px, 7vw, 96px) var(--gutter) 0;
   font-size: clamp(22px, 2.4vw, 36px);
   font-weight: 520;
   line-height: 1.25;
@@ -209,7 +200,7 @@
   display: flex;
   align-items: center;
   min-height: 100svh;
-  padding-block: calc(var(--bar-h) + 58px) 60px;
+  padding: calc(var(--bar-h) + 58px) var(--gutter) 60px;
 }
 .platform-inner {
   display: grid;
@@ -217,6 +208,8 @@
   gap: clamp(32px, 5vw, 72px);
   align-items: center;
   width: 100%;
+  max-width: var(--wrap);
+  margin: 0 auto;
 }
 .platform h2 {
   font-family: var(--display);
@@ -277,7 +270,6 @@
   font-weight: 860;
   font-stretch: 118%;
   letter-spacing: -0.03em;
-  white-space: nowrap;
   color: var(--sun);
 }
 
@@ -288,7 +280,7 @@
   display: grid;
   align-content: center;
   min-height: 100svh;
-  padding-block: calc(var(--bar-h) + 40px) 56px;
+  padding: calc(var(--bar-h) + 40px) var(--gutter) 56px;
 }
 .impact h2 {
   font-size: clamp(20px, 2vw, 28px);
@@ -306,6 +298,7 @@
   font-stretch: 125%;
   line-height: 0.8;
   letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
 }
 .slide-label {
   max-width: 30ch;
@@ -334,7 +327,11 @@
 /* ---------- 5. projects, coming out of the dark ---------- */
 
 .projects {
-  padding-block: clamp(80px, 10vw, 140px) 0;
+  padding: clamp(80px, 10vw, 140px) var(--gutter) 0;
+}
+.projects-head {
+  max-width: var(--wrap);
+  margin: 0 auto;
 }
 .projects-head h2 {
   font-family: var(--display);
@@ -353,7 +350,8 @@
 .deck {
   display: grid;
   gap: 48px;
-  margin-top: clamp(40px, 6vw, 80px);
+  max-width: var(--wrap);
+  margin: clamp(40px, 6vw, 80px) auto 0;
   padding-bottom: clamp(60px, 8vw, 120px);
 }
 .deck-card {
@@ -370,10 +368,9 @@
   position: relative;
   display: block;
   height: 100svh;
-  margin: 0;
+  margin: 0 auto;
   padding: 0;
-  perspective: 1600px;
-  perspective-origin: 50% 30%;
+  perspective: 1400px;
 }
 .deck.anim .deck-card {
   position: absolute;
@@ -451,7 +448,11 @@
 /* ---------- 6. more, as big names ---------- */
 
 .more {
-  padding-block: clamp(60px, 8vw, 120px);
+  padding: clamp(60px, 8vw, 120px) var(--gutter);
+}
+.more-head {
+  max-width: var(--wrap);
+  margin: 0 auto;
 }
 .more-head h2 {
   font-family: var(--display);
@@ -468,7 +469,8 @@
   color: var(--muted);
 }
 .names {
-  margin-top: 40px;
+  max-width: var(--wrap);
+  margin: 40px auto 0;
 }
 .names a {
   display: flex;
@@ -512,6 +514,8 @@
 .more .btn {
   display: flex;
   width: max-content;
+  max-width: var(--wrap);
+  margin-inline: auto;
 }
 
 /* ---------- 7. contact, back in cobalt ---------- */
@@ -520,10 +524,12 @@
   display: grid;
   align-content: center;
   min-height: 90svh;
-  padding-block: clamp(80px, 12vw, 160px);
+  padding: clamp(80px, 12vw, 160px) var(--gutter);
 }
 .contact-in {
-  container-type: inline-size;
+  width: 100%;
+  max-width: var(--wrap);
+  margin: 0 auto;
 }
 .contact-lead {
   max-width: 26ch;
@@ -537,12 +543,12 @@
   display: block;
   margin-top: 20px;
   font-family: var(--display);
-  font-size: clamp(22px, 6.2cqi, 112px);
+  font-size: clamp(30px, 6.2vw, 112px);
   font-weight: 880;
   font-variation-settings: 'wdth' var(--wdth);
   line-height: 1;
   letter-spacing: -0.045em;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .contact-mail:hover {
   color: var(--sun);
