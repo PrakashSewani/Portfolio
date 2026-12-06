@@ -17,7 +17,7 @@
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Zeon Capital wordmark over layered mountain ridges at dawn, marked as a concept">
+<meta property="og:image:alt" content="Zeon Capital wordmark over a glowing market chart, marked as a concept">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Zeon Capital: portfolios that know why they own what they own">
 <meta name="twitter:description" content="A concept website for Zeon Capital by Prakash Sewani, with a live NSE and BSE ticker.">
@@ -126,12 +126,14 @@ svg{display:block}
   .links{display:flex}.nav .btn{display:inline-flex}.menu-btn,.drawer{display:none}
 }
 
-/* ---------- landscapes ---------- */
-.land{position:absolute;inset:0;overflow:hidden}
-.land .sky,.land .layer,.land .sun{position:absolute;inset:0;will-change:transform}
-.land .layer svg{position:absolute;left:0;bottom:0;width:100%;height:100%;overflow:visible}
-.land .sun i{position:absolute;border-radius:50%;left:50%}
-.land .grain{position:absolute;inset:0;pointer-events:none;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* ---------- market visuals (parallax layers) ---------- */
+.scape{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.scape .ly{position:absolute;inset:0;will-change:transform;transform-origin:50% 100%}
+.scape svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.scape .pulse{transform-box:fill-box;transform-origin:center;animation:ring 2.4s ease-out infinite}
+@keyframes ring{0%{transform:scale(.4);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+#heroScape{background:radial-gradient(120% 70% at 50% 105%,#1F3F78 0%,#13284B 38%,#0E1D36 70%)}
+.vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(90% 60% at 50% 30%,rgba(14,29,54,0) 0%,rgba(14,29,54,.55) 100%)}
 
 /* ---------- scene scaffolding (sticky scroll scenes) ---------- */
 .scene{position:relative}
@@ -140,7 +142,7 @@ svg{display:block}
 /* ---------- hero ---------- */
 #hero{height:230vh;height:230svh;background:var(--navy)}
 #hero .stage{color:var(--on-navy)}
-#hero .stage::before{content:"";position:absolute;inset:0 0 40% 0;z-index:4;pointer-events:none;background:linear-gradient(180deg,rgba(14,29,54,.55) 0%,rgba(14,29,54,.25) 55%,rgba(14,29,54,0) 100%)}
+#hero .stage::before{content:"";position:absolute;inset:0 0 35% 0;z-index:4;pointer-events:none;background:linear-gradient(180deg,rgba(14,29,54,.85) 0%,rgba(14,29,54,.5) 55%,rgba(14,29,54,0) 100%)}
 .hero-copy{position:absolute;left:0;right:0;top:calc(var(--top) + 6svh);z-index:5;text-align:center;padding:0 var(--gut);will-change:transform,opacity}
 .hero-copy h1{font-family:var(--serif);font-weight:400;font-size:clamp(42px,9.6vw,104px);line-height:.98;letter-spacing:-.025em;max-width:13ch;margin:0 auto;color:#fff;text-wrap:balance}
 .hero-copy p{max-width:36ch;margin:20px auto 0;font-size:clamp(16px,1.4vw + 10px,19px);color:rgba(244,246,250,.92);text-wrap:pretty;text-shadow:0 1px 12px rgba(14,29,54,.45)}
@@ -156,7 +158,8 @@ svg{display:block}
 
 /* ---------- featured scene ---------- */
 #featured{height:360vh;height:360svh;background:var(--navy);color:var(--on-navy)}
-#featured .stage{display:flex;align-items:center;padding-top:var(--top)}
+#featured .stage{display:flex;align-items:center;padding-top:var(--top);background:radial-gradient(80% 60% at 70% 55%,#18315A 0%,#0E1D36 70%)}
+.feat{position:relative;z-index:2}
 .feat{width:var(--wrap);margin:0 auto;display:grid;gap:18px;align-items:center}
 .captions{position:relative;min-height:128px}
 .cap{position:absolute;inset:0;opacity:0;transform:translateY(14px);transition:opacity .45s,transform .6s var(--ease)}
@@ -192,14 +195,34 @@ svg{display:block}
   .chartbox{height:112px}.captions{min-height:110px}.cap h2{font-size:26px}.cap p{font-size:14.5px;margin-top:6px}.pcard{padding:14px 14px 12px}.stats{margin-top:10px;padding-top:10px}.alloc{margin-top:10px}
 }
 
-/* ---------- landscape bands ---------- */
-.band{position:relative;height:90vh;height:90svh;min-height:520px}
-.band-copy{position:absolute;left:0;right:0;top:18%;z-index:4;text-align:center;padding:0 var(--gut);will-change:transform,opacity}
+/* ---------- transition bands ---------- */
+.band{position:relative;height:90vh;height:90svh;min-height:520px;overflow:hidden}
+.band-copy{position:absolute;left:0;right:0;top:15%;z-index:4;text-align:center;padding:0 var(--gut);will-change:transform,opacity}
 .band-copy p{font-family:var(--serif);font-size:clamp(28px,5.6vw,58px);line-height:1.06;letter-spacing:-.02em;max-width:18ch;margin:0 auto;text-wrap:balance}
-#band-dawn{background:var(--navy)}
-#band-dawn .band-copy{color:#fff}
-#band-dusk{background:var(--paper)}
-#band-dusk .band-copy{color:var(--ink)}
+.band-copy small{display:block;margin-top:12px;font-size:14.5px;letter-spacing:0;font-family:var(--sans)}
+#band-depth{background:var(--navy)}
+#band-depth .band-copy{color:#fff}
+#band-depth .band-copy small{color:var(--on-navy-2)}
+#band-tape{background:var(--paper)}
+#band-tape .band-copy{color:var(--ink)}
+#band-tape .band-copy small{color:var(--ink-3)}
+.tape{position:absolute;left:0;white-space:nowrap;font-size:13.5px;font-variant-numeric:tabular-nums;color:#7A879E;will-change:transform}
+.tape span{display:inline-block;padding:0 18px}
+.tape b{font-weight:600;color:var(--ink-2);margin-right:8px}
+
+/* order flow (how it works) */
+.flow{margin-top:22px}
+.flow svg{width:100%;height:auto;overflow:visible}
+.flow .fn circle{fill:#fff;stroke:var(--line);stroke-width:1.5;transition:fill .35s,stroke .35s}
+.flow .fn text{font-size:11.5px;fill:var(--ink-3);transition:fill .35s}
+.flow .fn path{stroke:var(--ink-3);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:stroke .35s}
+.flow .fn.on circle{fill:var(--navy);stroke:var(--navy)}
+.flow .fn.on path{stroke:#fff}
+.flow .fn.on text{fill:var(--ink);font-weight:600}
+.flow .wire{fill:none;stroke:var(--line);stroke-width:1.5}
+.flow .wire.on{stroke:var(--brass)}
+.flow .pk{fill:var(--brass)}
+@media (max-height:700px) and (max-width:899px){#how .lede{display:none}.flow{margin-top:12px}}
 
 /* ---------- sections ---------- */
 section.block{padding:84px 0}
@@ -381,6 +404,7 @@ dialog.sheet.closing::backdrop{animation:fadeOut .32s forwards}
 .rm .hero-after{display:none}
 .rm #featured,.rm #how{height:auto}
 .rm #featured .stage,.rm #how .stage{position:relative;height:auto;padding:calc(var(--top) + 40px) 0 80px}
+.rm .flow .pk{display:none}
 .rm .captions{min-height:0}
 .rm .cap{position:relative;display:none}
 .rm .cap:first-child{display:block;opacity:1;transform:none}
@@ -423,7 +447,7 @@ dialog.sheet.closing::backdrop{animation:fadeOut .32s forwards}
   <!-- Scene 1: dawn over the ridges; the nearest ridge rises and becomes the page -->
   <section class="scene" id="hero" aria-label="Introduction">
     <div class="stage">
-      <div class="land" id="heroLand" data-palette="dawn"></div>
+      <div class="scape" id="heroScape"></div><div class="vignette"></div>
       <div class="hero-copy" id="heroCopy">
         <h1>Portfolios that know why they own what they own.</h1>
         <p>Zeon Capital builds focused portfolios of Indian equities, with orders placed through its broking partner, Dhankirti Wealth.</p>
@@ -440,6 +464,7 @@ dialog.sheet.closing::backdrop{animation:fadeOut .32s forwards}
   <!-- Scene 2: one portfolio assembles as you scroll -->
   <section class="scene on-navy" id="featured" aria-label="Featured portfolio">
     <div class="stage">
+      <div class="scape" id="ringScape" aria-hidden="true"></div>
       <div class="feat">
         <div class="captions" id="captions">
           <div class="cap on"><h2>Meet our flagship portfolio.</h2><p id="capOne">Bharat Compounders holds a focused set of India's largest businesses.</p></div>
@@ -451,10 +476,10 @@ dialog.sheet.closing::backdrop{animation:fadeOut .32s forwards}
     </div>
   </section>
 
-  <!-- Landscape band: night sky into morning, fading into the paper sections -->
-  <div class="band" id="band-dawn" aria-hidden="true">
-    <div class="land" data-palette="morning"></div>
-    <div class="band-copy"><p>Six portfolios. One way of investing.</p></div>
+  <!-- Band: order book depth, its nearest layer rises into the paper section -->
+  <div class="band" id="band-depth" aria-hidden="true">
+    <div class="scape" data-scape="depth"></div>
+    <div class="band-copy"><p>Six portfolios. One way of investing.</p><small>Every order placed through Dhankirti Wealth, straight to the exchange.</small></div>
   </div>
 
   <section class="block" id="portfolios" aria-labelledby="pf-h">
@@ -475,6 +500,7 @@ dialog.sheet.closing::backdrop{animation:fadeOut .32s forwards}
         <div>
           <h2 class="h2" id="how-h">From choosing a portfolio to owning it.</h2>
           <p class="lede">Four steps, and you approve every one of them.</p>
+          <div class="flow" id="flow" aria-hidden="true"></div>
         </div>
         <ol class="rail" id="rail">
           <li class="rail-line" aria-hidden="true"><i id="railFill"></i></li>
@@ -499,10 +525,10 @@ dialog.sheet.closing::backdrop{animation:fadeOut .32s forwards}
     </div>
   </section>
 
-  <!-- Landscape band: paper into dusk; the nearest ridge becomes the navy market section -->
-  <div class="band" id="band-dusk" aria-hidden="true">
-    <div class="land" data-palette="dusk"></div>
-    <div class="band-copy"><p>Built around the hours of the Indian market.</p></div>
+  <!-- Band: a trading session from 09:15 to 15:30; the area under the day's line becomes the navy market section -->
+  <div class="band" id="band-tape" aria-hidden="true">
+    <div class="scape" data-scape="session"></div>
+    <div class="band-copy"><p>Built around the hours of the Indian market.</p><small>09:15 to 15:30 IST, Monday to Friday</small></div>
   </div>
 
   <section class="block on-navy" id="markets" aria-labelledby="mk-h">
