@@ -13,10 +13,13 @@ export default function Impact() {
         {STATS.map((s) => (
           <div className="slide" key={s.label}>
             <p className="num">
-              <span data-count={s.to} data-from={s.from}>
-                {s.to}
+              <span className="visually-hidden">{s.to}%</span>
+              <span aria-hidden="true">
+                <span data-count={s.to} data-from={s.from}>
+                  {s.to}
+                </span>
+                %
               </span>
-              %
             </p>
             <p className="slide-label">{s.label}</p>
           </div>

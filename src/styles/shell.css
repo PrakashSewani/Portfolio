@@ -24,24 +24,24 @@ html.is-locked {
 
 /* ---------- header bar ---------- */
 
-.bar {
+.topbar {
   position: fixed;
   inset: 0 0 auto;
   z-index: 40;
   height: var(--bar-h);
-  background: rgba(7, 10, 36, 0.62);
+  background: rgba(7, 10, 36, 0.92);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   backdrop-filter: saturate(180%) blur(20px);
   border-bottom: 1px solid transparent;
   transition: border-color var(--t) var(--ease);
 }
-.bar.is-scrolled {
+.topbar.is-scrolled {
   border-bottom-color: var(--line);
 }
 /* How far down the page you are: a signal hairline along the bottom of the bar, tied to the scroll. */
 @supports (animation-timeline: scroll()) {
   @media (prefers-reduced-motion: no-preference) {
-    .bar::after {
+    .topbar::after {
       content: '';
       position: absolute;
       left: 0;
