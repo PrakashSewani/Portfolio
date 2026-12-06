@@ -388,7 +388,7 @@
         return '<div class="a-item">' + hAv(h) + '<span class="t"><b>' + esc(h.n) + '</b><small>Buy, ' + h.w.toFixed(1) + '% of amount</small></span><span class="r"><b>' + rupees(amt * h.w / 100) + '</b></span></div>';
       }).join('') +
       '<div class="a-sub" style="text-align:center;margin-top:.3em">and ' + (n - 3) + ' more</div>' +
-      '<div class="a-via" style="margin-top:1em">' + ICON.shield + '<span><b>Placed via Dhankirti Wealth</b><small>Shares go to your own demat account</small></span></div>' +
+      '<div class="a-via">' + ICON.shield + '<span><b>Placed via Dhankirti Wealth</b><small>Shares go to your own demat account</small></span></div>' +
       '<div class="a-cta">Approve ' + n + ' orders</div></div>';
   }
   function rebalanceScreen() {
