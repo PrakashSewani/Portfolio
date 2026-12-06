@@ -1,14 +1,14 @@
 const TEXT = 'I build the real-time interfaces engineers use to configure industrial devices. After hours, I build tools for developers.';
 
-/** One sentence that lights up word by word as you scroll. Without motion it is simply lit. */
+/** One sentence, highlighted word by word as you read down. Without motion every word is marked. */
 export default function Statement() {
   const words = TEXT.split(' ');
   return (
     <section className="statement" aria-label="About">
-      <p className="reveal-text">
+      <p className="mark-text">
         {words.map((word, i) => (
-          <span className="w" key={i}>
-            {word}
+          <span key={i}>
+            <span className="w">{word}</span>
             {i < words.length - 1 ? ' ' : ''}
           </span>
         ))}

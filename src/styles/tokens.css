@@ -1,7 +1,7 @@
 /*
- * Design tokens — the whole visual system lives in this file. Dark only, on purpose.
+ * Design tokens: the whole visual system lives in this file. Light only, on purpose.
  *
- * Pure black, near-white type and one blue. Blue means "you can act on this, or it is live":
+ * Daylight: cool paper, near-black type and one safety orange. Orange means "you can act on this, or it is live":
  * links, focus, in-progress status and the moving parts of the project drawings. It is never a
  * background wash. --alarm is red and appears only in drawings of abnormal states.
  *
@@ -9,32 +9,34 @@
  */
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  --bg: #000000;
-  --raised: #161617;
-  --raised-2: #1d1d1f;
-  --inset: #0a0a0a;
-  --plane: #101011;
-  --line: #2c2c2e;
-  --line-strong: #48484a;
+  --bg: #f3f4f6;
+  --raised: #ffffff;
+  --raised-2: #e9ebef;
+  --inset: #ffffff;
+  --plane: #eceef2;
+  --line: #dadde3;
+  --line-strong: #9aa1ab;
 
-  --ink: #f5f5f7;
-  --muted: #a1a1a6;
-  --faint: #8e8e93;
+  --ink: #11141a;
+  --muted: #4a515c;
+  --faint: #5f6672;
 
-  --signal: #2997ff;
-  --on-signal: #000000;
-  --action: #0071e3;
+  --signal: #c43a00;
+  --signal-bright: #ff5a1f;
+  --on-signal: #ffffff;
+  --action: #11141a;
   --on-action: #ffffff;
-  --alarm: #ff453a;
-  --ok: #30d158;
+  --alarm: #b42318;
+  --ok: #138a3d;
 
-  --grid: rgba(245, 245, 247, 0.04);
-  --grid-strong: rgba(245, 245, 247, 0.08);
-  --signal-soft: rgba(41, 151, 255, 0.16);
-  --signal-faint: rgba(41, 151, 255, 0.06);
+  --grid: rgba(17, 20, 26, 0.04);
+  --grid-strong: rgba(17, 20, 26, 0.08);
+  --signal-soft: rgba(255, 90, 31, 0.18);
+  --signal-faint: rgba(255, 90, 31, 0.07);
 
+  --display: 'Bricolage Grotesque Variable', 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
   --sans: 'Geist Variable', 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 

@@ -1,3 +1,9 @@
+> **Daylight version** (branch `redesign/daylight`). Same content as the dark scroll story, different take:
+> cool paper (#f3f4f6), near-black ink and one safety orange; Bricolage Grotesque for display, Geist for text.
+> Scroll is calmer: the hero pins once to pull the five layers apart into an exploded view, the platform
+> scene pins for its build, project cards stack with CSS sticky, bars draw the results to scale, and the
+> email gets an underline that draws itself. App windows stay dark, like screenshots on a page.
+
 # DESIGN.md — Scroll story
 
 The home page is one continuous scroll that shows the work instead of describing it. Each section

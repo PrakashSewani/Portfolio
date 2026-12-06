@@ -4,7 +4,7 @@ import Hero from '../components/home/Hero';
 import Impact from '../components/home/Impact';
 import More from '../components/home/More';
 import Platform from '../components/home/Platform';
-import Reel from '../components/home/Reel';
+import Projects from '../components/home/Projects';
 import Statement from '../components/home/Statement';
 import { useHomeScroll } from '../lib/scroll';
 import { SITE_TITLE, useDocumentMeta } from '../lib/meta';
@@ -22,7 +22,7 @@ export default function Home() {
       <Statement />
       <Platform />
       <Impact />
-      <Reel />
+      <Projects />
       <More />
       <Contact />
     </div>

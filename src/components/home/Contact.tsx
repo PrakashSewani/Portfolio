@@ -1,16 +1,16 @@
 import { profile } from '../../data/profile';
 
-/** The ending: the email, big enough to read from across the room. */
+/** The ending: the email, big, on the one dark panel of the page. */
 export default function Contact() {
   return (
     <section className="contact" id="contact" aria-labelledby="contact-title">
-      <div className="contact-glow" aria-hidden="true" />
       <div className="contact-in">
         <h2 className="contact-lead" id="contact-title">
           {profile.availability}. The fastest way to reach me is email.
         </h2>
-        <a className="contact-mail silver" href={`mailto:${profile.email}`}>
+        <a className="contact-mail" href={`mailto:${profile.email}`}>
           {profile.email}
+          <i aria-hidden="true" />
         </a>
         <ul className="contact-links">
           <li>

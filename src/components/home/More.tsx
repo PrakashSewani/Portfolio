@@ -1,19 +1,22 @@
-import { projects } from '../../data/projects';
-import { REEL_SLUGS } from './Reel';
+import { STATUS_LABEL, projects } from '../../data/projects';
+import { REEL_SLUGS } from './reel-data';
 
-/** Everything not in the reel, flying in from all sides and landing in a grid. */
+/** Everything else, as a list you can scan: name, stack and status. */
 export default function More() {
   const rest = projects.filter((p) => !REEL_SLUGS.includes(p.slug));
   return (
     <section className="more" id="more" aria-labelledby="more-title">
-      <h2 id="more-title">{rest.length} more projects.</h2>
-      <p>Terminal tools, browser extensions, macOS apps and a few experiments I archived on purpose.</p>
-      <ul className="more-grid">
+      <header className="more-head">
+        <h2 id="more-title">{rest.length} more projects.</h2>
+        <p>Terminal tools, browser extensions, macOS apps and a few experiments I archived on purpose.</p>
+      </header>
+      <ul className="rows">
         {rest.map((p) => (
           <li key={p.slug}>
-            <a className="mt" href={`/projects/${p.slug}`} data-link>
+            <a href={`/projects/${p.slug}`} data-link>
               <b>{p.title}</b>
-              <span>{p.stack.slice(0, 2).join(', ')}</span>
+              <span className="rows-stack">{p.stack.slice(0, 3).join(', ')}</span>
+              <span className={`pill ${p.status}`}>{STATUS_LABEL[p.status]}</span>
             </a>
           </li>
         ))}
