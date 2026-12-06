@@ -294,7 +294,7 @@
   // carries the colour of the section it fades into.
   var PALETTES = {
     dawn: { sky: 'linear-gradient(180deg,#1B2E55 0%,#3E5486 30%,#8C8FB2 56%,#E9B98C 76%,#F6D7A8 88%)',
-      sun: { top: '58%', size: 'min(34vw,240px)', core: '#FFE9C2', glow: 'rgba(255,205,140,.55)' },
+      sun: { top: '70%', size: 'min(30vw,220px)', core: '#FFE9C2', glow: 'rgba(255,205,140,.55)' },
       layers: [
         { c: '#9A9CC0', haze: '#D9B9A6', base: .70, amp: .17, oct: 5, seed: 3, rise: .10, sway: 8 },
         { c: '#6E7AA8', haze: '#B59EA8', base: .76, amp: .15, oct: 5, seed: 7, rise: .22, sway: 12 },
@@ -320,16 +320,14 @@
       ] }
   };
   function ridge(L) {
-    var r = rng(L.seed * 97 + 5), W = 1600, step = 8, pts = [], o, i, x;
-    var ph = [], fr = [];
-    for (o = 0; o < L.oct; o++) { ph.push(r() * Math.PI * 2); fr.push(Math.pow(2.03, o) * (1.2 + r() * .6)); }
-    // value noise lattice for crisp ridgelines
-    var lat = []; for (i = 0; i < 260; i++) lat.push(r());
-    function vn(x) { var xi = Math.floor(x), t = x - xi; t = t * t * (3 - 2 * t); return lat[xi % 260] * (1 - t) + lat[(xi + 1) % 260] * t; }
+    var r = rng(L.seed * 97 + 5), W = 1600, step = 6, pts = [], o, i, x;
+    var lat = []; for (i = 0; i < 512; i++) lat.push(r());
+    var off = []; for (o = 0; o < L.oct; o++) off.push(r() * 200);
+    function vn(x) { var xi = Math.floor(x), t = x - xi; t = (1 - Math.cos(t * Math.PI)) / 2; return lat[xi & 511] * (1 - t) + lat[(xi + 1) & 511] * t; }
     for (x = 0; x <= W; x += step) {
-      var u = x / W, h = 0, a = 1, s = 0;
-      for (o = 0; o < L.oct; o++) { h += a * (0.55 * Math.sin(u * fr[o] * Math.PI * 2 + ph[o]) * .5 + .5 * vn(u * fr[o] * 6 + o * 31)); s += a; a *= .52; }
-      h = h / s; h = Math.pow(h, 1.35);
+      var u = x / W, h = 0, a = 1, s = 0, f = 3;
+      for (o = 0; o < L.oct; o++) { var n = vn(u * f + off[o]); h += a * (o === 0 ? n : 1 - Math.abs(n * 2 - 1)); s += a; a *= .45; f *= 2.2; }
+      h = Math.pow(h / s, 1.25);
       pts.push(x + ' ' + (1000 * L.base - 1000 * L.amp * h * 1.9).toFixed(1));
     }
     return 'M0 3000L' + pts.join('L') + 'L' + W + ' 3000Z';
