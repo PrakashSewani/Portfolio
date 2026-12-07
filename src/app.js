@@ -511,11 +511,10 @@
       if (heroCopy.style.opacity) { heroCopy.style.translate = ''; heroCopy.style.opacity = ''; }
       var r = heroDev.getBoundingClientRect();
       if (r.bottom < -50 || r.top > vh + 50) return;
+      if (sda) return; // CSS scroll timeline drives it on the compositor.
       var t = clamp((vh - r.top) / (vh + r.height), 0, 1);
       var e = ease(clamp((vh - r.top - 60) / (r.height * .7), 0, 1));
-      heroDev.style.setProperty('--py', (t * 44).toFixed(1) + 'px');
       heroPhone.style.translate = '0 ' + (t * 40).toFixed(1) + 'px';
-      heroPhone.style.scale = (.95 + e * .05).toFixed(4);
       heroPhone.style.rotate = ((1 - e) * -3).toFixed(2) + 'deg';
       floats[0][0].style.translate = '-50% ' + (t * 16).toFixed(1) + 'px';
       floats[1][0].style.translate = ((1 - e) * 80).toFixed(1) + 'px ' + (-t * 64).toFixed(1) + 'px';
@@ -525,8 +524,8 @@
       floats[2][0].style.opacity = e2.toFixed(3);
       return;
     }
-    if (heroPhone.style.scale) {
-      heroPhone.style.scale = ''; heroPhone.style.rotate = ''; heroDev.style.removeProperty('--py');
+    if (heroPhone.style.rotate) {
+      heroPhone.style.rotate = '';
       floats.forEach(function (f) { f[0].style.opacity = ''; });
     }
     var y = Math.max(0, window.pageYOffset), k = Math.min(y, vh);
@@ -561,6 +560,7 @@
     var p = prog(appSec), q = seg(p, .02, .96) * 4;
     setScreen(Math.min(3, Math.floor(q)));
     dots.forEach(function (d, i) { d.style.transform = 'scaleX(' + clamp(q - i, 0, 1).toFixed(3) + ')'; });
+    if (io) return;
     var e = ease(clamp((vh - r.top) / vh, 0, 1));
     appPhone.style.transform = 'translate3d(0,' + ((1 - e) * 90).toFixed(1) + 'px,0) rotate(' + ((1 - e) * 4).toFixed(2) + 'deg)';
   }
@@ -568,14 +568,14 @@
   // Partner dashboard: tilted back as it arrives, flat once in view.
   var dashTilt = $('#dashTilt');
   function dashFrame() {
-    if (!visible(dashTilt)) return;
+    if (io || !visible(dashTilt)) return;
     var r = dashTilt.getBoundingClientRect(), t = ease(clamp((vh - r.top) / (vh * .75), 0, 1));
     dashTilt.style.transform = 'rotateX(' + ((1 - t) * (wideMQ.matches ? 24 : 10)).toFixed(2) + 'deg) scale(' + (.86 + .14 * t).toFixed(4) + ') translate3d(0,' + ((1 - t) * 40).toFixed(1) + 'px,0)';
   }
 
   // The ring draws itself as it comes into view.
   function ringFrame() {
-    if (!ringPaths.length) return;
+    if (io || !ringPaths.length) return;
     var r = ringPaths[0].ownerSVGElement.getBoundingClientRect();
     if (r.bottom < -50 || r.top > vh + 50) return;
     var t = ease(clamp((vh - r.top) / (vh * .6), 0, 1));
@@ -585,6 +585,7 @@
   var rises = [];
   function collectRises() { rises = $$('[data-rise]'); }
   function riseFrame() {
+    if (io) return;
     rises.forEach(function (el) {
       if (el.offsetParent === null) return;
       var r = el.getBoundingClientRect();
@@ -604,6 +605,24 @@
     }
     lastY = y;
   }
+  // Phones: reveals are class toggles with CSS transitions, so scrolling never waits on script.
+  var sda = !reduce && window.CSS && CSS.supports && CSS.supports('animation-timeline: view()'), io = false, ioObs = null;
+  if (sda) root.classList.add('sda');
+  function setIO() {
+    var want = !reduce && !wideMQ.matches && 'IntersectionObserver' in window;
+    if (want === io) return;
+    io = want; root.classList.toggle('io', io);
+    var els = rises.concat([dashTilt, appPhone, $('#ringArt')]).filter(Boolean);
+    els.forEach(function (el) { el.style.transform = ''; el.style.opacity = ''; });
+    ringPaths.forEach(function (p) { p.style.strokeDasharray = ''; });
+    if (ioObs) { ioObs.disconnect(); ioObs = null; }
+    if (!io) { els.forEach(function (el) { el.classList.remove('in'); }); return; }
+    ioObs = new IntersectionObserver(function (ents) {
+      ents.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); ioObs.unobserve(en.target); } });
+    }, { rootMargin: '0px 0px -6% 0px' });
+    els.forEach(function (el) { if (!el.classList.contains('in')) ioObs.observe(el); });
+  }
+  wideMQ.addEventListener && wideMQ.addEventListener('change', function () { setIO(); onScroll(); });
   function frame() {
     ticking = false;
     navFrame();
@@ -769,7 +788,7 @@
   tick(); setInterval(tick, 1000);
   narrow.addEventListener && narrow.addEventListener('change', function () { tickerKey = ''; render(); });
   if (reduce) finalStates();
-  frame(); heroIntro();
+  setIO(); frame(); heroIntro();
   setTimeout(loadMockPrices, 1500);
   RM.addEventListener && RM.addEventListener('change', function () { location.reload(); });
   var m0 = /^#p=([a-z]+)$/.exec(location.hash);

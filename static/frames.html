@@ -1,0 +1,8 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>frames</title><style>body{margin:0;background:#777;display:flex;gap:12px;padding:6px;align-items:flex-start}iframe{border:0;background:#fff}</style></head><body>
+<script>
+var q=new URLSearchParams(location.search),ws=(q.get('ws')||'360,390,430').split(','),h=+q.get('h')||800,path=q.get('path')||'/?demo=live',sel=q.get('sel'),off=+q.get('off')||0,vh=q.get('vh'),vhs=(q.get('vhs')||'').split(',');
+ws.forEach(function(w,i){var f=document.createElement('iframe');f.width=w;f.height=h;f.setAttribute('inert','');document.body.appendChild(f);
+setTimeout(function(){f.src=path;f.onload=function(){setTimeout(function(){var d=f.contentDocument,win=f.contentWindow,t=0;
+if(sel){var el=d.querySelector(sel);if(el)t=el.getBoundingClientRect().top+win.scrollY;}
+if(vh)t+=(+vh)*win.innerHeight;if(vhs[i])t+=(+vhs[i])*win.innerHeight;t+=off;win.scrollTo(0,t);},1200);};},1500);});
+</script></body></html>

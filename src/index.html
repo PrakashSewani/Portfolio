@@ -474,7 +474,6 @@ section.block{padding:88px 0}
 .route-row{position:relative;display:flex;justify-content:space-between;gap:4px}
 .route-row::before{content:"";position:absolute;left:10%;right:10%;top:23px;height:2px;background:repeating-linear-gradient(90deg,var(--line-2) 0 6px,transparent 6px 12px)}
 .route-row .pkt{position:absolute;top:19px;left:10%;width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 5px rgba(226,188,114,.25);animation:route 4.4s var(--ease) infinite}
-@keyframes route{0%{left:10%;opacity:0}8%{opacity:1}88%{opacity:1}100%{left:calc(90% - 10px);opacity:0}}
 .rn{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;min-width:0}
 .rn i{width:48px;height:48px;border-radius:50%;background:#fff;border:1.5px solid var(--line-2);display:grid;place-items:center}
 .rn i svg{width:22px;height:22px}
@@ -629,6 +628,32 @@ dialog.sheet.closing::backdrop{animation:fadeOut .32s forwards}
 .rm .app-phone .phone{height:auto;width:min(76vw,300px)}
 .rm .route-row .pkt{display:none}
 .rm .scr-stack .scr,.rm .acap{transition:none}
+/* Phones: scroll effects run on the compositor so they stay smooth. */
+@media (max-width:959px){
+  .float{backdrop-filter:none;-webkit-backdrop-filter:none}
+  .f-mkt{background:rgba(255,255,255,.1)}
+  .sda .hero-device{view-timeline-name:--stage}
+  .sda .hero-device::before{animation:zGrid linear both;animation-timeline:--stage;animation-range:cover}
+  .sda .hero-device .phone{animation:zPh linear both;animation-timeline:--stage;animation-range:cover}
+  .sda .f-mkt{animation:zMkt linear both;animation-timeline:--stage;animation-range:cover}
+  .sda .f-reb{animation:zReb linear both;animation-timeline:--stage;animation-range:cover}
+  .sda .f-ord{animation:zOrd linear both;animation-timeline:--stage;animation-range:cover}
+}
+@keyframes zPh{0%{translate:0 0px;rotate:-3deg}4%{translate:0 1.6px;rotate:-3deg}8%{translate:0 3.2px;rotate:-1.92deg}12%{translate:0 4.8px;rotate:-1.14deg}16%{translate:0 6.4px;rotate:-0.6deg}20%{translate:0 8px;rotate:-0.27deg}25%{translate:0 10px;rotate:-0.06deg}30%{translate:0 12px;rotate:0deg}35%{translate:0 14px;rotate:0deg}40%{translate:0 16px;rotate:0deg}100%{translate:0 40px;rotate:0deg}}
+@keyframes zReb{0%{translate:80px 0px;opacity:0.00}4%{translate:80px -2.6px;opacity:0.00}8%{translate:51.3px -5.1px;opacity:0.36}12%{translate:30.4px -7.7px;opacity:0.62}16%{translate:16.1px -10.2px;opacity:0.80}20%{translate:7.2px -12.8px;opacity:0.91}25%{translate:1.7px -16px;opacity:0.98}30%{translate:0.1px -19.2px;opacity:1.00}35%{translate:0px -22.4px;opacity:1.00}40%{translate:0px -25.6px;opacity:1.00}100%{translate:0px -64px;opacity:1.00}}
+@keyframes zOrd{0%{translate:-80px 0px;opacity:0.00}4%{translate:-80px -1.4px;opacity:0.00}8%{translate:-80px -2.7px;opacity:0.00}12%{translate:-80px -4.1px;opacity:0.00}16%{translate:-50.4px -5.4px;opacity:0.37}20%{translate:-29.2px -6.8px;opacity:0.64}25%{translate:-12.3px -8.5px;opacity:0.85}30%{translate:-3.6px -10.2px;opacity:0.95}35%{translate:-0.5px -11.9px;opacity:0.99}40%{translate:0px -13.6px;opacity:1.00}100%{translate:0px -34px;opacity:1.00}}
+@keyframes zMkt{0%{translate:-50% 0}100%{translate:-50% 16px}}
+@keyframes zGrid{0%{translate:0 0}100%{translate:0 44px}}
+.io [data-rise]{opacity:0;transform:translate3d(0,28px,0);transition:opacity .8s var(--ease),transform 1s var(--ease)}
+.io [data-rise].in{opacity:1;transform:none}
+.io .dash-tilt{transform:rotateX(10deg) scale(.92) translate3d(0,40px,0);transition:transform 1.2s var(--ease)}
+.io .dash-tilt.in{transform:none}
+.io #appPhone{transform:translate3d(0,90px,0) rotate(4deg);transition:transform 1.2s var(--ease)}
+.io #appPhone.in{transform:none}
+.io .ring-art .rg{stroke-dasharray:0 100;transition:stroke-dasharray 1.6s var(--ease) .15s}
+.io .ring-art.in .rg{stroke-dasharray:100 100}
+.route-row{container-type:inline-size}
+@keyframes route{0%{translate:0 0;opacity:0}8%{opacity:1}88%{opacity:1}100%{translate:calc(80cqw - 10px) 0;opacity:0}}
 </style>
 </head>
 <body>
