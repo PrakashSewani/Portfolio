@@ -262,7 +262,7 @@ export function createStage(canvas: HTMLCanvasElement, names: string[], frames: 
   const aim = new Float32Array(STRIDE);
   const aimB = new Float32Array(STRIDE);
   const pace = Float32Array.from({ length: BARS }, (_, i) => 7 + ((i * 37) % 11) * 0.55);
-  const view: View = { w: 16, h: 10, x: 0, y: 0, scale: 1 };
+  const view: View = { w: 16, h: 10, x: 0, y: 0, scale: 1, tall: false };
   let device = 0;
   let first = true;
   let floors: number[] = [];
@@ -286,20 +286,18 @@ export function createStage(canvas: HTMLCanvasElement, names: string[], frames: 
 
   /** Beside the words on a wide screen, on the side the section asks for; on a tall one, in the room above them. */
   function place(frame: HTMLElement): View {
-    const unit = 10 / canvas.clientHeight;
-    const top = frame.getBoundingClientRect().top;
-    const words = frame.querySelector('.say')?.getBoundingClientRect();
-    if (view.w < view.h) {
-      const ceiling = 5 - 66 * unit;
-      const ground = 5 - ((words ? words.top - top : frame.clientHeight) - 14) * unit;
+    const at = (px: number) => 5 - (px * 10) / canvas.clientHeight;
+    // Layout positions, not where the words are drawn: they slide down when the address bar goes, and render() follows.
+    const words = frame.querySelector<HTMLElement>('.say');
+    if (view.tall) {
+      const ceiling = at(66);
+      const ground = at((words?.offsetTop ?? frame.clientHeight) - 14);
       return { ...view, y: (ceiling + ground) / 2, scale: Math.max(0, Math.min(view.w / 8.2, (ceiling - ground) / 7.5)) };
     }
-    if (frame.dataset.side === 'center' && words) {
-      // Centred means huge: a planet that comes up to just below the words.
-      const scale = view.w / 5.6;
-      return { ...view, x: 0, y: 5 - (words.bottom - top) * unit - 0.7 - shapes.ORBIT * scale, scale };
-    }
-    return { ...view, x: view.w * (frame.dataset.side === 'left' ? -0.205 : 0.205), y: 0.3, scale: Math.min(1, view.w / 15) };
+    // Centred means huge: a planet that comes up to just below the words.
+    if (frame.dataset.side === 'center' && words) return shapes.planet(view, at(words.offsetTop + words.offsetHeight) - 0.7);
+    const x = view.w * (frame.dataset.side === 'left' ? -0.205 : 0.205);
+    return { ...view, x, y: at(frame.clientHeight / 2) + 0.3, scale: Math.min(1, (view.w / 2 - 0.4) / 7.6) };
   }
 
   function build(name: string): Shape {
@@ -320,27 +318,33 @@ export function createStage(canvas: HTMLCanvasElement, names: string[], frames: 
       rise: () => shapes.rise(spot),
       relay: () => shapes.streams(spot),
       jury: () => shapes.jury(spot),
-      atlas: () => shapes.atlas(spot, view.w >= view.h),
+      atlas: () => shapes.atlas(spot, !view.tall),
       dial: () => shapes.dial(spot),
       stairs: () => shapes.stairs(spot),
     };
     return make[name]();
   }
 
-  function resize() {
+  /** Match the screen straight away. The bars glide to their new places once resize() has worked them out. */
+  function fit() {
     const { clientWidth: w, clientHeight: h } = canvas;
     renderer.setPixelRatio(ratio);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    beam.position.x = w < h ? 0 : (-4.5 * w) / h / 1.6;
     view.w = (10 * w) / h;
+    view.tall = document.documentElement.classList.contains('stacked');
+    beam.position.x = view.tall ? 0 : -0.28 * view.w;
+  }
+
+  function resize() {
+    fit();
     names.forEach((name, i) => (list[i] = build(name)));
     const spots = frames.map(place);
     pivots = spots.map(({ x }, i) => (i === 0 || i === names.length - 1 ? 0 : x));
     floors = moods.map(({ stands }, i) => {
       if (names[i] === 'defects' || names[i] === 'fallen') return shapes.landing(spots[i]);
-      if (names[i] === 'atlas' && view.w >= view.h) return FLOOR * 6; // out of the planet's way
+      if (names[i] === 'atlas' && !view.tall) return FLOOR * 6; // out of the planet's way
       return stands === undefined ? FLOOR : spots[i].y + stands * spots[i].scale;
     });
     // The name stands on the floor, wherever the layout put it.
@@ -364,8 +368,11 @@ export function createStage(canvas: HTMLCanvasElement, names: string[], frames: 
     else for (let c = 0; c < STRIDE; c++) out[c] = shape.data[i * STRIDE + c];
   }
 
-  function render(t: number, dt: number, time: number, intro: number) {
+  /** `grown` is how many pixels the address bar has given back. The sculpture stays in the middle of what is visible. */
+  let lift = 0;
+  function render(t: number, dt: number, time: number, intro: number, grown: number) {
     keepUp(dt);
+    lift += (grown / 2 - lift) * (still ? 1 : 1 - Math.exp(-dt * 7));
     const a = Math.min(names.length - 1, Math.floor(t));
     const b = Math.min(names.length - 1, a + 1);
     const f = t - a;
@@ -464,12 +471,13 @@ export function createStage(canvas: HTMLCanvasElement, names: string[], frames: 
     camera.position.set(pivot + Math.sin(yaw) * Math.cos(pitch) * distance, height, Math.cos(yaw) * Math.cos(pitch) * distance);
     camera.lookAt(pivot, 0, 0);
     // Keep the pivot where it was on screen, so turning around the sculpture does not move the layout.
-    camera.setViewOffset(canvas.clientWidth, canvas.clientHeight, (-pivot * canvas.clientHeight) / 10, 0, canvas.clientWidth, canvas.clientHeight);
+    camera.setViewOffset(canvas.clientWidth, canvas.clientHeight, (-pivot * canvas.clientHeight) / 10, -lift, canvas.clientWidth, canvas.clientHeight);
     renderer.render(scene, camera);
     return house;
   }
 
   return {
+    fit,
     resize,
     render,
     /** Set up in small steps, with the shaders compiled off the main thread, so the page never stops responding. */

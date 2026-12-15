@@ -6,6 +6,7 @@ import Lenis from 'lenis';
 
 const root = document.documentElement;
 const bar = document.querySelector<HTMLElement>('.bar')!;
+const canvas = document.querySelector<HTMLCanvasElement>('#stage')!;
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $$ = <T extends HTMLElement>(q: string, from: ParentNode = document) => [...from.querySelectorAll<T>(q)];
 const clamp = (u: number) => Math.min(1, Math.max(0, u));
@@ -52,15 +53,26 @@ for (const { lit } of beats) {
 
 /** A [ready, leaving] pair of scroll positions per shape. Between two pairs the bars are on their way. */
 let marks: number[] = [];
+/** The visible height with the address bar showing, and without it. Scrolling changes neither. */
 let screen = 1;
+let full = 0;
+/** How far down the page we are, in full screens: the same spot on every screen size. */
+let spot = 0;
 function measure() {
-  // The frame, not the window: on phones the window grows and shrinks with the address bar.
   screen = beats[0].frame.offsetHeight;
   for (const b of beats) {
     b.top = b.el.offsetTop;
     b.hold = Math.max(1, b.el.offsetHeight - screen);
   }
   marks = beats.flatMap((b) => b.shapes.flatMap((s) => [b.top + s.ready * b.hold, b.top + s.leaving * b.hold]));
+
+  const before = full;
+  full = canvas.clientHeight;
+  if (!before || before === full) return;
+  // Turned, folded or unfolded: stay on the same slide.
+  lenis?.resize();
+  if (lenis) lenis.scrollTo(spot * full, { immediate: true, force: true });
+  else scrollTo(0, spot * full);
 }
 
 /** Scroll position → place on the timeline: 2 is the third shape, 2.5 is halfway to the fourth. */
@@ -117,7 +129,7 @@ async function raiseStage() {
     document.fonts.load('800 100px "Schibsted Grotesk Variable"'),
   ]);
   const frames = beats.flatMap((b) => b.shapes.map(() => b.frame));
-  const stage = createStage(document.querySelector<HTMLCanvasElement>('#stage')!, names, frames, still);
+  const stage = createStage(canvas, names, frames, still);
   // Everything that changes the height of the words comes before the stage measures the room they leave.
   $$('.staged').forEach((line) => (line.hidden = false));
   showDevices(DEVICES.length, stage.setDevice);
@@ -125,11 +137,11 @@ async function raiseStage() {
   return stage;
 }
 
+const lenis = still ? null : new Lenis({ lerp: 0.085 });
 // The script can run before the stylesheet has applied, so measure again whenever the layout changes.
 new ResizeObserver(measure).observe(document.querySelector('main')!);
 measure();
 
-const lenis = still ? null : new Lenis({ lerp: 0.085 });
 let stage: Awaited<ReturnType<typeof raiseStage>> | null = null;
 let lightsUp = 0;
 let t = timeline(scrollY);
@@ -143,13 +155,15 @@ function frame(ms: number) {
   previous = ms;
   if (ms - touched > 30_000) return; // nobody is moving: stop drawing and save the battery
   lenis?.raf(ms);
+  if (canvas.clientHeight === full) spot = scrollY / full; // not while a fold is being measured
   const target = timeline(scrollY);
   t = still ? Math.round(target) : t + (target - t) * (1 - Math.exp(-dt * 11));
   if (Math.abs(target - t) < 0.0005) t = target;
   speak(scrollY, t);
   root.classList.toggle('at-top', scrollY < screen * 0.6);
   if (!stage) return;
-  const house = stage.render(t, dt, ms / 1000, still ? 1 : clamp((ms - lightsUp) / 1800));
+  const grown = Math.min(full - screen, Math.max(0, innerHeight - screen));
+  const house = stage.render(t, dt, ms / 1000, still ? 1 : clamp((ms - lightsUp) / 1800), grown);
   root.classList.toggle('house', house > 0.5);
   bar.style.setProperty('--house', house.toFixed(2));
 }
@@ -168,15 +182,13 @@ for (const event of ['scroll', 'pointermove', 'pointerdown', 'keydown', 'resize'
   addEventListener(event, () => (touched = performance.now()), { passive: true });
 }
 
-let width = innerWidth;
+// The canvas changes size when the screen is turned, folded or split, and never for the address bar.
 let settle = 0;
-addEventListener('resize', () => {
-  // On phones the address bar changes the height all the time; only a new width is a new layout.
-  if (innerWidth === width && matchMedia('(pointer: coarse)').matches) return;
-  width = innerWidth;
+new ResizeObserver(() => {
+  stage?.fit();
   clearTimeout(settle);
   settle = window.setTimeout(() => stage?.resize(), 120);
-});
+}).observe(canvas);
 
 if (!still) {
   addEventListener('pointermove', (e) => e.pointerType === 'mouse' && stage?.point(e.clientX, e.clientY), { passive: true });

@@ -17,7 +17,7 @@ that keep rebuilding themselves. Each shape has to explain its line, not decorat
 | 675 → 91 | a red wall that falls until 91 are left | one bar per point, counted by the tests |
 | NexusRelay | three streams through one gate | one API in front of three providers |
 | Jury Forge | seven slabs around one document | a jury reading a pull request |
-| CodeAtlas AI | a planet filling the screen, six satellites over it (a globe on phones) | one map, six specialists |
+| CodeAtlas AI | a planet filling the screen, six satellites over it (a whole globe on phones and open foldables) | one map, six specialists |
 | Noobie | a four-colour dial | four levels of risk |
 | Class Spy | { } | the CSS behind a class name |
 | How I got here | three steps | three stages |
@@ -61,4 +61,5 @@ Headlines 700–800 with tight tracking, body 400, sentence case, no labels abov
 ## Bars to clear
 
 Lighthouse 95+ on mobile, 100 for accessibility. No frame over 20 ms while scrolling on a laptop.
-Check Safari as well as Chrome, and a 660 px tall phone: that is where things break first.
+Check Safari as well as Chrome, a 660 px tall phone, and an open foldable, with the address bar showing and gone:
+that is where things break first.

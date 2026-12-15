@@ -5,8 +5,8 @@ import { test } from 'node:test';
 import * as shapes from '../src/shapes.ts';
 
 const { BARS, KEPT, STRIDE } = shapes;
-const desktop = { w: 16, h: 10, x: 3.3, y: 0.3, scale: 1 };
-const phone = { w: 4.6, h: 10, x: 0, y: 2, scale: 0.56 };
+const desktop = { w: 16, h: 10, x: 3.3, y: 0.3, scale: 1, tall: false };
+const phone = { w: 4.6, h: 10, x: 0, y: 2, scale: 0.56, tall: true };
 const lit = (shape) => Array.from({ length: BARS }, (_, i) => shape.data[i * STRIDE + 10] > 0).filter(Boolean).length;
 
 const everyShape = (view) => ({
@@ -67,6 +67,22 @@ test('the steps are solid blocks: every row is full and nothing sticks out', () 
     rows.set(row, [...(rows.get(row) ?? []), z.toFixed(2)]);
   }
   assert.equal(new Set([...rows.values()].map((depths) => depths.sort().join())).size, 1);
+});
+
+test('the place where the planet stops is never on screen, on any wide screen, however long you stay', () => {
+  for (const w of [11.5, 13.3, 16, 17.8, 21, 24]) {
+    for (const ceiling of [-1.5, 0, 1.5]) {
+      const view = shapes.planet({ ...desktop, w }, ceiling);
+      const { live } = shapes.atlas(view, true);
+      const bar = new Float32Array(STRIDE);
+      for (const time of [0, 45, 90, 500]) {
+        for (let i = BARS - 40; i < BARS; i++) {
+          live(i, time, bar);
+          assert.ok(bar[1] < -view.h / 2, `the edge shows at y = ${bar[1].toFixed(2)} on a screen ${w} wide after ${time} s`);
+        }
+      }
+    }
+  }
 });
 
 test('all eight layers of a panel line up', () => {

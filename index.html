@@ -14,7 +14,7 @@
         if (e.target.closest('a[href^="http"]') && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) history.scrollRestoration = 'auto';
       });
     </script>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Prakash Sewani, senior software engineer</title>
     <meta name="description" content="Prakash Sewani is a senior software engineer in Mumbai who makes many parts work as one: micro-frontends, live device data and AI tooling." />
     <meta name="author" content="Prakash Sewani" />
@@ -60,6 +60,13 @@
   </head>
   <body>
     <canvas id="stage" aria-hidden="true"></canvas>
+    <script>
+      // One decision for the layout and the sculpture: words beside it on a wide screen, under it on any other. An open
+      // foldable is nearly square and counts as tall. The canvas ignores the address bar, so this never flips mid-scroll.
+      new ResizeObserver(([{ contentRect: { width, height } }]) => {
+        document.documentElement.classList.toggle('stacked', width < height * 1.15);
+      }).observe(document.getElementById('stage'));
+    </script>
 
     <header class="bar">
       <button type="button" class="who" data-to="top">Prakash Sewani</button>
@@ -73,7 +80,8 @@
     <main>
       <!-- data-shapes: what the bars build here, and from when to when
            (0 = the section is pinned, 1 = it lets go). Between two shapes the bars are on their way.
-           data-side: where the shape stands on a wide screen. Right, unless it says left or center. -->
+           data-side: where the shape stands on a wide screen. Right, unless it says left or center.
+           Lengths are in lvh and frames in svh, which the address bar does not change. -->
       <section class="beat" id="top" tabindex="-1" data-shapes="name:0-0.5" style="--len: 1.25">
         <div class="frame hero">
           <h1 class="giant" data-trace="name"><span>Prakash</span> <span>Sewani</span></h1>

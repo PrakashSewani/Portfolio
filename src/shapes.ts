@@ -25,6 +25,8 @@ export interface View {
   x: number;
   y: number;
   scale: number;
+  /** The words are under the sculpture instead of beside it. */
+  tall: boolean;
 }
 /** A slice of a letter, in world units, by its centre. */
 export interface Rect {
@@ -75,9 +77,8 @@ function ranks(values: number[]): Float32Array {
 
 /** The stage floor, when nothing stands on it. */
 export const FLOOR = -4.35;
-const tall = ({ w, h }: View) => w < h;
 /** Where the fallen bars land: the floor, or on a tall screen just above the words. */
-export const landing = (view: View) => (tall(view) ? view.y - 3.3 * view.scale : FLOOR);
+export const landing = (view: View) => (view.tall ? view.y - 3.3 * view.scale : FLOOR);
 
 const euler = new Euler();
 const quat = new Quaternion();
@@ -240,7 +241,7 @@ function panelLayer({ fields, switches, sliders }: (typeof DEVICES)[number]): Ba
 
 /** Eight different panels side by side, or (with `device`) eight layers pressed into one. */
 export function panels(view: View, device?: number): Shape {
-  const narrow = tall(view);
+  const narrow = view.tall;
   const bars = DEVICES.flatMap((_, l) => {
     const layer = panelLayer(DEVICES[device ?? l]);
     if (device !== undefined) return layer.map((b): Bar => ({ ...b, at: [b.at[0], b.at[1], 0.7 - l * 0.2], size: [b.size[0], b.size[1], 0.17], glow: l ? undefined : b.glow }));
@@ -265,7 +266,7 @@ const lamp = (power: number, tone: number): Vec => [power, power * (0.5 + tone *
 export function wall(view: View, lit: number): Shape {
   const rnd = random(23);
   const order = ranks(Array.from({ length: BARS }, rnd));
-  const pitch = tall(view) ? 0.285 : 0.33;
+  const pitch = view.tall ? 0.285 : 0.33;
   const bars = Array.from({ length: BARS }, (_, i): Bar => {
     const on = order[i] < lit;
     return {
@@ -295,7 +296,7 @@ export function defects(view: View, fallen: boolean): Shape {
       start.data.set([x + (start.data[o] - x) * 1.45, y + 0.5 + (start.data[o + 1] - y) * 1.45, 1], o);
       for (let c = 7; c < 10; c++) start.data[o + c] *= 1.4;
     } else {
-      const [across, deep] = tall(view) ? [(rnd() - 0.5) * view.w * 1.5, -8 + rnd() * 7.5] : [view.w * (0.02 + rnd() * 0.62), -7 + rnd() * 10];
+      const [across, deep] = view.tall ? [(rnd() - 0.5) * view.w * 1.5, -8 + rnd() * 7.5] : [view.w * (0.02 + rnd() * 0.62), -7 + rnd() * 10];
       start.data.set([across, landing(view) + 0.08 + rnd() * 0.22, deep], o);
       quat.setFromEuler(euler.set(PI / 2 + (rnd() - 0.5) * 0.5, rnd() * 0.4, rnd() * TAU));
       start.data.set([quat.x, quat.y, quat.z, quat.w], o + 3);
@@ -313,9 +314,13 @@ export function rise(view: View): Shape {
     const z = -12 + c * 16;
     const spread = (18.66 - z) / 18.66;
     const u = (b + time * (0.012 + d * 0.02)) % 1;
-    const size = min(1, u * 6, (1 - u) * 6);
+    const x = (a - 0.5) * view.w * 1.25;
+    const y = FLOOR / spread + u * (view.h + 4);
+    // They shrink away as they pass behind the words, which sit in the middle, towards the left on a wide screen.
+    const clear = !view.tall && x > view.w * 0.2 ? 1 : min(1, max(0, (Math.abs(y) - 0.7) / 0.9));
+    const size = min(1, u * 6, (1 - u) * 6) * clear;
     return {
-      at: [(a - 0.5) * view.w * 1.25 * spread, FLOOR + u * (view.h + 4) * spread, z],
+      at: [x * spread, y * spread, z],
       size: [(0.2 + d * 0.5) * size, 0.07 * size, 0.07 * size],
       turn: [0, a * TAU + time * 0.15, (d - 0.5) * 0.7],
       glow: d > 0.72 ? [WARM[0] * 0.9, WARM[1] * 0.9, WARM[2] * 0.9] : undefined,
@@ -385,8 +390,15 @@ export function jury(view: View): Shape {
   return pack(bars, { view });
 }
 
-/** How high the satellites fly over the planet, measured from its centre in its own units. */
-export const ORBIT = 3.02;
+/** How high the satellites fly over the planet, and where its surface stops, from its centre in its own units. */
+const ORBIT = 3.02;
+const RIM = 1.1;
+
+/** A planet that fills the bottom of the screen up to `ceiling`, big enough that where it stops is out of sight. */
+export function planet(view: View, ceiling: number): View {
+  const scale = max(view.w / 5.6, (ceiling + view.h / 2 + 0.9) / (ORBIT - RIM));
+  return { ...view, x: 0, y: ceiling - ORBIT * scale, scale };
+}
 
 /**
  * CodeAtlas AI: one map of a repository, and six specialists reading it. A globe with satellites around it, or
@@ -398,7 +410,8 @@ export function atlas(view: View, horizon: boolean): Shape {
   const lamp: Vec = [0.25, 1, 0.62];
   const point = new Vector3();
   const spin = new Quaternion();
-  const up = new Vector3(0.16, 1, 0.1).normalize();
+  // The globe leans like the Earth does. The planet must not: leaning would turn the side where it stops into view.
+  const up = horizon ? new Vector3(0, 1, 0) : new Vector3(0.16, 1, 0.1).normalize();
   const live = (i: number, time: number): Bar => {
     const part = floor(i / 6) - 5.5;
     if (i < AGENTS && horizon) {
