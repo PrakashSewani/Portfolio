@@ -1,0 +1,399 @@
+@import '@fontsource-variable/schibsted-grotesk';
+
+:root {
+  --bg: #000;
+  --ink: #f5f5f5;
+  --soft: #c9c9c9;
+  --edge: clamp(20px, 4.2vw, 72px);
+  color-scheme: dark;
+}
+/* House lights up: the last scene belongs to the visitor. */
+:root.house {
+  --bg: #f4f4f4;
+  --ink: #0a0a0a;
+  --soft: #565656;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+html {
+  background: #000;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  color: var(--ink);
+  font: 400 clamp(17px, 1.4vw, 23px) / 1.42 'Schibsted Grotesk Variable', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: color 0.5s;
+  overflow-x: clip;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, currentcolor 40%, transparent);
+}
+a:hover {
+  text-decoration-color: currentcolor;
+}
+:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+::selection {
+  background: var(--ink);
+  color: var(--bg);
+}
+.sr {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100lvh;
+  opacity: 0;
+}
+.live #stage {
+  opacity: 1;
+}
+
+/* Top bar: appears once the name has left the stage. */
+.bar {
+  position: fixed;
+  z-index: 2;
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px var(--edge);
+  font-size: 15px;
+  font-weight: 500;
+}
+/* Keeps the bar readable when bars fly behind it; gone as soon as the house lights come up. */
+.bar::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(rgb(0 0 0 / 0.85), transparent);
+  opacity: calc(1 - var(--house, 0) * 10);
+}
+.bar button:not(.pill) {
+  padding: 7px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.bar nav {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2vw, 28px);
+}
+.bar button.who {
+  white-space: nowrap;
+  font-weight: 650;
+  transition: opacity 0.4s, visibility 0.4s;
+}
+.at-top .who {
+  opacity: 0;
+  visibility: hidden;
+}
+.pill {
+  padding: 7px 16px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--ink);
+  color: var(--bg);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 550;
+  cursor: pointer;
+  transition: background 0.5s, color 0.5s, scale 0.2s;
+}
+.pill:active {
+  scale: 0.96;
+}
+
+/* One beat of the talk: a tall section whose frame stays put while it plays. */
+.beat {
+  position: relative;
+  height: calc(var(--len) * 100lvh);
+  outline: 0;
+}
+.frame {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 88px var(--edge) clamp(36px, 8vh, 84px);
+}
+.say {
+  position: relative;
+  width: min(100%, 27em);
+  opacity: calc(var(--in, 1) * (1 - var(--out, 0)));
+}
+h2,
+h3 {
+  font-size: clamp(44px, min(6.1vw, 11.5vh), 104px);
+  font-weight: 700;
+  line-height: 0.96;
+  letter-spacing: -0.042em;
+  text-wrap: balance;
+}
+.say h2 + p,
+.say h3 + p {
+  margin-top: 0.95em;
+}
+.say > p {
+  color: var(--soft);
+  text-wrap: pretty;
+}
+.say > p + p {
+  margin-top: 0.7em;
+}
+.say a {
+  color: var(--ink);
+}
+.say a + a {
+  margin-left: 1.2em;
+}
+.say p a {
+  display: inline-block;
+}
+.say > .lead {
+  color: var(--ink);
+  font-size: clamp(21px, 1.9vw, 30px);
+  font-weight: 500;
+  line-height: 1.22;
+  letter-spacing: -0.018em;
+}
+.figure {
+  font-size: clamp(116px, min(19vw, 34vh), 320px);
+  font-weight: 800;
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Giant lettering. The bars take over from the text as soon as the stage is ready. */
+.giant {
+  font-size: min(19.4vw, 34vh);
+  font-weight: 800;
+  line-height: 0.79;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+  margin: auto 0;
+  width: max-content;
+}
+.giant span {
+  display: block;
+}
+.giant,
+.glyphs {
+  transition: opacity 0.3s;
+}
+#contact .giant {
+  margin-top: 0;
+  font-size: min(22vw, 32vh);
+}
+#contact .say {
+  width: auto;
+}
+.live :is(.giant, .glyphs) {
+  opacity: 0;
+}
+.glyphs {
+  position: absolute;
+  right: 12%;
+  top: 14%;
+  font-size: min(34vw, 66vh);
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* The shape can stand on the left, or fill the screen below the words. Tall screens always stack. */
+@media (min-aspect-ratio: 1/1) {
+  [data-side='left'] .say {
+    width: min(100%, 24em);
+    margin-left: auto;
+  }
+  [data-side='left'] .glyphs {
+    right: auto;
+    left: 12%;
+  }
+  [data-side='center'] {
+    justify-content: flex-start;
+    align-items: center;
+    padding-top: clamp(60px, 12vh, 130px);
+    text-align: center;
+  }
+}
+
+.middle {
+  justify-content: center;
+}
+.speech {
+  max-width: 17em;
+  font-size: clamp(34px, 5vw, 84px);
+  font-weight: 650;
+  line-height: 1.04;
+  letter-spacing: -0.036em;
+  text-wrap: pretty;
+  text-shadow: 0 0 0.5em #000;
+  opacity: calc(var(--in, 1) * (1 - var(--out, 0)));
+}
+/* Words light up in reading order: --n is the word's place, --lit runs past the last one. */
+.speech span {
+  opacity: clamp(0.14, calc(var(--lit, 999) - var(--n)), 1);
+}
+
+.devices:not([hidden]) {
+  border: 0;
+  padding: 0;
+  margin-top: 1.5em;
+  display: flex;
+  gap: clamp(5px, 1.6vw, 8px);
+}
+.devices legend {
+  padding: 0;
+  margin-bottom: 0.7em;
+  color: var(--ink);
+  font-weight: 500;
+}
+.devices button {
+  flex: 0 1 44px;
+  min-width: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid #555;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 550;
+  cursor: pointer;
+  transition: background 0.25s, color 0.25s;
+}
+.devices button:hover {
+  border-color: var(--ink);
+}
+.devices button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.path {
+  margin-top: 1.4em;
+  display: grid;
+  gap: 1.1em;
+}
+.path dt {
+  font-weight: 650;
+}
+.path dd {
+  color: var(--soft);
+}
+
+.reach {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 18px;
+}
+.say .mail {
+  font-size: clamp(17px, 5.6vw, 42px);
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  body {
+    font-size: clamp(17px, 2.5vw, 23px);
+  }
+  .frame {
+    padding-bottom: 32px;
+  }
+  .giant {
+    font-size: 19.2vw;
+  }
+  #contact .giant {
+    margin-top: auto;
+    font-size: 30vw;
+  }
+  .glyphs {
+    right: auto;
+    left: 18%;
+    top: 12%;
+    font-size: min(64vw, 34vh);
+  }
+}
+
+/* A phone on its side: everything smaller, words on the left half. */
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  body {
+    font-size: 14.5px;
+    line-height: 1.35;
+  }
+  .frame {
+    padding-block: 56px 18px;
+  }
+  .say {
+    width: 44vw;
+  }
+  .hero .say {
+    width: auto;
+  }
+  h2,
+  h3 {
+    font-size: 28px;
+  }
+  .figure {
+    font-size: 100px;
+  }
+  .giant {
+    font-size: 29vh;
+  }
+  #contact .giant {
+    font-size: 23vh;
+  }
+  .say .mail {
+    font-size: 22px;
+  }
+  .devices:not([hidden]) {
+    margin-top: 1em;
+  }
+  .path {
+    margin-top: 0.8em;
+    gap: 0.6em;
+  }
+}
+
+@media (max-width: 360px) {
+  .who {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

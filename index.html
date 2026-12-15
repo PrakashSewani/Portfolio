@@ -2,46 +2,42 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // The address never points at a section.
+      if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+      // A refresh starts from the top; leaving by a link and coming back keeps your place. Chrome goes by the mode the
+      // page was left in, Safari by the mode it finds on arrival, so it is set early, set again, and lifted by a link.
+      const fromTop = () => (history.scrollRestoration = 'manual');
+      if (performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') fromTop();
+      addEventListener('pageshow', () => setTimeout(fromTop));
+      addEventListener('click', (e) => {
+        if (e.target.closest('a[href^="http"]') && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) history.scrollRestoration = 'auto';
+      });
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Prakash Sewani — Software engineer</title>
-    <meta name="description" content="Prakash Sewani is a software engineer in Kalyan, India, working on industrial telemetry, backend services, AI tooling and web interfaces." />
+    <title>Prakash Sewani, senior software engineer</title>
+    <meta name="description" content="Prakash Sewani is a senior software engineer in Mumbai who makes many parts work as one: micro-frontends, live device data and AI tooling." />
     <meta name="author" content="Prakash Sewani" />
-    <meta name="theme-color" content="#0b0c0d" />
+    <meta name="theme-color" content="#000000" />
     <meta name="color-scheme" content="dark" />
 
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://prakashsewani.com/" />
-    <meta property="og:title" content="Prakash Sewani — Software engineer" />
-    <meta property="og:description" content="Software engineer working on industrial telemetry, backend services, AI tooling and web interfaces. Projects, write-ups and contact details." />
-    <meta property="og:image" content="https://prakashsewani.com/og-image.png" />
+    <meta property="og:title" content="Prakash Sewani, senior software engineer" />
+    <meta property="og:description" content="I make many parts work as one. Scroll down, I’ll keep it short." />
+    <meta property="og:image" content="https://prakashsewani.com/og-image.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Prakash Sewani, software engineer" />
+    <meta property="og:image:alt" content="The name Prakash Sewani built from hundreds of metal bars on a dark stage" />
     <meta property="og:site_name" content="Prakash Sewani" />
-    <meta property="og:locale" content="en_US" />
-
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Prakash Sewani — Software engineer" />
-    <meta name="twitter:description" content="Software engineer working on industrial telemetry, backend services, AI tooling and web interfaces. Projects, write-ups and contact details." />
-    <meta name="twitter:image" content="https://prakashsewani.com/og-image.png" />
-    <meta name="twitter:image:alt" content="Prakash Sewani, software engineer" />
     <meta name="twitter:creator" content="@PrakashSewani" />
 
     <link rel="canonical" href="https://prakashsewani.com/" />
-    <link rel="icon" href="/favicon.ico?v=3" sizes="any" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=3" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=3" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=3" />
-    <link rel="manifest" href="/site.webmanifest?v=3" />
-
-    <!-- Dark only. Paint the page colour before the stylesheet arrives, and let CSS know JS is on. -->
-    <style>
-      html { background: #0b0c0d; color: #ecebe6; }
-    </style>
-    <script>
-      document.documentElement.classList.add('js');
-    </script>
+    <link rel="icon" href="/favicon.ico?v=4" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=4" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
+    <link rel="manifest" href="/site.webmanifest?v=4" />
 
     <script type="application/ld+json">
       {
@@ -51,58 +47,172 @@
         "jobTitle": "Senior Software Engineer",
         "url": "https://prakashsewani.com",
         "email": "mailto:contact@prakashsewani.com",
-        "sameAs": [
-          "https://www.linkedin.com/in/prakash-s-2a389721a/",
-          "https://github.com/PrakashSewani"
-        ],
-        "knowsAbout": [
-          "Software engineering",
-          "System architecture",
-          "Backend engineering",
-          "Python",
-          "C#",
-          ".NET",
-          "React",
-          "TypeScript",
-          "Node.js",
-          "Redis",
-          "Docker",
-          "Linux",
-          "Industrial automation",
-          "Modbus",
-          "IoT",
-          "Artificial intelligence",
-          "LLM infrastructure",
-          "Developer tools",
-          "Performance optimization",
-          "System integration"
-        ],
+        "sameAs": ["https://www.linkedin.com/in/prakashsewani/", "https://github.com/PrakashSewani"],
+        "knowsAbout": ["Micro-frontends", "React", "Angular", "TypeScript", "GraphQL", ".NET", "Go", "Kubernetes", "LLM tooling"],
         "worksFor": { "@type": "Organization", "name": "Wonderbiz Technologies" },
         "alumniOf": { "@type": "CollegeOrUniversity", "name": "University of Mumbai" },
-        "address": {
-          "@type": "PostalAddress",
-          "addressLocality": "Kalyan",
-          "addressRegion": "Maharashtra",
-          "addressCountry": "IN"
-        }
+        "address": { "@type": "PostalAddress", "addressLocality": "Mumbai", "addressCountry": "IN" }
       }
     </script>
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <noscript><style>.bar { display: none }</style></noscript>
   </head>
   <body>
-    <div id="root">
-      <noscript>
-        <main style="max-width: 640px; margin: 0 auto; padding: 96px 24px; font-family: system-ui, sans-serif; color: #ecebe6; line-height: 1.6">
-          <h1>Prakash Sewani</h1>
-          <p>Software engineer in Kalyan, India. I work on industrial device data, backend services, AI tooling and web interfaces, and build developer tools on the side.</p>
-          <p><a style="color: #c8f25c" href="/projects">All projects</a></p>
-          <p>
-            <a style="color: #c8f25c" href="https://github.com/PrakashSewani">GitHub</a> ·
-            <a style="color: #c8f25c" href="https://www.linkedin.com/in/prakash-s-2a389721a/">LinkedIn</a> ·
-            <a style="color: #c8f25c" href="mailto:contact@prakashsewani.com">contact@prakashsewani.com</a>
+    <canvas id="stage" aria-hidden="true"></canvas>
+
+    <header class="bar">
+      <button type="button" class="who" data-to="top">Prakash Sewani</button>
+      <nav aria-label="Sections">
+        <button type="button" data-to="work">Work</button>
+        <button type="button" data-to="own">Projects</button>
+        <button type="button" class="pill" data-to="contact">Contact</button>
+      </nav>
+    </header>
+
+    <main>
+      <!-- data-shapes: what the bars build here, and from when to when
+           (0 = the section is pinned, 1 = it lets go). Between two shapes the bars are on their way.
+           data-side: where the shape stands on a wide screen. Right, unless it says left or center. -->
+      <section class="beat" id="top" tabindex="-1" data-shapes="name:0-0.5" style="--len: 1.25">
+        <div class="frame hero">
+          <h1 class="giant" data-trace="name"><span>Prakash</span> <span>Sewani</span></h1>
+          <div class="say">
+            <p class="lead">I’m a senior software engineer. I make many parts work as one.</p>
+            <p class="cue">Scroll down. I’ll keep it short.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="beat" data-shapes="scatter:0.2-0.95" style="--len: 2.2">
+        <div class="frame middle">
+          <p class="speech" data-lit>
+            Software rarely breaks because one part is hard. It breaks because hundreds of parts never learned to work together. That is the problem I like.
           </p>
-        </main>
-      </noscript>
-    </div>
-    <script type="module" src="/src/main.tsx"></script>
+        </div>
+      </section>
+
+      <section class="beat" id="work" tabindex="-1" data-shapes="eight:0-0.16 one:0.5-1" style="--len: 2.9">
+        <div class="frame">
+          <div class="say">
+            <h2>Eight devices. One panel.</h2>
+            <p>At Wonderbiz, every type of device used to need its own hard-coded screens. I designed one panel that reads a config and builds itself. Adding a new device now takes about 90% less time.</p>
+            <fieldset class="devices" hidden>
+              <legend>Pick a device and watch the panel rebuild.</legend>
+              <!-- main.ts adds one button per entry in DEVICES, once the stage is up -->
+            </fieldset>
+          </div>
+        </div>
+      </section>
+
+      <section class="beat" data-shapes="wall:0-0.1 lit:0.6-1" style="--len: 2.4">
+        <div class="frame">
+          <div class="say">
+            <h2 class="figure"><span class="sr">Ten to eighty-five percent tested.</span><span aria-hidden="true"><span data-count="10 85">85</span>%</span></h2>
+            <p>Automated test coverage went from 10% to 85%. I led the team of four that got it there.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="beat" data-shapes="defects:0-0.1 fallen:0.65-1" style="--len: 2.8">
+        <div class="frame">
+          <div class="say">
+            <h2 class="figure"><span class="sr">Defect index, 675 down to 91.</span><span aria-hidden="true" data-count="675 91">91</span></h2>
+            <p>Our defect index fell from 675 to 91 in three months. <span class="staged" hidden>This whole page is built from 675 bars, one for each point. Watch 584 of them go.</span></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="beat" id="own" tabindex="-1" data-shapes="rise:0.2-1" style="--len: 1.5">
+        <div class="frame middle">
+          <h2 class="speech">Then I go home and build my own.</h2>
+        </div>
+      </section>
+
+      <section class="beat" data-shapes="relay:0-1" style="--len: 1.6">
+        <div class="frame">
+          <div class="say">
+            <h3>NexusRelay</h3>
+            <p>One API in front of OpenAI, Anthropic and Ollama, with budgets and keys in one place. If it can’t keep track of a request, it doesn’t send it.</p>
+            <p class="made">Go, PostgreSQL, Redis</p>
+            <p><a href="https://github.com/PrakashSewani/NexusRelay">NexusRelay on GitHub</a></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="beat" data-shapes="jury:0-1" style="--len: 1.6">
+        <div class="frame" data-side="left">
+          <div class="say">
+            <h3>Jury Forge</h3>
+            <p>A panel of AI reviewers for your pull requests. It runs in your own Cloudflare account, with your own keys.</p>
+            <p class="made">TypeScript, Cloudflare Workers</p>
+            <p><a href="https://github.com/PrakashSewani/jury-forge">Jury Forge on GitHub</a></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="beat" data-shapes="atlas:0-1" style="--len: 1.9">
+        <div class="frame" data-side="center">
+          <div class="say">
+            <h3>CodeAtlas AI</h3>
+            <p>Reads a repository once, maps it, then sends six specialist agents to audit it. Built for the Cerebras and Google Gemma 4 hackathon.</p>
+            <p class="made">TypeScript, Gemma 4 on Cerebras</p>
+            <p><a href="https://github.com/PrakashSewani/code-atlas">CodeAtlas AI on GitHub</a></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="beat" data-shapes="dial:0-1" style="--len: 1.6">
+        <div class="frame">
+          <div class="say">
+            <h3>Noobie</h3>
+            <p>A Chrome extension that warns you when a website’s domain is brand new, which is a common sign of a scam.</p>
+            <p class="made">JavaScript, Cloudflare Workers</p>
+            <p><a href="https://github.com/PrakashSewani/noobie-website">Noobie on GitHub</a></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="beat" data-shapes="braces:0-1" style="--len: 1.6">
+        <div class="frame" data-side="left">
+          <span class="glyphs" data-trace="braces" data-reach="0.32" aria-hidden="true">{}</span>
+          <div class="say">
+            <h3>Class Spy</h3>
+            <p>Hover over a class name in VS Code and see the CSS behind it, Tailwind included.</p>
+            <p class="made">TypeScript, VS Code API</p>
+            <p><a href="https://marketplace.visualstudio.com/items?itemName=PrakashSewani.class-spy">Install Class Spy</a> <a href="https://github.com/PrakashSewani/Class-Spy">Class Spy on GitHub</a></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="beat" data-shapes="stairs:0-1" style="--len: 1.8">
+        <div class="frame">
+          <div class="say">
+            <h2>How I got here.</h2>
+            <dl class="path">
+              <div><dt>Since 2024</dt><dd>Senior Software Engineer at Wonderbiz Technologies, looking after more than eight production micro-frontends.</dd></div>
+              <div><dt>2022</dt><dd>Software Engineer at Wonderbiz: live machine dashboards, maps that follow real vehicles, one login for every service.</dd></div>
+              <div><dt>2018</dt><dd>Computer science at the University of Mumbai.</dd></div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <section class="beat" id="contact" tabindex="-1" data-shapes="turn:0-1" style="--len: 1.4">
+        <div class="frame hero">
+          <h2 class="giant" data-trace="turn"><span>Your</span> <span>turn</span></h2>
+          <div class="say">
+            <p class="lead">Bring me the complicated one.</p>
+            <p class="reach">
+              <a class="mail" href="mailto:contact@prakashsewani.com">contact@prakashsewani.com</a>
+              <button type="button" class="pill" id="copy">Copy email</button>
+            </p>
+            <p class="else"><a href="https://www.linkedin.com/in/prakashsewani/">LinkedIn</a> <a href="https://github.com/PrakashSewani">GitHub</a></p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

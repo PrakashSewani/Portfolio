@@ -1,115 +1,52 @@
 # Prakash Sewani — Portfolio
 
-[prakashsewani.com](https://prakashsewani.com) · **Software engineer, every layer of the system.**
+[prakashsewani.com](https://prakashsewani.com)
 
-A static React 19 + Vite site that boots like a system. The hero is a cross-section of five layers
-(Machine → Infrastructure → Software → Intelligence → Interface) that powers up from the bottom,
-with a cold-start readout of how long the page really took to load in your browser. The work is six
-case files, each led by the one rule its system never breaks, plus a bench of everything else and a
-searchable index. The design contract is [`DESIGN.md`](./DESIGN.md).
-
-## Stack
-
-- **React 19** + **TypeScript**, **Vite 6**. No UI framework, no animation library, no icon package,
-  so the only runtime dependency is React.
-- Plain CSS on a single dark token map (`src/styles/tokens.css`).
-- Fonts are self-hosted through `@fontsource` (Archivo Variable with its width axis, IBM Plex Mono).
-- Hosted on **Cloudflare Pages** as a plain static site (`npm run build` → `dist/`).
+One page, one sculpture. 675 metal bars spell my name, break apart, and rebuild themselves as each
+piece of work while you scroll. 675 is a real number: it was our defect index before we brought it
+down to 91, and on that slide 584 of the bars fall off.
 
 ## Run it
 
-Node **≥ 22.18** (`.nvmrc` pins it; the tests import TypeScript sources directly).
+Node 22.18 or newer.
 
 ```bash
 npm install
 npm run dev      # http://localhost:3000
+npm run check    # types and tests
+npm run build    # dist/
 ```
 
-| Command | What it does |
+## How it works
+
+| File | What it does |
 | --- | --- |
-| `npm run dev` | Vite dev server |
-| `npm run build` | `vite build`, then `scripts/prerender.mjs` |
-| `npm run preview` | Serve the built `dist/` |
-| `npm run lint` | `tsc --noEmit` |
-| `npm test` | `node --test tests/*.test.mjs` (content contract, cold-start readout) |
-| `npm run check:tokens` | WCAG AA contrast gate |
-| `npm run check` | lint + tokens + tests |
-| `npm run normalize` | Rewrite `content/projects/*.json` in canonical form |
-| `node scripts/brand-assets.mjs` | Regenerate favicons and the social card (needs Edge or Chrome) |
+| `index.html` | All the words. The page is complete and readable without JavaScript. |
+| `src/main.ts` | The scroll loop: page position → place on a timeline, shared by the words and the stage. |
+| `src/shapes.ts` | Every shape the bars take. Pure maths, so the tests can count the bars. |
+| `src/stage.ts` | The WebGL scene: metal, mirror floor, camera, and a lighting plan per shape. |
+| `src/style.css` | Type and layout. |
 
-## Structure
+three.js draws the stage and Lenis smooths the wheel. There is no framework: the content is static.
 
-```
-content/projects/*.json     the single source of truth for every project
-src/
-  App.tsx, main.tsx         routes: /, /projects, /projects/<slug>, anything else → not found
-  components/
-    LayerMark.tsx           the mark: five planes, lit by layer
-    Figures.tsx             drawn case figures (inline SVG)
-    Palette.tsx, Icons.tsx
-    site/                   Header, MobileNav, Footer
-    home/                   ColdStart, StackDiagram, BootReadout, Principles, Layers,
-                            CaseFiles, Bench, Record, Contact
-  pages/                    Home, ProjectIndex, ProjectCase, NotFound
-  data/                     projects.ts (validated content + derived counts), layers.ts,
-                            principles.ts, profile.ts
-  lib/                      projects.js (+ .d.ts, the schema), router.tsx, boot.ts, motion.ts (reveal, active section, useScenes, useLit), meta.ts
-  styles/                   tokens, base, shell, home, figures, case, index
-scripts/
-  prerender.mjs             post-build: per-project HTML, /projects, sitemap.xml, measured script weight
-  check-tokens.mjs, load-content.mjs, normalize-content.mjs, brand-assets.mjs
-tests/                      content.test.mjs, boot.test.mjs
-```
+## Change something
 
-## Content model
-
-`content/projects/<slug>.json` is the only description of a project; the filename must equal the
-slug. The schema (`src/lib/projects.js`) rejects unknown keys, so a typo fails the build.
-
-Required: `slug`, `title`, `summary`, `status` (`shipped | in-progress | archived`), `stack`, `links`,
-and `layers`: one or more of `machine | infrastructure | software | intelligence | interface`, primary
-first. The layers decide where a project shows up in the hero counts, the Layers section, the mark
-and the filters.
-
-Optional fields, and what each one adds to the case page:
-
-| Field | Adds |
-| --- | --- |
-| `kicker` | `"Category / subcategory"` line; the category also labels the bench tile |
-| `year` | the year everywhere the project is listed |
-| `challenge` | **Problem** |
-| `invariant` | **Invariant**: the one rule the system never breaks, in the project's own terms |
-| `decisions` | **Approach** |
-| `specimen` | **How it works**: a drawn figure, if `Figures.tsx` has a drawing for its `kind` |
-| `evidence` | **Facts** (label/value pairs: releases, licence, distribution, measured outcomes) |
-| `ownership` | **My part** |
-| `featured`, `order` | case-file selection and ordering |
-
-In `npm run dev`, every missing field on a case page shows a dashed "content slot" naming the field
-to add. Production builds never show it.
-
-`featured: true` puts a project in the six case files on the home page. Exactly six are expected, they
-come first in `order`, each needs `kicker`, `invariant`, `challenge`, `decisions`, `evidence`,
-`ownership` and a drawn `specimen`, and between them they cover all five layers (the tests check all
-of this).
-
-Adding a project is one file. The home page, bench, index, palette, case pages, prerendered HTML and
-sitemap all read it.
-
-## Honest numbers
-
-Nothing on the site is simulated. The cold-start readout reads the browser's Navigation and Paint
-Timing (`src/lib/boot.ts`, tested in `tests/boot.test.mjs`) and shows a dash for anything the
-browser does not report. Every count is derived from the content files. Each quote in the Rules
-section is checked verbatim against its project's content file. The footer's script weight is
-measured by the prerender step after bundling.
+- **Words:** edit `index.html`.
+- **When a shape appears:** `data-shapes="wall:0-0.1 lit:0.6-1"` on a section means the wall holds for
+  the first 10% of that section, then turns into the lit wall, which holds from 60% to the end.
+  `--len` is the section's length in screens.
+- **Which side it stands on:** `data-side="left"` on a section's frame. Leave it out for right. `center`
+  is made for the planet.
+- **A new shape:** write a function in `shapes.ts` that returns exactly 675 bars, then give it a name
+  in `build()` and a mood in `MOODS` (both in `stage.ts`). The tests fail if either is missing.
+- **Lettering:** put `data-trace="name"` on any text and the bars will copy it.
+- **The panel demo:** each entry in `DEVICES` (`shapes.ts`) is one device and one button. The
+  headline says eight, so change it too.
 
 ## Deploy
 
-Cloudflare Pages, Git-integrated: build command `npm run build`, output directory `dist`, Node 22.18+.
-Unknown paths fall back to `index.html` (there is deliberately no `404.html`, which would disable that
-fallback); `/projects` and `/projects/<slug>` are served from their prerendered files. The footer
-links the build's commit when `CF_PAGES_COMMIT_SHA` is set.
+Cloudflare Pages, Git-integrated: build command `npm run build`, output directory `dist`.
+`public/_redirects` sends the old `/projects/...` links to the home page.
 
 ## License
 
