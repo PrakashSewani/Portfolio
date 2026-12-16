@@ -47,6 +47,8 @@ export interface Shape {
   sway: number;
   /** Shapes that keep moving overwrite a bar's target every frame. */
   live?: (i: number, time: number, out: Float32Array) => void;
+  /** A way of its own to get here from the shape before it, `u` from 0 to 1, instead of every bar gliding across. */
+  way?: (i: number, u: number, out: Float32Array) => void;
 }
 
 export const WARM: Vec = [1, 0.62, 0.28];
@@ -90,9 +92,9 @@ function write(bar: Bar, out: Float32Array, o: number, { x, y, scale: s }: Pick<
   out.set([bar.size[0] * s, bar.size[1] * s, bar.size[2] * s, ...(bar.glow ?? [0, 0, 0])], o + 7);
 }
 
-type Options = Partial<Omit<Shape, 'data' | 'live'>> & { view?: View; live?: (i: number, time: number) => Bar | null };
+type Options = Partial<Omit<Shape, 'data' | 'live' | 'way'>> & { view?: View; live?: (i: number, time: number) => Bar; way?: (i: number, u: number) => Bar };
 
-function pack(bars: Bar[], { view, live, ...options }: Options = {}): Shape {
+function pack(bars: Bar[], { view, live, way, ...options }: Options = {}): Shape {
   if (bars.length !== BARS) throw new Error(`a shape needs exactly ${BARS} bars, got ${bars.length}`);
   const place = view ?? { x: 0, y: 0, scale: 1 };
   const data = new Float32Array(BARS * STRIDE);
@@ -103,10 +105,8 @@ function pack(bars: Bar[], { view, live, ...options }: Options = {}): Shape {
     order: ranks(bars.map((b) => b.at[0] + b.at[1] * 0.35 + rnd() * 3)),
     stagger: 0.45,
     sway: 0,
-    live: live && ((i, time, out) => {
-      const bar = live(i, time);
-      if (bar) write(bar, out, 0, place);
-    }),
+    live: live && ((i, time, out) => write(live(i, time), out, 0, place)),
+    way: way && ((i, u, out) => write(way(i, u), out, 0, place)),
     ...options,
   };
 }
@@ -138,18 +138,53 @@ export function slice(ink: (x: number, y: number) => boolean, width: number, lin
   return [];
 }
 
-/** Letters made of bars, `deep` from front to back. Spare bars go into depth; the last few split the widest slices. */
-export function letters(rects: Rect[], deep: number): Shape {
+/**
+ * Letters made of bars, `deep` from front to back. Spare bars go into depth; the last few split the widest slices.
+ * `extra` bars come out of the same 675.
+ */
+export function letters(rects: Rect[], deep: number, extra: Bar[] = []): Shape {
   if (!rects.length) throw new Error('nothing to build the letters from');
-  const layers = max(1, floor(BARS / rects.length));
+  const room = BARS - extra.length;
+  const layers = max(1, floor(room / rects.length));
   const flat = [...rects];
-  while (flat.length * layers < BARS - layers + 1) split(flat);
+  while (flat.length * layers < room - layers + 1) split(flat);
   const bars: Bar[] = [];
   for (let l = 0; l < layers; l++) {
     for (const r of flat) bars.push({ at: [r.x, r.y, (0.5 - (l + 0.5) / layers) * deep], size: [r.w, r.h * 0.8, (deep / layers) * 0.94] });
   }
-  while (bars.length < BARS) bars.push({ ...bars[bars.length - flat.length] });
-  return pack(bars, { stagger: 0.5, sway: 1 });
+  while (bars.length < room) bars.push({ ...bars[bars.length - flat.length] });
+  return pack([...bars, ...extra], { stagger: 0.5, sway: 1 });
+}
+
+/** Class Spy: the CSS between the braces. One line per rule: a property, then its value, some with a colour swatch. */
+export function rules(braces: Rect[]): Bar[] {
+  const left = min(...braces.map((r) => r.x - r.w / 2));
+  const right = max(...braces.map((r) => r.x + r.w / 2));
+  const top = max(...braces.map((r) => r.y));
+  const bottom = min(...braces.map((r) => r.y));
+  const [w, h] = [right - left, top - bottom];
+  const property: Vec = [0.2, 0.5, 1];
+  const lines: { name: number; value: number; hue: Vec; swatch?: boolean }[] = [
+    { name: 0.15, value: 0.18, hue: [1, 0.3, 0.62], swatch: true },
+    { name: 0.22, value: 0.12, hue: WARM },
+    { name: 0.1, value: 0.22, hue: [0.25, 1, 0.62], swatch: true },
+    { name: 0.19, value: 0.16, hue: WARM },
+  ];
+  return lines.flatMap(({ name, value, hue, swatch }, i) => {
+    const y = top - h * (0.26 + i * 0.16);
+    const start = left + w * 0.26;
+    const gap = 0.05;
+    const words = [{ x: start, w: name, glow: property }, { x: start + w * (name + gap + (swatch ? 0.04 + gap : 0)), w: value, glow: hue }];
+    if (swatch) words.push({ x: start + w * (name + gap), w: 0.04, glow: hue });
+    // Each word is three bars high and three deep, so it is as solid as the braces.
+    return words.flatMap((word) =>
+      Array.from({ length: 9 }, (_, k): Bar => ({
+        at: [word.x + (word.w * w) / 2, y + (floor(k / 3) - 1) * h * 0.024, ((k % 3) - 1) * h * 0.04],
+        size: [word.w * w, h * 0.019, h * 0.036],
+        glow: word.glow,
+      })),
+    );
+  });
 }
 
 function split(rects: Rect[]) {
@@ -195,7 +230,10 @@ export const DEVICES = [
 
 const PER_LAYER = floor(BARS / DEVICES.length);
 
-/** One layer of a panel: 84 bars laid out as a heading, controls, and a chart from the rest. */
+/**
+ * One layer of a panel: 84 bars laid out as a heading, controls, and a chart from the rest. No two may share a spot:
+ * their faces would be equally far from the camera and tear.
+ */
 function panelLayer({ fields, switches, sliders }: (typeof DEVICES)[number]): Bar[] {
   const W = 4.7;
   const H = 6.7;
@@ -210,20 +248,20 @@ function panelLayer({ fields, switches, sliders }: (typeof DEVICES)[number]): Ba
     bar(left, y, 1.1 + (i % 2) * 0.35, 0.13);
     bar(left + 1.9, y + 0.22, W - 1.9, 0.05);
     bar(left + 1.9, y - 0.22, W - 1.9, 0.05);
-    bar(left + 1.9, y, 0.05, 0.4);
-    bar(left + W - 0.05, y, 0.05, 0.4);
+    bar(left + 1.9, y, 0.05, 0.37);
+    bar(left + W - 0.05, y, 0.05, 0.37);
     bar(left + 2.1, y, 0.8 + ((i * 7) % 5) * 0.22, 0.13);
   }
   for (let i = 0; i < switches; i++, y -= 0.48) {
     const on = i % 3 !== 1;
     bar(left, y, 1.3 + ((i * 3) % 4) * 0.2, 0.13);
-    bar(left + W - 0.8, y, 0.8, 0.13);
+    bar(left + W - (on ? 0.8 : 0.42), y, 0.42, 0.13);
     bar(left + W - (on ? 0.36 : 0.8), y, 0.36, 0.3, on ? WARM : undefined);
   }
   for (let i = 0; i < sliders; i++, y -= 0.52) {
     const value = 0.3 + ((i * 5 + fields) % 4) * 0.17;
     bar(left, y, 1.2, 0.13);
-    bar(left + 1.9, y, (W - 1.9) * value, 0.1, WARM);
+    bar(left + 1.9, y, (W - 1.9) * value - 0.1, 0.1, WARM);
     bar(left + 1.9 + (W - 1.9) * value + 0.1, y, (W - 1.9) * (1 - value) - 0.1, 0.06);
     bar(left + 1.9 + (W - 1.9) * value - 0.08, y, 0.16, 0.36);
   }
@@ -296,8 +334,9 @@ export function defects(view: View, fallen: boolean): Shape {
       start.data.set([x + (start.data[o] - x) * 1.45, y + 0.5 + (start.data[o + 1] - y) * 1.45, 1], o);
       for (let c = 7; c < 10; c++) start.data[o + c] *= 1.4;
     } else {
-      const [across, deep] = view.tall ? [(rnd() - 0.5) * view.w * 1.5, -8 + rnd() * 7.5] : [view.w * (0.02 + rnd() * 0.62), -7 + rnd() * 10];
-      start.data.set([across, landing(view) + 0.08 + rnd() * 0.22, deep], o);
+      // Straight down from where it was, into a heap a little narrower than the wall, so it keeps clear of the words.
+      const deep = (view.tall ? -3.2 + rnd() * 3.6 : -2.8 + rnd() * 4) * view.scale;
+      start.data.set([x + (start.data[o] - x) * 0.86 + (rnd() - 0.5) * 0.4 * view.scale, landing(view) + 0.08 + rnd() * rnd() * 0.8 * view.scale, deep], o);
       quat.setFromEuler(euler.set(PI / 2 + (rnd() - 0.5) * 0.5, rnd() * 0.4, rnd() * TAU));
       start.data.set([quat.x, quat.y, quat.z, quat.w], o + 3);
     }
@@ -393,6 +432,19 @@ export function jury(view: View): Shape {
 /** How high the satellites fly over the planet, and where its surface stops, from its centre in its own units. */
 const ORBIT = 3.02;
 const RIM = 1.1;
+/**
+ * The satellites circle the planet like electrons, each the whole way round on an orbit of its own: `way` is where it
+ * is heading when it passes over the top, `off` how far from the pole, `beats` how fast and which way round. The numbers
+ * come from a search for six that never touch in sight and never leave the sky empty; the tests hold them to it.
+ */
+const ORBITS = [
+  { beats: 2, phase: 6.19, way: 0.1, off: -0.2 },
+  { beats: -2, phase: 4.48, way: 0.34, off: 0.3 },
+  { beats: 3, phase: 5.24, way: 1.14, off: 0.17 },
+  { beats: -3, phase: 4.34, way: 1.55, off: -0.05 },
+  { beats: 2, phase: 3.51, way: 2.32, off: 0.06 },
+  { beats: -2, phase: 0.45, way: 3.03, off: 0.24 },
+];
 
 /** A planet that fills the bottom of the screen up to `ceiling`, big enough that where it stops is out of sight. */
 export function planet(view: View, ceiling: number): View {
@@ -402,7 +454,7 @@ export function planet(view: View, ceiling: number): View {
 
 /**
  * CodeAtlas AI: one map of a repository, and six specialists reading it. A globe with satellites around it, or
- * (`horizon`) the top of a planet with the satellites passing over, for when it fills the screen.
+ * (`horizon`) the top of a planet the satellites go all the way round, for when it fills the screen.
  */
 export function atlas(view: View, horizon: boolean): Shape {
   const AGENTS = 72;
@@ -415,9 +467,14 @@ export function atlas(view: View, horizon: boolean): Shape {
   const live = (i: number, time: number): Bar => {
     const part = floor(i / 6) - 5.5;
     if (i < AGENTS && horizon) {
-      const a = ((i % 6) - 2.5) * 0.2 + sin(time * 0.16) * 0.05;
-      const r = ORBIT + sin(time * 0.7 + (i % 6) * 1.7) * 0.02 + part * 0.016;
-      return { at: [sin(a) * r, cos(a) * r, 0.35], size: [0.13, 0.009, 0.13], turn: [0, 0, -a], glow: lamp };
+      const { beats, phase, way, off } = ORBITS[i % 6];
+      const turn = phase + beats * time * 0.23;
+      // Most of the way round is out of sight, so they hurry there and take their time over the top.
+      const a = turn - 0.6 * sin(turn);
+      const r = ORBIT + part * 0.016;
+      const side = cos(a) * sin(off);
+      point.set(sin(a) * cos(way) - side * sin(way), cos(a) * cos(off), sin(a) * sin(way) + side * cos(way));
+      return { at: [point.x * r, point.y * r, point.z * r], size: [0.13, 0.009, 0.13], turn: [Math.atan2(point.z, point.y), 0, -Math.asin(point.x)], glow: lamp };
     }
     if (i < AGENTS) {
       const a = ((i % 6) / 6) * TAU + time * 0.22;
@@ -440,30 +497,42 @@ export function atlas(view: View, horizon: boolean): Shape {
   return pack(Array.from({ length: BARS }, (_, i) => live(i, 0)), { view, live });
 }
 
-/** Noobie: a dial with four levels of risk. The needle is on the newest, riskiest one. */
-export function dial(view: View): Shape {
-  const tiers: Vec[] = [[0.1, 0.85, 0.35], [0.95, 0.8, 0.1], [1, 0.42, 0.05], [1, 0.06, 0.08]];
-  const bars: Bar[] = [];
-  for (let i = 0; i < 600; i++) {
+/** Where the needle stands for an old, safe domain and for a brand-new one, as a share of the dial. */
+const OLD = 0.07;
+const NEW = 0.93;
+const TIERS: Vec[] = [[0.1, 0.85, 0.35], [0.95, 0.8, 0.1], [1, 0.42, 0.05], [1, 0.06, 0.08]];
+
+/** One bar of the dial with its needle at `needle`. The scale is lit up to there. */
+function dialBar(i: number, needle: number): Bar {
+  if (i < 600) {
     const step = i % 100;
     const ring = floor(i / 100);
     const tier = floor(step / 25);
     const a = PI * 1.1 - ((step + 0.5 + tier * 0.6 - 0.9) / 101) * PI * 1.2;
     const r = 2.5 + ring * 0.24;
-    const dim = 0.25 + (ring / 5) * 0.75;
-    bars.push({
+    const power = (0.25 + (ring / 5) * 0.75) * (0.07 + 0.93 * min(1, max(0, needle * 100 - step)));
+    return {
       at: [cos(a) * r, sin(a) * r - 1, 0],
       size: [0.19, 0.075, 0.16 + (tier + 1) * 0.16],
       turn: [0, 0, a],
-      glow: tiers[tier].map((c) => c * dim) as Vec,
-    });
+      glow: TIERS[tier].map((c) => c * power) as Vec,
+    };
   }
-  const a = PI * 1.1 - 0.93 * PI * 1.2;
-  for (let i = 0; i < 75; i++) {
-    const r = 0.1 + (floor(i / 3) / 25) * 2.15;
-    bars.push({ at: [cos(a) * r, sin(a) * r - 1, 0.35 + ((i % 3) - 1) * 0.12], size: [0.075, 0.34 * (1.15 - r / 2.5), 0.1], turn: [0, 0, a] });
-  }
-  return pack(bars, { view });
+  const k = i - 600;
+  const a = PI * 1.1 - needle * PI * 1.2;
+  const r = 0.1 + (floor(k / 3) / 25) * 2.15;
+  return { at: [cos(a) * r, sin(a) * r - 1, 0.35 + ((k % 3) - 1) * 0.12], size: [0.075, 0.34 * (1.15 - r / 2.5), 0.1], turn: [0, 0, a] };
+}
+
+/** Noobie: a dial with four levels of risk. It starts in the green, and (`fresh`) the needle climbs into the red and shakes. */
+export function dial(view: View, fresh: boolean): Shape {
+  const bars = Array.from({ length: BARS }, (_, i) => dialBar(i, fresh ? NEW : OLD));
+  if (!fresh) return pack(bars, { view });
+  return pack(bars, {
+    view,
+    way: (i, u) => dialBar(i, OLD + (NEW - OLD) * u ** 1.5),
+    live: (i, time) => dialBar(i, NEW + (sin(time * 31) + sin(time * 47)) * 0.004),
+  });
 }
 
 /** The way up: three solid steps, one for each line beside them. 13 + 25 + 37 rows of 9 bars is exactly 675. */

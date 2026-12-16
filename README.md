@@ -25,7 +25,8 @@ npm run build    # dist/
 | `src/main.ts` | The scroll loop: page position → place on a timeline, shared by the words and the stage. |
 | `src/shapes.ts` | Every shape the bars take. Pure maths, so the tests can count the bars. |
 | `src/stage.ts` | The WebGL scene: metal, mirror floor, camera, and a lighting plan per shape. |
-| `src/style.css` | Type and layout. |
+| `src/style.css` | Type and layout. The build puts it inside each page (`vite.config.ts`). |
+| `404.html` | What Cloudflare shows for an address that does not exist. |
 
 three.js draws the stage and Lenis smooths the wheel. There is no framework: the content is static.
 

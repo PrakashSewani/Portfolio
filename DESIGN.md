@@ -14,14 +14,14 @@ that keep rebuilding themselves. Each shape has to explain its line, not decorat
 | Speech | a cloud of loose parts | parts that never learned to work together |
 | Eight devices. One panel. | eight panels, pressed into one | a config-driven panel; visitors can switch device |
 | 10% → 85% | a building at night | each lit window is covered code |
-| 675 → 91 | a red wall that falls until 91 are left | one bar per point, counted by the tests |
+| 675 → 91 | a red wall that falls straight down until 91 are left | one bar per point, counted by the tests |
 | NexusRelay | three streams through one gate | one API in front of three providers |
 | Jury Forge | seven slabs around one document | a jury reading a pull request |
-| CodeAtlas AI | a planet filling the screen, six satellites over it (a whole globe on phones and open foldables) | one map, six specialists |
-| Noobie | a four-colour dial | four levels of risk |
-| Class Spy | { } | the CSS behind a class name |
+| CodeAtlas AI | a planet filling the screen, six satellites going round it like electrons (a whole globe on phones and open foldables) | one map, six specialists |
+| Noobie | a four-colour dial whose needle climbs from green to red | four levels of risk: the newer the domain, the redder |
+| Class Spy | `.btn`, which opens into `{ }` with coloured rules inside | hover over a class name, see the CSS behind it |
 | How I got here | three steps | three stages |
-| Contact | YOUR TURN, and the house lights come up | the visitor takes the stand |
+| Contact | YOUR TURN from edge to edge (two lines on phones), and the house lights come up | the visitor takes the stand |
 
 ## Rules
 
@@ -29,7 +29,8 @@ that keep rebuilding themselves. Each shape has to explain its line, not decorat
 2. **Colour is light.** The interface is black, white and grey. Colour only comes from the lamps in
    `MOODS` or from a bar that is switched on.
 3. **The visitor drives.** Everything follows the scroll and runs backwards. The pointer is a torch,
-   a click is a shockwave. Nothing important plays on a timer.
+   a click is a shockwave. One exception: the panel goes through its eight devices by itself until somebody picks one,
+   because people who only scroll would never see it rebuild. It does not do that with reduced motion.
 4. **Nothing invented.** Every number comes from the résumé. 91 bars really stay up.
 5. **The words never wait.** Text paints first and scrolls from the first moment. No preloader.
 6. **Sides have a reason.** Work stays on the right, because the lit wall turns into the red one in place. The

@@ -35,6 +35,7 @@ const beats = $$('.beat').map((el) => {
   return beat;
 });
 const names = beats.flatMap((b) => b.shapes.map((s) => s.name));
+const panel = names.indexOf('one');
 
 // Speeches light up word by word.
 for (const { lit } of beats) {
@@ -101,9 +102,15 @@ function speak(y: number, t: number) {
   });
 }
 
-/** The panel demo: one button per device, the sculpture does the rest. */
+/** The panel demo: one button per device, the sculpture does the rest. It plays by itself until somebody takes over. */
+const demo = { playing: !still, device: 0, due: 0, show: (_: number) => {} };
 function showDevices(count: number, choose: (n: number) => void) {
   const field = document.querySelector<HTMLFieldSetElement>('.devices')!;
+  demo.show = (n) => {
+    demo.device = n % count;
+    buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === demo.device)));
+    choose(demo.device);
+  };
   const buttons = Array.from({ length: count }, (_, n) => {
     const button = document.createElement('button');
     button.type = 'button';
@@ -111,11 +118,12 @@ function showDevices(count: number, choose: (n: number) => void) {
     button.setAttribute('aria-label', `Device ${n + 1}`);
     button.setAttribute('aria-pressed', String(n === 0));
     button.addEventListener('click', () => {
-      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
-      choose(n);
+      demo.playing = false; // Safari does not focus a button that is clicked
+      demo.show(n);
     });
     return button;
   });
+  field.addEventListener('focusin', () => (demo.playing = false));
   field.append(...buttons);
   field.hidden = false;
 }
@@ -162,6 +170,11 @@ function frame(ms: number) {
   speak(scrollY, t);
   root.classList.toggle('at-top', scrollY < screen * 0.6);
   if (!stage) return;
+  if (!demo.playing || Math.abs(t - panel) > 0.02) demo.due = ms + 1400;
+  else if (ms > demo.due) {
+    demo.show(demo.device + 1);
+    demo.due = ms + 2200;
+  }
   const grown = Math.min(full - screen, Math.max(0, innerHeight - screen));
   const house = stage.render(t, dt, ms / 1000, still ? 1 : clamp((ms - lightsUp) / 1800), grown);
   root.classList.toggle('house', house > 0.5);

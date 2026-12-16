@@ -75,14 +75,17 @@ const MOODS: Record<string, Mood> = {
   one: mood({ keyPower: 6, env: 0.8, yaw: -24, pitch: 6, stands: -3.38 }),
   wall: mood({ key: '#8fa8d8', keyPower: 1.2, leftPower: 2, rightPower: 0.6, env: 0.18, yaw: -20, pitch: -2, stands: -3.5 }),
   lit: mood({ key: '#ffd9ae', keyPower: 1.6, leftPower: 2, rightPower: 2, env: 0.28, yaw: 14, pitch: -2, stands: -3.5 }),
-  defects: mood({ key: '#ff3020', keyPower: 1, left: '#ff1a10', leftPower: 3, right: '#ff1a10', rightPower: 2, env: 0.06, yaw: 8, pitch: 3 }),
-  fallen: mood({ keyPower: 7, leftPower: 2, rightPower: 2, env: 0.7, yaw: -14, pitch: 7 }),
+  defects: mood({ key: '#ff3020', keyPower: 1, left: '#ff1a10', leftPower: 3, right: '#ff1a10', rightPower: 2, env: 0.06, yaw: 5, pitch: 5 }),
+  // The same camera as before the fall, so that down is down.
+  fallen: mood({ keyPower: 12, leftPower: 3, rightPower: 3, env: 1.25, yaw: 5, pitch: 5 }),
   rise: mood({ key: '#7f9cff', keyPower: 2, left: '#2446ff', leftPower: 5, right: '#ff8a3c', rightPower: 2, env: 0.25, yaw: 0, pitch: 4 }),
   relay: mood({ keyPower: 3, left: '#2f6bff', leftPower: 7, right: '#8a4dff', rightPower: 5, env: 0.4, yaw: -26, pitch: 9 }),
   jury: mood({ key: '#ffcf8a', keyPower: 6, left: '#ff9d2e', leftPower: 4, right: '#ffb45c', rightPower: 4, env: 0.35, yaw: 6, pitch: 11, stands: -3.32 }),
   atlas: mood({ keyPower: 4, left: '#00d68a', leftPower: 7, right: '#1fa3ff', rightPower: 5, env: 0.45, yaw: 0, pitch: 8 }),
+  calm: mood({ keyPower: 3, left: '#12c96a', leftPower: 5, right: '#1fae8a', rightPower: 4, env: 0.35, yaw: 14, pitch: 4 }),
   dial: mood({ keyPower: 3, left: '#ff2f4e', leftPower: 5, right: '#ff5a2e', rightPower: 4, env: 0.35, yaw: -16, pitch: 4 }),
-  braces: mood({ keyPower: 5, left: '#a64dff', leftPower: 9, right: '#3d6bff', rightPower: 7, env: 0.5, yaw: 22, pitch: 4 }),
+  class: mood({ keyPower: 6, left: '#a64dff', leftPower: 8, right: '#3d6bff', rightPower: 5, env: 0.7, yaw: -18, pitch: 3 }),
+  braces: mood({ keyPower: 5, left: '#a64dff', leftPower: 9, right: '#3d6bff', rightPower: 7, env: 0.5, yaw: 20, pitch: 4 }),
   stairs: mood({ keyPower: 7, leftPower: 4, rightPower: 3, env: 0.6, yaw: -30, pitch: 12, stands: -3.34 }),
   turn: mood({ key: '#ffffff', keyPower: 3, left: '#ffffff', leftPower: 2, right: '#ffffff', rightPower: 2, env: 1, house: 1, yaw: 6, pitch: 1 }),
 };
@@ -166,7 +169,7 @@ function trace(el: HTMLElement, W: number, H: number): [Rect[], number] {
       ctx.fillText(style.textTransform === 'uppercase' ? ch.toUpperCase() : ch, at.left - box.left, baseline);
     });
     return [(baseline - cap * (1 + reach)) * k, (baseline + cap * reach) * k];
-  });
+  }).filter(([top], i, all) => top !== all[i - 1]?.[0]); // two words on one line are cut once
   const { data, width } = ctx.getImageData(0, 0, canvas.width, canvas.height);
   const unit = 10 / H;
   const rects = shapes
@@ -304,7 +307,7 @@ export function createStage(canvas: HTMLCanvasElement, names: string[], frames: 
     const traced = document.querySelector<HTMLElement>(`[data-trace="${name}"]`);
     if (traced) {
       const [rects, cap] = trace(traced, canvas.clientWidth, canvas.clientHeight);
-      return shapes.letters(rects, cap * 0.3);
+      return shapes.letters(rects, cap * 0.3, name === 'braces' ? shapes.rules(rects) : []);
     }
     const spot = place(frames[names.indexOf(name)]);
     const make: Record<string, () => Shape> = {
@@ -319,7 +322,8 @@ export function createStage(canvas: HTMLCanvasElement, names: string[], frames: 
       relay: () => shapes.streams(spot),
       jury: () => shapes.jury(spot),
       atlas: () => shapes.atlas(spot, !view.tall),
-      dial: () => shapes.dial(spot),
+      calm: () => shapes.dial(spot, false),
+      dial: () => shapes.dial(spot, true),
       stairs: () => shapes.stairs(spot),
     };
     return make[name]();
@@ -362,9 +366,9 @@ export function createStage(canvas: HTMLCanvasElement, names: string[], frames: 
   const white = new Color('#f4f4f4');
   const polish = new Color('#050507');
 
-  /** Where a shape wants bar `i` right now. */
+  /** Where a shape wants bar `i` right now. A bar trails a moving target by 1 / pace seconds, so it aims that far ahead. */
   function target(shape: Shape, i: number, clock: number, out: Float32Array) {
-    if (shape.live) shape.live(i, clock, out);
+    if (shape.live) shape.live(i, still ? clock : clock + 1 / pace[i], out);
     else for (let c = 0; c < STRIDE; c++) out[c] = shape.data[i * STRIDE + c];
   }
 
@@ -390,7 +394,8 @@ export function createStage(canvas: HTMLCanvasElement, names: string[], frames: 
     for (let i = 0; i < BARS; i++) {
       const o = i * STRIDE;
       target(A, i, clock, aim);
-      if (f > 0) {
+      if (f > 0 && B.way) B.way(i, f, aim);
+      else if (f > 0) {
         target(B, i, clock, aimB);
         const u = clamp((f - B.order[i] * B.stagger) / (1 - B.stagger));
         const e = B.fall ? u : ease(u);
@@ -408,7 +413,8 @@ export function createStage(canvas: HTMLCanvasElement, names: string[], frames: 
       const tilt = Math.sin(aim[0] * 0.55 - aim[1] * 0.35 - clock * 0.75) * 0.3 * sway + push * 0.7 + wave * 0.9;
       aim[2] += push * 0.75 + wave * 1.3;
 
-      const k = first || still ? 1 : 1 - Math.exp(-dt * pace[i]);
+      // Bars arrive at their own pace, except where they have to stay in one piece, like a needle.
+      const k = first || still ? 1 : 1 - Math.exp(-dt * (B.way ? 14 : pace[i]));
       for (let c = 0; c < STRIDE; c++) now[o + c] += (aim[c] - now[o + c]) * k;
 
       // Rotation: the bar's own, then the tilt about its long axis.
