@@ -217,8 +217,7 @@ h3 {
   transition: opacity 0.3s;
 }
 #contact .giant {
-  margin-top: 0;
-  font-size: min(22vw, 32vh);
+  font-size: min(30vw, 26vh);
 }
 #contact .say {
   width: auto;
@@ -226,28 +225,34 @@ h3 {
 .live :is(.giant, .glyphs) {
   opacity: 0;
 }
+/* Both stand in the same place: one turns into the other. Without the stage only the first one shows. */
 .glyphs {
   position: absolute;
-  right: 12%;
-  top: 14%;
-  font-size: min(34vw, 66vh);
-  font-weight: 600;
+  left: 29.5%;
+  top: 46%;
+  translate: -50% -50%;
+  font-size: min(28vw, 62vh);
+  font-weight: 800;
   line-height: 1;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+.glyphs + .glyphs {
+  opacity: 0;
+  font-weight: 600;
+  letter-spacing: 0;
+  word-spacing: 0.5em;
 }
 
 /* Wide: words on one side, shape on the other, or the shape fills the screen below the words.
    `stacked` is set at the top of index.html; the sculpture goes by it too. */
 :root:not(.stacked) {
   .frame:not(.hero, [data-side='center']) .say {
-    max-width: 44vw;
+    max-width: 40vw;
   }
   [data-side='left'] .say {
     width: min(100%, 24em);
     margin-left: auto;
-  }
-  [data-side='left'] .glyphs {
-    right: auto;
-    left: 12%;
   }
   [data-side='center'] {
     justify-content: flex-start;
@@ -257,6 +262,13 @@ h3 {
   }
   [data-side='center'] .say {
     translate: none;
+  }
+  /* One line, from edge to edge. */
+  #contact .giant {
+    font-size: min(15.4vw, 60vh);
+  }
+  #contact .giant span {
+    display: inline;
   }
 }
 
@@ -353,15 +365,10 @@ h3 {
   .giant {
     font-size: min(19.2vw, 24vh);
   }
-  #contact .giant {
-    margin-top: auto;
-    font-size: min(30vw, 26vh);
-  }
   .glyphs {
-    right: auto;
-    left: 18%;
-    top: 12%;
-    font-size: min(64vw, 34vh);
+    left: 50%;
+    top: 36%;
+    font-size: min(50vw, 30vh);
   }
 }
 
