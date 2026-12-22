@@ -4,7 +4,7 @@
  *
  * Pure maths: no DOM and no renderer, so the tests can count the bars.
  */
-import { Euler, Quaternion, Vector3 } from 'three';
+import { Euler, Matrix4, Quaternion, Vector3 } from 'three';
 
 export const BARS = 675;
 export const KEPT = 91;
@@ -27,6 +27,8 @@ export interface View {
   scale: number;
   /** The words are under the sculpture instead of beside it. */
   tall: boolean;
+  /** The part of the picture the words take, when they stand in the middle of it. */
+  words?: { left: number; right: number; top: number; bottom: number };
 }
 /** A slice of a letter, in world units, by its centre. */
 export interface Rect {
@@ -37,13 +39,13 @@ export interface Rect {
 }
 export interface Shape {
   data: Float32Array;
-  /** 0…1 per bar: who moves first on the way into this shape. */
+  /** 0…1 per bar: who moves first on the way into this shape. Bars with the same number travel as one piece. */
   order: Float32Array;
   /** 0 = all together, near 1 = one at a time. */
   stagger: number;
   /** Drop under gravity instead of gliding. */
   fall?: boolean;
-  /** How much the bars ripple while the shape is at rest. */
+  /** How much the bars ripple while the shape is at rest. Only lettering does. */
   sway: number;
   /** Shapes that keep moving overwrite a bar's target every frame. */
   live?: (i: number, time: number, out: Float32Array) => void;
@@ -51,10 +53,10 @@ export interface Shape {
   way?: (i: number, u: number, out: Float32Array) => void;
 }
 
-export const WARM: Vec = [1, 0.62, 0.28];
+export const WARM: Vec = [1, 0.44, 0.09];
 export const RED: Vec = [0.72, 0.012, 0.01];
 
-const { PI, sin, cos, min, max, floor, sqrt, hypot } = Math;
+const { PI, sin, cos, exp, min, max, floor, sqrt, hypot } = Math;
 const TAU = PI * 2;
 
 /** Seeded, so the page looks the same on every visit and the tests are repeatable. */
@@ -90,6 +92,15 @@ function write(bar: Bar, out: Float32Array, o: number, { x, y, scale: s }: Pick<
   quat.setFromEuler(euler.set(rx, ry, rz));
   out.set([bar.at[0] * s + x, bar.at[1] * s + y, bar.at[2] * s, quat.x, quat.y, quat.z, quat.w], o);
   out.set([bar.size[0] * s, bar.size[1] * s, bar.size[2] * s, ...(bar.glow ?? [0, 0, 0])], o + 7);
+}
+
+/**
+ * Take a bar `k` of the way from where it is to where it should be. The same rotation can be written with either sign,
+ * and the far one would lead through no rotation at all: the bar would tumble for a moment.
+ */
+export function approach(bar: Float32Array, o: number, aim: Float32Array, k: number) {
+  const near = bar[o + 3] * aim[3] + bar[o + 4] * aim[4] + bar[o + 5] * aim[5] + bar[o + 6] * aim[6] < 0 ? -1 : 1;
+  for (let c = 0; c < STRIDE; c++) bar[o + c] += ((c > 2 && c < 7 ? near : 1) * aim[c] - bar[o + c]) * k;
 }
 
 type Options = Partial<Omit<Shape, 'data' | 'live' | 'way'>> & { view?: View; live?: (i: number, time: number) => Bar; way?: (i: number, u: number) => Bar };
@@ -139,20 +150,16 @@ export function slice(ink: (x: number, y: number) => boolean, width: number, lin
 }
 
 /**
- * Letters made of bars, `deep` from front to back. Spare bars go into depth; the last few split the widest slices.
- * `extra` bars come out of the same 675.
+ * Letters made of bars, `deep` from front to back. Every slice is cut into layers, and the bars left over give some
+ * slices one layer more, so that a slice is never cut where it shows. `extra` bars come out of the same 675.
  */
 export function letters(rects: Rect[], deep: number, extra: Bar[] = []): Shape {
   if (!rects.length) throw new Error('nothing to build the letters from');
-  const room = BARS - extra.length;
-  const layers = max(1, floor(room / rects.length));
-  const flat = [...rects];
-  while (flat.length * layers < room - layers + 1) split(flat);
-  const bars: Bar[] = [];
-  for (let l = 0; l < layers; l++) {
-    for (const r of flat) bars.push({ at: [r.x, r.y, (0.5 - (l + 0.5) / layers) * deep], size: [r.w, r.h * 0.8, (deep / layers) * 0.94] });
-  }
-  while (bars.length < room) bars.push({ ...bars[bars.length - flat.length] });
+  const share = (i: number) => floor((i * (BARS - extra.length)) / rects.length);
+  const bars = rects.flatMap(({ x, y, w, h }, i) => {
+    const layers = share(i + 1) - share(i);
+    return Array.from({ length: layers }, (_, l): Bar => ({ at: [x, y, (0.5 - (l + 0.5) / layers) * deep], size: [w, h * 0.8, (deep / layers) * 0.97] }));
+  });
   return pack([...bars, ...extra], { stagger: 0.5, sway: 1 });
 }
 
@@ -163,11 +170,11 @@ export function rules(braces: Rect[]): Bar[] {
   const top = max(...braces.map((r) => r.y));
   const bottom = min(...braces.map((r) => r.y));
   const [w, h] = [right - left, top - bottom];
-  const property: Vec = [0.2, 0.5, 1];
+  const property: Vec = [0.02, 0.26, 1];
   const lines: { name: number; value: number; hue: Vec; swatch?: boolean }[] = [
-    { name: 0.15, value: 0.18, hue: [1, 0.3, 0.62], swatch: true },
+    { name: 0.15, value: 0.18, hue: [1, 0.06, 0.34], swatch: true },
     { name: 0.22, value: 0.12, hue: WARM },
-    { name: 0.1, value: 0.22, hue: [0.25, 1, 0.62], swatch: true },
+    { name: 0.1, value: 0.22, hue: [0, 0.85, 0.36], swatch: true },
     { name: 0.19, value: 0.16, hue: WARM },
   ];
   return lines.flatMap(({ name, value, hue, swatch }, i) => {
@@ -187,62 +194,67 @@ export function rules(braces: Rect[]): Bar[] {
   });
 }
 
-function split(rects: Rect[]) {
-  let widest = 0;
-  rects.forEach((r, i) => r.w > rects[widest].w && (widest = i));
-  const { x, y, w, h } = rects[widest];
-  rects.splice(widest, 1, { x: x - w / 4, y, w: w / 2 - h * 0.12, h }, { x: x + w / 4, y, w: w / 2 - h * 0.12, h });
-}
-
-/** Parts that never learned to work together. They keep clear of the words on the left. */
+/** Parts that never learned to work together. However they turn, they keep clear of the words. */
 export function scatter(view: View): Shape {
   const rnd = random(11);
   const scale = min(1, view.w / 9);
+  const { left, right, top, bottom } = view.words ?? { left: 1, right: -1, top: -1, bottom: 1 };
   const bars = Array.from({ length: BARS }, (): Bar => {
+    const z = -14 + rnd() * 22;
+    const spread = (18.66 - z) / 18.66;
+    const long = (0.35 + rnd() * 1.5) * scale;
+    // Half its own length, and what the camera's turning moves it by.
+    const [aside, over] = [0.13, 0.05].map((turn) => 0.1 + (long / 2 + Math.abs(z) * turn) / spread);
     let x = 0;
     let y = 0;
     do {
-      x = (rnd() - 0.5) * 1.3;
-      y = (rnd() - 0.5) * 1.3;
-    } while (Math.abs(y) < 0.3 && x < 0.52);
-    const z = -14 + rnd() * 22;
-    const spread = (18.66 - z) / 18.66;
+      x = (rnd() - 0.5) * 1.3 * view.w;
+      y = (rnd() - 0.5) * 1.3 * view.h;
+    } while (x > left - aside && x < right + aside && y > bottom - over && y < top + over);
     return {
-      at: [x * view.w * spread, y * view.h * spread, z],
-      size: [(0.35 + rnd() * 1.5) * scale, 0.085 * scale, (0.085 + rnd() * 0.2) * scale],
+      at: [x * spread, y * spread, z],
+      size: [long, 0.085 * scale, (0.085 + rnd() * 0.2) * scale],
       turn: [rnd() * TAU, rnd() * TAU, rnd() * TAU],
     };
   });
-  return pack(bars, { stagger: 0.35, order: ranks(bars.map((b) => hypot(b.at[0], b.at[1]) + rnd() * 4)), sway: 0.6 });
+  const spin = bars.map(() => [rnd() - 0.5, rnd() - 0.5]);
+  const live = (i: number, time: number): Bar => {
+    const [rx, ry, rz] = bars[i].turn!;
+    return { ...bars[i], turn: [rx + time * spin[i][0] * 0.3, ry + time * spin[i][1] * 0.3, rz] };
+  };
+  return pack(bars, { live, stagger: 0.35, order: ranks(bars.map((b) => hypot(b.at[0], b.at[1]) + rnd() * 4)) });
 }
 
-/** One entry per kind of device: what its settings panel needs. The panel is drawn from this. */
-export const DEVICES = [
-  { fields: 3, switches: 2, sliders: 1 },
-  { fields: 1, switches: 4, sliders: 2 },
-  { fields: 4, switches: 1, sliders: 0 },
-  { fields: 0, switches: 3, sliders: 4 },
-  { fields: 2, switches: 0, sliders: 3 },
-  { fields: 1, switches: 6, sliders: 0 },
-  { fields: 2, switches: 3, sliders: 2 },
-  { fields: 0, switches: 1, sliders: 1 },
+/** One entry per kind of device: what its settings panel needs, and the colour of its lamps. The panel is drawn from this. */
+export const DEVICES: { fields: number; switches: number; sliders: number; hue: Vec }[] = [
+  { fields: 3, switches: 2, sliders: 1, hue: [1, 0.4, 0.05] },
+  { fields: 1, switches: 4, sliders: 2, hue: [0.02, 0.24, 1] },
+  { fields: 4, switches: 1, sliders: 0, hue: [0, 0.8, 0.36] },
+  { fields: 0, switches: 3, sliders: 4, hue: [1, 0.05, 0.17] },
+  { fields: 2, switches: 0, sliders: 3, hue: [0.34, 0.08, 1] },
+  { fields: 1, switches: 6, sliders: 0, hue: [0, 0.6, 0.9] },
+  { fields: 2, switches: 3, sliders: 2, hue: [1, 0.17, 0.02] },
+  { fields: 0, switches: 1, sliders: 1, hue: [0.3, 0.85, 0.05] },
 ];
 
 const PER_LAYER = floor(BARS / DEVICES.length);
 
 /**
- * One layer of a panel: 84 bars laid out as a heading, controls, and a chart from the rest. No two may share a spot:
- * their faces would be equally far from the camera and tear.
+ * One layer of a panel: 84 bars laid out as a heading, controls, and a live chart from the rest. No two may share a
+ * spot: their faces would be equally far from the camera and tear.
  */
-function panelLayer({ fields, switches, sliders }: (typeof DEVICES)[number]): Bar[] {
+function panelLayer({ fields, switches, sliders, hue }: (typeof DEVICES)[number]): ((time: number) => Bar)[] {
   const W = 4.7;
   const H = 6.7;
   const left = -W / 2;
-  const out: Bar[] = [];
-  const bar = (x: number, y: number, w: number, h: number, glow?: Vec) => out.push({ at: [x + w / 2, y, 0], size: [w, h, 0.1], glow });
+  const out: ((time: number) => Bar)[] = [];
+  const bar = (x: number, y: number, w: number, h: number, glow?: Vec) => {
+    const part: Bar = { at: [x + w / 2, y, 0], size: [w, h, 0.1], glow };
+    out.push(() => part);
+  };
   let y = H / 2 - 0.2;
   bar(left, y, 2.3, 0.3);
-  bar(left + W - 0.34, y, 0.34, 0.3, WARM);
+  bar(left + W - 0.34, y, 0.34, 0.3, hue);
   y -= 0.62;
   for (let i = 0; i < fields; i++, y -= 0.72) {
     bar(left, y, 1.1 + (i % 2) * 0.35, 0.13);
@@ -256,12 +268,12 @@ function panelLayer({ fields, switches, sliders }: (typeof DEVICES)[number]): Ba
     const on = i % 3 !== 1;
     bar(left, y, 1.3 + ((i * 3) % 4) * 0.2, 0.13);
     bar(left + W - (on ? 0.8 : 0.42), y, 0.42, 0.13);
-    bar(left + W - (on ? 0.36 : 0.8), y, 0.36, 0.3, on ? WARM : undefined);
+    bar(left + W - (on ? 0.36 : 0.8), y, 0.36, 0.3, on ? hue : undefined);
   }
   for (let i = 0; i < sliders; i++, y -= 0.52) {
     const value = 0.3 + ((i * 5 + fields) % 4) * 0.17;
     bar(left, y, 1.2, 0.13);
-    bar(left + 1.9, y, (W - 1.9) * value - 0.1, 0.1, WARM);
+    bar(left + 1.9, y, (W - 1.9) * value - 0.1, 0.1, hue);
     bar(left + 1.9 + (W - 1.9) * value + 0.1, y, (W - 1.9) * (1 - value) - 0.1, 0.06);
     bar(left + 1.9 + (W - 1.9) * value - 0.08, y, 0.16, 0.36);
   }
@@ -271,101 +283,222 @@ function panelLayer({ fields, switches, sliders }: (typeof DEVICES)[number]): Ba
   const pitch = W / columns;
   for (let i = 0; i < columns; i++) {
     const u = i / columns;
-    const h = tall * (0.3 + 0.26 * sin(u * 7 + fields) + 0.16 * sin(u * 17 + switches) + 0.22 * u);
-    out.push({ at: [left + (i + 0.5) * pitch, floorY + max(0.12, h) / 2, 0], size: [pitch * 0.62, max(0.12, h), 0.1] });
+    out.push((time) => {
+      const reading = 0.3 + 0.26 * sin(u * 7 + fields + time * 0.9) + 0.16 * sin(u * 17 + switches + time * 1.7) + 0.22 * u;
+      const h = max(0.12, tall * reading);
+      return { at: [left + (i + 0.5) * pitch, floorY + h / 2, 0], size: [pitch * 0.62, h, 0.1], glow: hue.map((c) => c * 0.05 + c * max(0, reading) ** 3 * 0.9) as Vec };
+    });
   }
   return out;
 }
 
 /** Eight different panels side by side, or (with `device`) eight layers pressed into one. */
 export function panels(view: View, device?: number): Shape {
-  const narrow = view.tall;
-  const bars = DEVICES.flatMap((_, l) => {
-    const layer = panelLayer(DEVICES[device ?? l]);
-    if (device !== undefined) return layer.map((b): Bar => ({ ...b, at: [b.at[0], b.at[1], 0.7 - l * 0.2], size: [b.size[0], b.size[1], 0.17], glow: l ? undefined : b.glow }));
-    const k = narrow ? 0.34 : 0.37;
-    const x = ((l % 4) - 1.5) * (narrow ? 1.9 : 2.02) + (narrow ? 0 : 0.35);
-    const y = (0.5 - floor(l / 4)) * 3.4;
-    const face = ((l % 4) - 1.5) * -0.16;
-    return layer.map((b): Bar => ({ at: [b.at[0] * k * cos(face) + x, b.at[1] * k + y, -b.at[0] * k * sin(face)], size: [b.size[0] * k, max(0.042, b.size[1] * k * 1.25), 0.12], turn: [0, face, 0], glow: b.glow }));
-  });
-  // Eight layers of 84 leave three bars over; they double up the heading so that every layer matches.
-  while (bars.length < BARS) bars.push({ ...bars[0] });
-  return pack(bars, { view, stagger: device === undefined ? 0.5 : 0.3 });
+  const layers = DEVICES.map((own) => panelLayer(device === undefined ? own : DEVICES[device]));
+  const k = view.tall ? 0.34 : 0.37;
+  // Eight layers of 84 leave three bars over; they double up the first three of the front layer.
+  const layerOf = (i: number) => floor(i / PER_LAYER) % 8;
+  const live = (i: number, time: number): Bar => {
+    const l = layerOf(i);
+    const { at: [x, y], size: [w, h], glow } = layers[l][i % PER_LAYER](time);
+    if (device !== undefined) return { at: [x, y, 0.6 - l * 0.16], size: [w, h, 0.135], glow: l ? undefined : glow };
+    const column = (l % 4) - 1.5;
+    const face = column * -0.16;
+    return {
+      at: [x * k * cos(face) + column * (view.tall ? 1.9 : 2.02) + (view.tall ? 0 : 0.35), y * k + (0.5 - floor(l / 4)) * 3.4, -x * k * sin(face)],
+      size: [w * k, max(0.042, h * k), 0.12],
+      turn: [0, face, 0],
+      glow,
+    };
+  };
+  const bars = Array.from({ length: BARS }, (_, i) => live(i, 0));
+  // One after the other, each from the top down.
+  if (device === undefined) return pack(bars, { view, live, stagger: 0.6, order: ranks(bars.map((_, i) => layerOf(i) * 0.5 - layers[layerOf(i)][i % PER_LAYER](0).at[1])) });
+  // Each panel comes over in one piece and docks, the back one first.
+  return pack(bars, { view, live, stagger: 0.62, order: Float32Array.from(bars, (_, i) => 1 - layerOf(i) / 7) });
 }
 
 const COLS = 27;
 const ROWS = BARS / COLS;
 
 /** A lamp's colour: `power` is how bright, `tone` runs from amber to white. */
-const lamp = (power: number, tone: number): Vec => [power, power * (0.5 + tone * 0.24), power * (0.16 + tone * 0.3)];
+const lamp = (power: number, tone: number): Vec => [power, power * (0.4 + tone * 0.26), power * (0.08 + tone * 0.3)];
 
-/** A building at night. `lit` is the share of windows with the light on. */
+/** A building at night. `lit` is the share of windows with the light on. It goes up floor by floor; the lights come on in any order. */
 export function wall(view: View, lit: number): Shape {
   const rnd = random(23);
-  const order = ranks(Array.from({ length: BARS }, rnd));
+  const lucky = ranks(Array.from({ length: BARS }, rnd));
   const pitch = view.tall ? 0.285 : 0.33;
-  const bars = Array.from({ length: BARS }, (_, i): Bar => {
-    const on = order[i] < lit;
-    return {
-      at: [((i % COLS) - (COLS - 1) / 2) * pitch, ((ROWS - 1) / 2 - floor(i / COLS)) * 0.27, 0],
-      size: [pitch - 0.045, 0.19, 0.34],
-      glow: on ? lamp(0.42 + rnd() * 0.58, rnd()) : undefined,
-    };
+  const bars = Array.from({ length: BARS }, (_, i): Bar => ({
+    at: [((i % COLS) - (COLS - 1) / 2) * pitch, ((ROWS - 1) / 2 - floor(i / COLS)) * 0.27, 0],
+    size: [pitch - 0.045, 0.19, 0.34],
+    glow: lucky[i] < lit ? lamp(0.2 + rnd() ** 1.6 * 0.85, rnd()) : undefined,
+  }));
+  // The tests never stop running: a brighter band passes over the windows that are on.
+  const live = (i: number, time: number): Bar => {
+    const { at, size, glow } = bars[i];
+    if (!glow) return bars[i];
+    const from = at[0] + at[1] * 0.35 - (((time * 2.2) % 15) - 7.5);
+    const power = 0.85 + 0.8 * exp(-from * from * 1.1);
+    return { at, size, glow: glow.map((c) => c * power) as Vec };
+  };
+  const goesUp = lit < 0.5;
+  return pack(bars, { view, live, order: goesUp ? ranks(bars.map((b) => b.at[1] + rnd() * 1.2)) : lucky, stagger: goesUp ? 0.7 : 0.96 });
+}
+
+/**
+ * Let boxes fall into a heap, one after the other. Each comes down flat on one of its sides, on whatever lies there
+ * already, in the lowest of a few places it could go: so none of them sinks into another or hangs in the air.
+ */
+function heap(xs: number[], [w, h, d]: Vec, near: number, far: number, rnd: () => number) {
+  // Flat, on its long side, or on its end: what it covers, how high it is, and the turn that puts it there.
+  const sides = [
+    { a: w, b: d, up: h, roll: new Quaternion() },
+    { a: h, b: d, up: w, roll: new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), PI / 2) },
+    { a: w, b: h, up: d, roll: new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), PI / 2) },
+  ];
+  interface Box { x: number; z: number; c: number; s: number; side: (typeof sides)[number]; yaw: number; base: number; hold: number }
+  /** How far `q` reaches over `p`, seen from above and measured along the sides of `p`. Below zero there is a gap. */
+  const reach = (dx: number, dz: number, p: Box, q: Box) => {
+    const [c, s] = [Math.abs(p.c * q.c + p.s * q.s), Math.abs(p.c * q.s - p.s * q.c)];
+    return min((p.side.a + q.side.a * c + q.side.b * s) / 2 - Math.abs(dx * p.c - dz * p.s), (p.side.b + q.side.a * s + q.side.b * c) / 2 - Math.abs(dx * p.s + dz * p.c));
+  };
+  /** A box that is held by a sliver looks as if it hangs in the air. */
+  const cost = ({ base, hold }: Box) => base + (base && hold < 0.05 ? 0.3 : 0);
+  // Sorted into strips half a unit wide, which is more than any box: only the next strip on either side can matter.
+  const strips = Array.from({ length: 40 }, (): Box[] => []);
+  const strip = (x: number) => floor(x * 2) + 20;
+  return xs.map((middle) => {
+    let best: Box | undefined;
+    for (let tries = 0; tries < 10; tries++) {
+      const yaw = rnd() * PI;
+      const box = { x: middle + (rnd() - 0.5) * 0.5, z: near + ((rnd() + rnd()) / 2) * (far - near), c: cos(yaw), s: sin(yaw), side: sides[floor(rnd() ** 1.6 * 3)], yaw, base: 0, hold: 0 };
+      for (let k = strip(box.x) - 1; k <= strip(box.x) + 1; k++) for (const other of strips[k]) {
+        const dx = other.x - box.x;
+        const dz = other.z - box.z;
+        const top = other.base + other.side.up;
+        if (top < box.base) continue;
+        const hold = min(reach(dx, dz, box, other), reach(dx, dz, other, box));
+        if (hold < 0.002) continue;
+        box.hold = top > box.base ? hold : max(hold, box.hold);
+        box.base = top;
+      }
+      if (!best || cost(box) < cost(best)) best = box;
+    }
+    const { x, z, yaw, side, base } = best!;
+    strips[strip(x)].push(best!);
+    return { at: [x, base + side.up / 2, z] as Vec, turn: new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), yaw).multiply(side.roll) };
   });
-  return pack(bars, { view, order, stagger: 0.96 });
 }
 
 /** The wall with one red bar per defect; `fallen` is the same wall once only 91 are left. */
 export function defects(view: View, fallen: boolean): Shape {
   const rnd = random(31);
+  const fromMiddle = (i: number) => hypot((i % COLS) - 13, floor(i / COLS) - 12);
   const keep = (i: number) => Math.abs((i % COLS) - 13) <= 6 && Math.abs(floor(i / COLS) - 12) <= 3;
-  const start = wall(view, 0);
-  const order = ranks(
-    Array.from({ length: BARS }, (_, i) => (keep(i) ? 99 : 3 - hypot((i % COLS) - 13, floor(i / COLS) - 12) * 0.12 + rnd() * 1.6)),
-  );
-  const { x, y } = view;
+  const { data } = wall(view, 0);
+  const { x, y, scale } = view;
+  if (!fallen) {
+    for (let i = 0; i < BARS; i++) data.set(RED, i * STRIDE + 10);
+    // The alarm: red spreads from the middle, and keeps beating.
+    return {
+      data,
+      order: ranks(Array.from({ length: BARS }, (_, i) => fromMiddle(i) + rnd() * 2)),
+      stagger: 0.7,
+      sway: 0,
+      live: (i, time, out) => {
+        out.set(data.subarray(i * STRIDE, (i + 1) * STRIDE));
+        const beat = 1 + 0.35 * sin(time * 2.6 - fromMiddle(i) * 0.4);
+        for (let c = 10; c < 13; c++) out[c] *= beat;
+      },
+    };
+  }
+  const order = ranks(Array.from({ length: BARS }, (_, i) => (keep(i) ? 99 : 3 - fromMiddle(i) * 0.12 + rnd() * 1.6)));
+  const falling = Array.from(order, (_, i) => i).filter((i) => !keep(i)).sort((a, b) => order[a] - order[b]);
+  const [near, far] = view.tall ? [0.4, -3.2] : [1.2, -2.8];
+  // Straight down from where it was, into a heap a little narrower than the wall, so it keeps clear of the words.
+  const places = heap(falling.map((i) => ((data[i * STRIDE] - x) / scale) * 0.86), [...data.subarray(7, 10)].map((side) => side / scale) as Vec, near, far, rnd);
+  falling.forEach((i, n) => {
+    const { at, turn } = places[n];
+    data.set([x + at[0] * scale, landing(view) + at[1] * scale, at[2] * scale, turn.x, turn.y, turn.z, turn.w], i * STRIDE);
+  });
   for (let i = 0; i < BARS; i++) {
     const o = i * STRIDE;
-    if (!fallen) {
-      start.data.set(RED, o + 10);
-    } else if (keep(i)) {
-      // The ones that stay step forward.
-      start.data.set([x + (start.data[o] - x) * 1.45, y + 0.5 + (start.data[o + 1] - y) * 1.45, 1], o);
-      for (let c = 7; c < 10; c++) start.data[o + c] *= 1.4;
-    } else {
-      // Straight down from where it was, into a heap a little narrower than the wall, so it keeps clear of the words.
-      const deep = (view.tall ? -3.2 + rnd() * 3.6 : -2.8 + rnd() * 4) * view.scale;
-      start.data.set([x + (start.data[o] - x) * 0.86 + (rnd() - 0.5) * 0.4 * view.scale, landing(view) + 0.08 + rnd() * rnd() * 0.8 * view.scale, deep], o);
-      quat.setFromEuler(euler.set(PI / 2 + (rnd() - 0.5) * 0.5, rnd() * 0.4, rnd() * TAU));
-      start.data.set([quat.x, quat.y, quat.z, quat.w], o + 3);
-    }
+    if (!keep(i)) continue;
+    // The ones that stay step forward, into a calmer light.
+    data.set([x + (data[o] - x) * 1.45, y + 0.5 + (data[o + 1] - y) * 1.45, 1], o);
+    for (let c = 7; c < 10; c++) data[o + c] *= 1.4;
+    data.set([0.28, 0.3, 0.34], o + 10);
   }
-  return { ...start, order, stagger: fallen ? 0.82 : 0.4, fall: fallen };
+  return { data, order, stagger: 0.82, sway: 0, fall: true };
 }
 
-/** After hours: the fallen bars drift back up. */
-export function rise(view: View): Shape {
+/** After hours: a house at night with one window still lit, built from the bars that fell. */
+export function home(view: View): Shape {
+  const [W, D, WALL, ROOF] = [5.4, 3.8, 3.2, 2.6]; // how wide, how deep, how high the walls, and the roof above them
+  const BASE = -3.3;
+  const ROW = 0.2;
+  const BOARD = 0.95;
   const rnd = random(43);
-  const seeds = Array.from({ length: BARS }, () => [rnd(), rnd(), rnd(), rnd()]);
+  const bars: Bar[] = [];
+  /** A row of boards. The joints of every other row are half a board further, the way a carpenter does it. */
+  const boards = (from: number, to: number, row: number, put: (middle: number, long: number) => Bar) => {
+    const cuts = [from];
+    for (let at = from + BOARD * (row % 2 ? 0.5 : 1); at < to - BOARD * 0.3; at += BOARD) cuts.push(at);
+    [...cuts.slice(1), to].forEach((end, i) => bars.push(put((cuts[i] + end) / 2, end - cuts[i] - 0.03)));
+  };
+  const front = (y: number, z: number) => (x: number, long: number): Bar => ({ at: [x, y, z], size: [long, 0.16, 0.1] });
+  const door = { left: -1.9, right: -0.8, low: 0, high: 2.2 };
+  const pane = { left: 0.45, right: 1.95, low: 1.2, high: 2.6 };
+  for (let row = 0; row < WALL / ROW; row++) {
+    const up = (row + 0.5) * ROW;
+    let from = -W / 2;
+    for (const gap of [door, pane, { left: W / 2, right: 0, low: 0, high: WALL }]) {
+      if (up < gap.low || up > gap.high) continue;
+      boards(from, gap.left, row, front(BASE + up, D / 2));
+      from = gap.right;
+    }
+    boards(-W / 2, W / 2, row, front(BASE + up, -D / 2));
+    for (const side of [-1, 1]) boards(0.05 - D / 2, D / 2 - 0.05, row, (z, long) => ({ at: [side * (W / 2 - 0.05), BASE + up, z], size: [0.1, 0.16, long] }));
+  }
+  for (let row = 0; row < ROOF / ROW - 1; row++) {
+    const half = (W / 2) * (1 - ((row + 1) * ROW) / ROOF);
+    for (const z of [D / 2, -D / 2]) boards(-half, half, row, front(BASE + WALL + (row + 0.5) * ROW, z));
+  }
+  const slope = Math.atan2(ROOF, W / 2);
+  for (let row = 0; row < 21; row++) {
+    const down = (row + 0.5) * ROW;
+    for (const side of [-1, 1]) {
+      const [x, y] = [side * (down * cos(slope) + 0.09 * sin(slope)), BASE + WALL + ROOF - down * sin(slope) + 0.09 * cos(slope)];
+      boards(-D / 2 - 0.3, D / 2 + 0.3, row, (z, long) => ({ at: [x, y, z], size: [0.185, 0.07, long], turn: [0, 0, -side * slope] }));
+    }
+  }
+  boards(-D / 2 - 0.3, D / 2 + 0.3, 0, (z, long) => ({ at: [0, BASE + WALL + ROOF + 0.13, z], size: [0.24, 0.07, long] }));
+  for (let k = 0; k < 9; k++) bars.push({ at: [-1.25, 1.1 + k * 0.22, -0.7], size: [0.56, 0.2, 0.56] });
+  for (let k = 0; k < 5; k++) bars.push({ at: [door.left + 0.11 + k * 0.22, BASE + 1.09, D / 2 - 0.04], size: [0.2, 2.16, 0.06] });
+  bars.push({ at: [(door.left + door.right) / 2, BASE + 0.06, D / 2 + 0.35], size: [1.4, 0.12, 0.56] });
+  bars.push({ at: [(pane.left + pane.right) / 2, BASE + pane.low - 0.06, D / 2 + 0.08], size: [1.74, 0.08, 0.24] });
+  const built = bars.length;
+  for (const x of [0.795, 1.605]) for (const up of [1.52, 2.28]) bars.push({ at: [x, BASE + up, D / 2 - 0.02], size: [0.69, 0.64, 0.05], glow: [1.1, 0.5, 0.1] });
+  const lit = bars.length;
+  // What is left goes up the chimney.
+  const sparks = Array.from({ length: BARS - lit }, () => [rnd(), rnd(), rnd()]);
   const live = (i: number, time: number): Bar => {
-    const [a, b, c, d] = seeds[i];
-    const z = -12 + c * 16;
-    const spread = (18.66 - z) / 18.66;
-    const u = (b + time * (0.012 + d * 0.02)) % 1;
-    const x = (a - 0.5) * view.w * 1.25;
-    const y = FLOOR / spread + u * (view.h + 4);
-    // They shrink away as they pass behind the words, which sit in the middle, towards the left on a wide screen.
-    const clear = !view.tall && x > view.w * 0.2 ? 1 : min(1, max(0, (Math.abs(y) - 0.7) / 0.9));
-    const size = min(1, u * 6, (1 - u) * 6) * clear;
+    if (i < lit) return bars[i];
+    const [a, b, c] = sparks[i - lit];
+    const u = (a + time * (0.07 + b * 0.05)) % 1;
+    const size = 0.085 * min(1, u * 8) * (1 - u) * (0.6 + c * 0.6);
+    const heat = 1.2 * (1 - u);
     return {
-      at: [x * spread, y * spread, z],
-      size: [(0.2 + d * 0.5) * size, 0.07 * size, 0.07 * size],
-      turn: [0, a * TAU + time * 0.15, (d - 0.5) * 0.7],
-      glow: d > 0.72 ? [WARM[0] * 0.9, WARM[1] * 0.9, WARM[2] * 0.9] : undefined,
+      at: [-1.25 + sin(u * 5 + b * TAU) * (0.1 + u * 0.4) + u * 0.4, 3 + u * 2, -0.7 + cos(u * 4 + c * TAU) * (0.1 + u * 0.4)],
+      size: [size, size, size],
+      turn: [time * (b + 0.4), a * TAU, 0],
+      glow: [heat, heat * 0.36, heat * 0.05],
     };
   };
-  return pack(seeds.map((_, i) => live(i, 0)), { live });
+  // From the ground up. The light goes on last.
+  const order = ranks(Array.from({ length: BARS }, (_, i) => (i < built ? bars[i].at[1] + rnd() * 0.5 : i < lit ? 20 : 10)));
+  return pack(Array.from({ length: BARS }, (_, i) => live(i, 0)), { view, live, order, stagger: 0.75 });
 }
 
 /** NexusRelay: three providers' traffic goes through one gate and leaves as a single stream. */
@@ -373,11 +506,13 @@ export function streams(view: View): Shape {
   const GATE = 75;
   const rnd = random(53);
   const jitter = Array.from({ length: BARS }, () => [rnd(), rnd() * TAU, rnd()]);
-  const hues: Vec[] = [[0.16, 0.42, 1], [0.1, 0.85, 0.75], [0.62, 0.3, 1]];
+  const hues: Vec[] = [[0.02, 0.2, 1], [0, 0.8, 0.5], [0.34, 0.07, 1]];
   const live = (i: number, time: number): Bar => {
     if (i < GATE) {
       const a = (i / GATE) * TAU;
-      return { at: [0, cos(a) * 1.55, sin(a) * 1.55], size: [0.75, 0.1, 0.1], turn: [-a, 0, 0] };
+      // Two lights run round the gate: everything that goes through is checked.
+      const check = max(0, cos(a * 2 - time * 3.2)) ** 24;
+      return { at: [0, cos(a) * 1.55, sin(a) * 1.55], size: [0.75, 0.1, 0.1], turn: [-a, 0, 0], glow: [check * 0.7, check * 0.85, check] };
     }
     const [radius, angle, phase] = jitter[i];
     const lane = i % 3;
@@ -392,10 +527,11 @@ export function streams(view: View): Shape {
       at: [x, (1 - lane) * 2.35 * open + cos(angle) * r, sin(angle) * r + (lane === 1 ? 1 : -0.4) * open],
       size: [0.42 * size, 0.055 * size, 0.055 * size],
       turn: [0, 0, (lane - 1) * 0.62 * sin(min(1, max(0, (x + 3.5) / 3.3)) * PI)],
-      glow: hue.map((c) => c + (1 - c) * past) as Vec,
+      glow: hue.map((c) => c + (0.85 - c) * past) as Vec,
     };
   };
-  return pack(jitter.map((_, i) => live(i, 0)), { view, live });
+  // The gate first, then the traffic, from the providers' side.
+  return pack(jitter.map((_, i) => live(i, 0)), { view, live, stagger: 0.6, order: ranks(jitter.map(([, , phase], i) => (i < GATE ? i / GATE - 1 : phase * 2))) });
 }
 
 const smooth = (u: number) => {
@@ -403,30 +539,54 @@ const smooth = (u: number) => {
   return c * c * (3 - 2 * c);
 };
 
-/** Jury Forge: seven reviewers standing around one pull request. */
+/** Jury Forge: seven reviewers standing around one pull request, reading it line by line until they agree. */
 export function jury(view: View): Shape {
-  const bars: Bar[] = [];
-  for (let j = 0; j < 7; j++) {
-    const a = PI + ((j + 0.5) / 7) * PI;
-    const x = cos(a) * 3.55;
-    const z = sin(a) * 3.3 + 0.6;
-    const turn = PI / 2 - a + PI;
-    for (let k = 0; k < 90; k++) {
-      const layer = (k % 3) - 1;
-      bars.push({
-        at: [x + sin(turn) * layer * 0.2, -3.2 + floor(k / 3) * 0.205, z + cos(turn) * layer * 0.2],
-        size: [0.95, 0.15, 0.17],
-        turn: [0, turn, 0],
-      });
-    }
-  }
+  const JURORS = 7;
+  const HEIGHT = 30;
+  const LINES = 15;
+  const seated = JURORS * HEIGHT * 3;
   const rnd = random(61);
-  for (let k = 0; k < 45; k++) {
-    const row = floor(k / 3);
-    const w = 0.2 + rnd() * 0.42;
-    bars.push({ at: [((k % 3) - 1) * 0.72, 1.1 - row * 0.27, 1.6], size: [w, 0.1, 0.08], glow: [1, 0.72, 0.3] });
-  }
-  return pack(bars, { view });
+  // Every line starts with its mark and has two words. White stays, red goes, green is new.
+  const lines = [...'  --+++  -++ + '].map((kind) => {
+    const first = 0.35 + rnd() * 0.75;
+    return {
+      hue: ({ '-': [1, 0.05, 0.06], '+': [0.02, 0.85, 0.26] } as Record<string, Vec>)[kind] ?? [0.8, 0.8, 0.8],
+      words: [[-1.2, 0.09], [-1, first], [first - 0.9, 0.25 + rnd() * (1.75 - first)]],
+    };
+  });
+  const live = (i: number, time: number): Bar => {
+    // Seven seconds to read it, then the verdict goes round, and then the next one.
+    const round = time % 10;
+    const line = 1.1 - (round / 7) * LINES * 0.27;
+    const clear = 1 - smooth((round - 8.8) / 1);
+    if (i >= seated) {
+      const k = i - seated;
+      const y = 1.1 - floor(k / 3) * 0.27;
+      const read = 0.2 + 0.4 * smooth((y - line) / 0.27) * clear + 1.1 * exp(-(((y - line) / 0.2) ** 2));
+      const { hue, words } = lines[floor(k / 3)];
+      const [from, long] = words[k % 3];
+      return { at: [from + long / 2, y, 1.6], size: [long, 0.13, 0.08], glow: hue.map((c) => c * read) as Vec };
+    }
+    const j = floor(i / (HEIGHT * 3));
+    const row = floor((i % (HEIGHT * 3)) / 3);
+    const layer = (i % 3) - 1;
+    const a = PI + ((j + 0.5) / JURORS) * PI;
+    const turn = PI / 2 - a + PI;
+    const y = -3.2 + row * 0.205;
+    // Their eyes follow the line, not all of them equally fast. The verdict runs up through one after the other.
+    const eyes = 0.6 * exp(-(((y - line - ((j * 3) % JURORS) * 0.07) / 0.17) ** 2));
+    const verdict = 0.9 * exp(-(((row - (round - 7.3 - j * 0.13) * 34) / 2.6) ** 2));
+    const glow = eyes + verdict;
+    return {
+      at: [cos(a) * 3.55 + sin(turn) * layer * 0.2, y, sin(a) * 3.3 + 0.6 + cos(turn) * layer * 0.2],
+      size: [0.95, 0.15, 0.17],
+      turn: [0, turn, 0],
+      glow: [glow, glow * 0.42, glow * 0.07],
+    };
+  };
+  // One juror after the other stands up. The document comes last.
+  const order = ranks(Array.from({ length: BARS }, (_, i) => (i < seated ? floor(i / 90) * 14 + floor((i % 90) / 3) : 130 + (i - seated) / 3)));
+  return pack(Array.from(order, (_, i) => live(i, 0)), { view, live, order, stagger: 0.72 });
 }
 
 /** How high the satellites fly over the planet, and where its surface stops, from its centre in its own units. */
@@ -452,55 +612,91 @@ export function planet(view: View, ceiling: number): View {
   return { ...view, x: 0, y: ceiling - ORBIT * scale, scale };
 }
 
+const AGENTS = 6;
+const PARTS = 12;
+/** Where satellite `j` is, from the centre: high over the planet, or circling the whole globe. */
+function satellite(j: number, time: number, horizon: boolean, out: Vector3) {
+  if (!horizon) {
+    const a = (j / AGENTS) * TAU + time * 0.22;
+    return out.set(cos(a), sin(a) * (j % 2 ? 0.5 : -0.5), sin(a)).multiplyScalar(3.5);
+  }
+  const { beats, phase, way, off } = ORBITS[j];
+  const turn = phase + beats * time * 0.23;
+  // Most of the way round is out of sight, so they hurry there and take their time over the top.
+  const a = turn - 0.6 * sin(turn);
+  const side = cos(a) * sin(off);
+  return out.set(sin(a) * cos(way) - side * sin(way), cos(a) * cos(off), sin(a) * sin(way) + side * cos(way)).multiplyScalar(ORBIT);
+}
+
 /**
  * CodeAtlas AI: one map of a repository, and six specialists reading it. A globe with satellites around it, or
  * (`horizon`) the top of a planet the satellites go all the way round, for when it fills the screen.
  */
 export function atlas(view: View, horizon: boolean): Shape {
-  const AGENTS = 72;
   const R = 2.75;
-  const lamp: Vec = [0.25, 1, 0.62];
-  const point = new Vector3();
+  const crew = AGENTS * PARTS;
+  const lamp: Vec = [0.03, 1, 0.36];
   const spin = new Quaternion();
+  const [point, ahead, out, side] = [new Vector3(), new Vector3(), new Vector3(), new Vector3()];
+  const frame = new Matrix4();
   // The globe leans like the Earth does. The planet must not: leaning would turn the side where it stops into view.
   const up = horizon ? new Vector3(0, 1, 0) : new Vector3(0.16, 1, 0.1).normalize();
+  /** Where the camera is, seen from the centre: a satellite is gone while it is behind the planet, which has gaps. */
+  const eye = horizon ? new Vector3(0, 3.7, 5.7) : new Vector3(0, 4.6, 33);
+  /** Where each satellite's light falls, now and a moment ago: they leave a trail on what they have read. */
+  const TRAIL = 5;
+  const beams = Array.from({ length: AGENTS * TRAIL }, () => new Vector3());
   const live = (i: number, time: number): Bar => {
-    const part = floor(i / 6) - 5.5;
-    if (i < AGENTS && horizon) {
-      const { beats, phase, way, off } = ORBITS[i % 6];
-      const turn = phase + beats * time * 0.23;
-      // Most of the way round is out of sight, so they hurry there and take their time over the top.
-      const a = turn - 0.6 * sin(turn);
-      const r = ORBIT + part * 0.016;
-      const side = cos(a) * sin(off);
-      point.set(sin(a) * cos(way) - side * sin(way), cos(a) * cos(off), sin(a) * sin(way) + side * cos(way));
-      return { at: [point.x * r, point.y * r, point.z * r], size: [0.13, 0.009, 0.13], turn: [Math.atan2(point.z, point.y), 0, -Math.asin(point.x)], glow: lamp };
-    }
-    if (i < AGENTS) {
-      const a = ((i % 6) / 6) * TAU + time * 0.22;
-      const tilt = (i % 6) % 2 ? 0.5 : -0.5;
-      return { at: [cos(a) * 3.9, sin(a) * 3.9 * tilt + part * 0.06, sin(a) * 3.9], size: [0.36, 0.04, 0.36], turn: [0, -a, 0], glow: lamp };
+    // Bars are asked for in order, so the first one is the moment to work out what they all need.
+    if (i === 0) beams.forEach((beam, n) => satellite(n % AGENTS, time - floor(n / AGENTS) * 0.42, horizon, beam).normalize());
+    if (i < crew) {
+      const j = i % AGENTS;
+      const part = floor(i / AGENTS);
+      satellite(j, time, horizon, point);
+      satellite(j, time + 0.02, horizon, ahead).sub(point);
+      out.copy(point).normalize();
+      side.crossVectors(out, ahead).normalize();
+      euler.setFromRotationMatrix(frame.makeBasis(side, out, ahead.crossVectors(side, out)));
+      // Two bars are the body, and the other ten are its wings.
+      const wing = part < 2 ? 0 : (part % 2 ? 1 : -1) * (0.038 + floor((part - 2) / 2) * 0.0195);
+      const away = ahead.subVectors(eye, point).normalize().dot(point);
+      const k = (horizon ? 1 : 2.9) * (away > 0 ? 1 : smooth((sqrt(point.lengthSq() - away * away) - R + 0.1) / 0.25));
+      point.addScaledVector(side, wing * k).addScaledVector(out, part === 1 ? 0.02 * k : 0);
+      return {
+        at: [point.x, point.y, point.z],
+        size: part < 2 ? [0.036 * k, (0.036 - part * 0.02) * k, (0.05 - part * 0.02) * k] : [0.0155 * k, 0.005 * k, 0.062 * k],
+        turn: [euler.x, euler.y, euler.z],
+        glow: part < 2 ? [0.5, 1.5, 1] : [0, 0.9, 0.38],
+      };
     }
     // Spread evenly over the globe, or over just the part of it that is in sight.
-    const k = i - AGENTS;
-    const v = 1 - ((horizon ? 0.6 : 2) * (k + 0.5)) / (BARS - AGENTS);
+    const k = i - crew;
+    const v = 1 - ((horizon ? 0.6 : 2) * (k + 0.5)) / (BARS - crew);
     const ring = sqrt(1 - v * v);
     const lon = k * PI * (3 - sqrt(5));
-    point.set(cos(lon) * ring * R, v * R, sin(lon) * ring * R);
-    point.applyQuaternion(spin.setFromAxisAngle(up, time * (horizon ? 0.035 : 0.12)));
+    point.set(cos(lon) * ring, v, sin(lon) * ring).applyQuaternion(spin.setFromAxisAngle(up, time * (horizon ? 0.035 : 0.12)));
+    let light = 0;
+    beams.forEach((beam, n) => (light = max(light, exp((beam.dot(point) - 1) * (horizon ? 170 : 40)) * (1 - floor(n / AGENTS) / TRAIL) ** 1.5)));
     return {
-      at: [point.x, point.y, point.z],
+      at: [point.x * R, point.y * R, point.z * R],
       size: horizon ? [0.33, 0.052, 0.075] : [0.5, 0.075, 0.1],
       turn: [0, PI / 2 - Math.atan2(point.z, point.x), 0],
+      glow: lamp.map((c) => c * light * 0.8) as Vec,
     };
   };
-  return pack(Array.from({ length: BARS }, (_, i) => live(i, 0)), { view, live });
+  return pack(Array.from({ length: BARS }, (_, i) => live(i, 0)), {
+    view,
+    live,
+    // It grows from the pole down, and then they come to read it.
+    order: ranks(Array.from({ length: BARS }, (_, i) => (i < crew ? BARS + (i % AGENTS) : i))),
+    stagger: 0.6,
+  });
 }
 
 /** Where the needle stands for an old, safe domain and for a brand-new one, as a share of the dial. */
 const OLD = 0.07;
 const NEW = 0.93;
-const TIERS: Vec[] = [[0.1, 0.85, 0.35], [0.95, 0.8, 0.1], [1, 0.42, 0.05], [1, 0.06, 0.08]];
+const TIERS: Vec[] = [[0, 0.75, 0.24], [0.95, 0.6, 0.02], [1, 0.25, 0.01], [1, 0.02, 0.05]];
 
 /** One bar of the dial with its needle at `needle`. The scale is lit up to there. */
 function dialBar(i: number, needle: number): Bar {
@@ -521,28 +717,41 @@ function dialBar(i: number, needle: number): Bar {
   const k = i - 600;
   const a = PI * 1.1 - needle * PI * 1.2;
   const r = 0.1 + (floor(k / 3) / 25) * 2.15;
-  return { at: [cos(a) * r, sin(a) * r - 1, 0.35 + ((k % 3) - 1) * 0.12], size: [0.075, 0.34 * (1.15 - r / 2.5), 0.1], turn: [0, 0, a] };
+  return { at: [cos(a) * r, sin(a) * r - 1, 0.35 + ((k % 3) - 1) * 0.12], size: [0.075, 0.34 * (1.15 - r / 2.5), 0.1], turn: [0, 0, a], glow: [0.45, 0.45, 0.45] };
 }
 
 /** Noobie: a dial with four levels of risk. It starts in the green, and (`fresh`) the needle climbs into the red and shakes. */
 export function dial(view: View, fresh: boolean): Shape {
   const bars = Array.from({ length: BARS }, (_, i) => dialBar(i, fresh ? NEW : OLD));
-  if (!fresh) return pack(bars, { view });
+  // The scale runs up from the green, and the needle comes last.
+  if (!fresh) return pack(bars, { view, stagger: 0.7, order: ranks(bars.map((_, i) => (i < 600 ? (i % 100) + floor(i / 100) * 2 : 112))) });
   return pack(bars, {
     view,
     way: (i, u) => dialBar(i, OLD + (NEW - OLD) * u ** 1.5),
-    live: (i, time) => dialBar(i, NEW + (sin(time * 31) + sin(time * 47)) * 0.004),
+    live: (i, time) => {
+      const bar = dialBar(i, NEW + (sin(time * 31) + sin(time * 47)) * 0.004);
+      const alarm = i < 600 && i % 100 > 74 ? 1 + 0.4 * sin(time * 6) : 1;
+      return { ...bar, glow: bar.glow?.map((c) => c * alarm) as Vec };
+    },
   });
 }
 
 /** The way up: three solid steps, one for each line beside them. 13 + 25 + 37 rows of 9 bars is exactly 675. */
 export function stairs(view: View): Shape {
   const pitch = 5.25 / 37;
-  const bars = [13, 25, 37].flatMap((rows, step) =>
-    Array.from({ length: rows * 9 }, (_, k): Bar => ({
-      at: [(step - 1) * 2.45, -3.3 + (floor(k / 9) + 0.5) * pitch, 1.6 - (k % 9) * 0.36],
-      size: [2.38, pitch * 0.74, 0.3],
-    })),
-  );
-  return pack(bars, { view });
+  const steps = [13, 25, 37];
+  const where = steps.flatMap((rows, step) => Array.from({ length: rows * 9 }, (_, k) => ({ step, row: floor(k / 9), deep: k % 9 })));
+  const bars = where.map(({ step, row, deep }): Bar => ({
+    at: [(step - 1) * 2.45, -3.3 + (row + 0.5) * pitch, 1.6 - deep * 0.36],
+    size: [2.38, pitch * 0.74, 0.3],
+  }));
+  // The edge of each step is lit, like in a theatre, and a brighter light goes up them.
+  const live = (i: number, time: number): Bar => {
+    const { step, row, deep } = where[i];
+    if (deep || row < steps[step] - 1) return bars[i];
+    const power = 0.4 + 1.6 * exp(-((((time * 0.9) % 5) - step - 0.8) ** 2) * 2.2);
+    return { ...bars[i], glow: [power, power * 0.42, power * 0.08] };
+  };
+  // Built one after the other, from the ground up.
+  return pack(bars, { view, live, stagger: 0.8, order: ranks(where.map(({ step, row, deep }) => step * 30 + row + deep * 0.1)) });
 }

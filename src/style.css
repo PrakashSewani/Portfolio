@@ -9,6 +9,10 @@
   --right: max(var(--edge), env(safe-area-inset-right));
   /* What the address bar gives back when it goes, less the strip the phone keeps for itself. Nothing on a computer. */
   --grown: calc(100dvh - 100svh - env(safe-area-inset-bottom));
+  /* Room under the words. */
+  --foot: clamp(36px, 8vh, 84px);
+  /* How long one section takes to hand over to the next, in screens. */
+  --over: 0.6;
   color-scheme: dark;
 }
 /* House lights up: the last scene belongs to the visitor. */
@@ -24,7 +28,7 @@
   margin: 0;
 }
 html {
-  background: #000;
+  background: var(--bg); /* what a phone shows when it is pulled past the end */
   -webkit-text-size-adjust: 100%;
 }
 body {
@@ -45,7 +49,7 @@ a:hover {
   text-decoration-color: currentcolor;
 }
 :focus-visible {
-  outline: 2px solid currentcolor;
+  outline: 2px solid var(--ink);
   outline-offset: 4px;
   border-radius: 4px;
 }
@@ -91,8 +95,13 @@ a:hover {
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: linear-gradient(rgb(0 0 0 / 0.85), transparent);
+  background: linear-gradient(rgb(0 0 0 / 0.9), rgb(0 0 0 / 0.65) 55%, transparent);
   opacity: calc(1 - var(--house, 0) * 10);
+  transition: opacity 0.4s;
+}
+/* Nothing flies behind it yet, and the beam comes from up there. */
+.at-top .bar::before {
+  opacity: 0;
 }
 .bar button:not(.pill) {
   padding: 7px 0;
@@ -133,10 +142,9 @@ a:hover {
   scale: 0.96;
 }
 
-/* One beat of the talk: a tall section whose frame stays put while it plays. */
+/* One beat of the talk. By itself it is an ordinary section, one screen tall. */
 .beat {
   position: relative;
-  height: calc(var(--len) * 100lvh);
   outline: 0;
 }
 .frame {
@@ -146,12 +154,37 @@ a:hover {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: 88px var(--right) clamp(36px, 8vh, 84px) var(--left);
+  padding: 88px var(--right) var(--foot) var(--left);
+  overflow-x: clip; /* a phone zooms out the moment anything is wider than its screen */
+}
+/* With the script running they share one stage. Each stays pinned until the next has taken over, so nothing scrolls
+   past: the words change in place, moving a little the way you scroll. --len is how long a section holds, in screens. */
+.talk {
+  .beat {
+    height: calc((var(--len) + 2 * var(--over)) * 100lvh + 100svh);
+  }
+  .beat:is(:first-child, :last-child) {
+    height: calc((var(--len) + var(--over)) * 100lvh + 100svh);
+  }
+  .beat + .beat {
+    margin-top: calc(var(--over) * -100lvh - 100svh);
+  }
+  .frame {
+    pointer-events: none;
+  }
+  .frame > * {
+    opacity: var(--here, 0);
+  }
+  .frame > :is(.say, .speech, .yours) {
+    transform: translateY(calc((1 - var(--here, 0)) * var(--from, 1) * 1.6em));
+  }
+  .frame.on > * {
+    pointer-events: auto;
+  }
 }
 .say {
   position: relative;
-  width: min(100%, 27em);
-  opacity: calc(var(--in, 1) * (1 - var(--out, 0)));
+  width: 100%;
   /* The frame keeps its size while scrolling; the words glide down to the real bottom of the screen. */
   translate: 0 var(--grown);
   transition: translate 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -167,6 +200,9 @@ h3 {
 .say h2 + p,
 .say h3 + p {
   margin-top: 0.95em;
+}
+.say > :not(h2, h3) {
+  max-width: 27em;
 }
 .say > p {
   color: var(--soft);
@@ -185,6 +221,7 @@ h3 {
   display: inline-block;
 }
 .say > .lead {
+  max-width: 20em;
   color: var(--ink);
   font-size: clamp(21px, 1.9vw, 30px);
   font-weight: 500;
@@ -195,7 +232,7 @@ h3 {
   font-size: clamp(116px, min(19vw, 34vh), 320px);
   font-weight: 800;
   line-height: 0.8;
-  letter-spacing: -0.06em;
+  letter-spacing: -0.03em; /* any tighter and the digits run into each other */
   font-variant-numeric: tabular-nums;
 }
 
@@ -212,18 +249,20 @@ h3 {
 .giant span {
   display: block;
 }
-.giant,
-.glyphs {
-  transition: opacity 0.3s;
-}
+/* --fit makes room for whatever name the visitor types. */
 #contact .giant {
-  font-size: min(30vw, 26vh);
+  font-size: calc(var(--fit, 1) * min(30vw, 26vh));
 }
-#contact .say {
-  width: auto;
+#contact .giant.typed {
+  align-self: center;
 }
+#contact .say > * {
+  max-width: none;
+}
+/* The metal comes up behind the letters before they go, so the name never dims. */
 .live :is(.giant, .glyphs) {
   opacity: 0;
+  transition: opacity 0.7s 0.35s;
 }
 /* Both stand in the same place: one turns into the other. Without the stage only the first one shows. */
 .glyphs {
@@ -263,9 +302,12 @@ h3 {
   [data-side='center'] .say {
     translate: none;
   }
+  [data-side='center'] .say > * {
+    margin-inline: auto;
+  }
   /* One line, from edge to edge. */
   #contact .giant {
-    font-size: min(15.4vw, 60vh);
+    font-size: calc(var(--fit, 1) * min(15.4vw, 60vh));
   }
   #contact .giant span {
     display: inline;
@@ -287,7 +329,6 @@ h3 {
   letter-spacing: -0.036em;
   text-wrap: pretty;
   text-shadow: 0 0 0.5em #000;
-  opacity: calc(var(--in, 1) * (1 - var(--out, 0)));
 }
 /* Words light up in reading order: --n is the word's place, --lit runs past the last one. */
 .speech span {
@@ -342,6 +383,50 @@ h3 {
   color: var(--soft);
 }
 
+/* The visitor's line. In the corner opposite the address on a wide screen, above it on any other. */
+.yours:not([hidden]) {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+  margin-bottom: 1.6em;
+  white-space: nowrap;
+}
+.yours input {
+  width: 9em;
+  min-width: 0;
+  padding: 0.1em 0 0.15em;
+  border: 0;
+  border-bottom: 1px solid;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: max(16px, 1em); /* a phone zooms in on anything smaller */
+  font-weight: 650;
+}
+/* A cursor that is waiting for somebody. */
+.yours input:placeholder-shown:not(:focus) {
+  background: linear-gradient(currentcolor 0 0) 0 45% / 2px 1.1em no-repeat;
+  animation: wait 1.1s steps(1) infinite;
+}
+@keyframes wait {
+  50% {
+    background-size: 0;
+  }
+}
+.yours input:focus-visible {
+  outline: 0;
+  box-shadow: 0 2px currentcolor;
+}
+:root:not(.stacked) .yours {
+  position: absolute;
+  z-index: 1;
+  right: var(--right);
+  bottom: calc(var(--foot) - 0.2em);
+  margin: 0;
+  translate: 0 var(--grown);
+}
+
 .reach {
   display: flex;
   flex-wrap: wrap;
@@ -359,9 +444,7 @@ h3 {
   body {
     font-size: clamp(17px, 2.5vw, 23px);
   }
-  .frame {
-    padding-bottom: 32px;
-  }
+  --foot: 32px;
   .giant {
     font-size: min(19.2vw, 24vh);
   }
@@ -381,8 +464,11 @@ h3 {
   .bar {
     padding-block: calc(8px + env(safe-area-inset-top)) 8px;
   }
+  :root {
+    --foot: 18px;
+  }
   :root .frame:is(*, [data-side='center']) {
-    padding-block: 56px 18px;
+    padding-top: 56px;
   }
   h2,
   h3 {
@@ -398,7 +484,7 @@ h3 {
     font-size: min(19.2vw, 29vh);
   }
   :root #contact .giant {
-    font-size: min(30vw, 23vh);
+    font-size: calc(var(--fit, 1) * min(30vw, 23vh));
   }
   .say .mail {
     font-size: 22px;
@@ -412,7 +498,7 @@ h3 {
   }
 }
 
-@media (max-width: 360px) {
+@media (max-width: 385px) {
   .who {
     display: none;
   }
@@ -431,5 +517,6 @@ h3 {
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+    animation: none !important;
   }
 }
