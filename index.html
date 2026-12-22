@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="at-top">
   <head>
     <meta charset="UTF-8" />
     <script>
@@ -77,11 +77,11 @@
     </header>
 
     <main>
-      <!-- data-shapes: what the bars build here, and from when to when
-           (0 = the section is pinned, 1 = it lets go). Between two shapes the bars are on their way.
+      <!-- data-shapes: what the bars build here, and from when to when (0 = the section before has handed over,
+           1 = this one starts to). Between two shapes the bars are on their way. --len: how long that takes, in screens.
            data-side: where the shape stands on a wide screen. Right, unless it says left or center.
            Lengths are in lvh and frames in svh, which the address bar does not change. -->
-      <section class="beat" id="top" tabindex="-1" data-shapes="name:0-0.5" style="--len: 1.25">
+      <section class="beat" id="top" tabindex="-1" data-shapes="name:0-1" style="--len: 0.3">
         <div class="frame hero">
           <h1 class="giant" data-trace="name"><span>Prakash</span> <span>Sewani</span></h1>
           <div class="say">
@@ -91,7 +91,7 @@
         </div>
       </section>
 
-      <section class="beat" data-shapes="scatter:0.2-0.95" style="--len: 2.2">
+      <section class="beat" data-shapes="scatter:0-1" style="--len: 0.8">
         <div class="frame middle">
           <p class="speech" data-lit>
             Software rarely breaks because one part is hard. It breaks because hundreds of parts never learned to work together. That is the problem I like.
@@ -99,7 +99,7 @@
         </div>
       </section>
 
-      <section class="beat" id="work" tabindex="-1" data-shapes="eight:0-0.16 one:0.5-1" style="--len: 2.9">
+      <section class="beat" id="work" tabindex="-1" data-shapes="eight:0-0.2 one:0.6-1" style="--len: 1.6">
         <div class="frame">
           <div class="say">
             <h2>Eight devices. One panel.</h2>
@@ -112,7 +112,7 @@
         </div>
       </section>
 
-      <section class="beat" data-shapes="wall:0-0.1 lit:0.6-1" style="--len: 2.4">
+      <section class="beat" data-shapes="wall:0-0.15 lit:0.7-1" style="--len: 1.4">
         <div class="frame">
           <div class="say">
             <h2 class="figure"><span class="sr">Ten to eighty-five percent tested.</span><span aria-hidden="true"><span data-count="10 85">85</span>%</span></h2>
@@ -121,7 +121,7 @@
         </div>
       </section>
 
-      <section class="beat" data-shapes="defects:0-0.1 fallen:0.65-1" style="--len: 2.8">
+      <section class="beat" data-shapes="defects:0-0.12 fallen:0.7-1" style="--len: 1.6">
         <div class="frame">
           <div class="say">
             <h2 class="figure"><span class="sr">Defect index, 675 down to 91.</span><span aria-hidden="true" data-count="675 91">91</span></h2>
@@ -130,13 +130,15 @@
         </div>
       </section>
 
-      <section class="beat" id="own" tabindex="-1" data-shapes="rise:0.2-1" style="--len: 1.5">
-        <div class="frame middle">
-          <h2 class="speech">Then I go home and build my own.</h2>
+      <section class="beat" data-shapes="home:0-1" style="--len: 0.5">
+        <div class="frame">
+          <div class="say">
+            <h2>Then I go home and build my own.</h2>
+          </div>
         </div>
       </section>
 
-      <section class="beat" data-shapes="relay:0-1" style="--len: 1.6">
+      <section class="beat" id="own" tabindex="-1" data-shapes="relay:0-1" style="--len: 0.5">
         <div class="frame">
           <div class="say">
             <h3>NexusRelay</h3>
@@ -147,7 +149,7 @@
         </div>
       </section>
 
-      <section class="beat" data-shapes="jury:0-1" style="--len: 1.6">
+      <section class="beat" data-shapes="jury:0-1" style="--len: 0.5">
         <div class="frame" data-side="left">
           <div class="say">
             <h3>Jury Forge</h3>
@@ -158,7 +160,7 @@
         </div>
       </section>
 
-      <section class="beat" data-shapes="atlas:0-1" style="--len: 1.9">
+      <section class="beat" data-shapes="atlas:0-1" style="--len: 0.55">
         <div class="frame" data-side="center">
           <div class="say">
             <h3>CodeAtlas AI</h3>
@@ -169,7 +171,7 @@
         </div>
       </section>
 
-      <section class="beat" data-shapes="calm:0-0.1 dial:0.75-1" style="--len: 2.5">
+      <section class="beat" data-shapes="calm:0-0.12 dial:0.6-1" style="--len: 1.3">
         <div class="frame">
           <div class="say">
             <h3>Noobie</h3>
@@ -180,10 +182,10 @@
         </div>
       </section>
 
-      <section class="beat" data-shapes="class:0-0.14 braces:0.55-1" style="--len: 2.3">
+      <section class="beat" data-shapes="class:0-0.15 braces:0.6-1" style="--len: 1.3">
         <div class="frame" data-side="left">
-          <span class="glyphs" data-trace="class" data-reach="0.06" aria-hidden="true">.btn</span>
-          <span class="glyphs" data-trace="braces" data-reach="0.32" aria-hidden="true">{ }</span>
+          <span class="glyphs" data-trace="class" aria-hidden="true">.btn</span>
+          <span class="glyphs" data-trace="braces" aria-hidden="true">{ }</span>
           <div class="say">
             <h3>Class Spy</h3>
             <p>Hover over a class name in VS Code and see the CSS behind it, Tailwind included.</p>
@@ -193,7 +195,7 @@
         </div>
       </section>
 
-      <section class="beat" data-shapes="stairs:0-1" style="--len: 1.8">
+      <section class="beat" data-shapes="stairs:0-1" style="--len: 0.5">
         <div class="frame">
           <div class="say">
             <h2>How I got here.</h2>
@@ -206,9 +208,11 @@
         </div>
       </section>
 
-      <section class="beat" id="contact" tabindex="-1" data-shapes="turn:0-1" style="--len: 1.4">
+      <section class="beat" id="contact" tabindex="-1" data-shapes="turn:0-1" style="--len: 0.3">
         <div class="frame hero">
           <h2 class="giant" data-trace="turn"><span>Your</span> <span>turn</span></h2>
+          <!-- What the visitor types is what the bars spell. main.ts shows it once the stage is up. -->
+          <label class="yours" hidden>Type your name <input maxlength="28" placeholder=" " autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" /></label>
           <div class="say">
             <p class="lead">Bring me the complicated one.</p>
             <p class="reach">
